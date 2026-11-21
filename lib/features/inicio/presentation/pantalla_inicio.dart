@@ -8,6 +8,9 @@ import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/features/ajustes/application/controlador_ajustes.dart';
 import 'package:inventario/features/ajustes/presentation/dialogo_ajuste.dart';
 import 'package:inventario/features/autenticacion/application/controlador_bloqueo.dart';
+import 'package:inventario/features/boveda/application/controlador_acceso_boveda.dart';
+import 'package:inventario/features/boveda/application/controlador_boveda.dart';
+import 'package:inventario/features/boveda/presentation/pantalla_boveda.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/presentation/aviso_caja.dart';
 import 'package:inventario/features/caja/presentation/pantalla_caja.dart';
@@ -91,6 +94,8 @@ class PantallaInicio extends StatefulWidget {
     this.respaldo,
     this.ajustePrecios,
     this.bloqueo,
+    this.boveda,
+    this.accesoBoveda,
   });
 
   static const _anchoMaximo = 1240.0;
@@ -124,6 +129,10 @@ class PantallaInicio extends StatefulWidget {
 
   /// How long idle before locking itself, changed in Configuración.
   final ControladorBloqueo? bloqueo;
+
+  /// The vault (Ctrl+O) and its own password; optional in tests.
+  final ControladorBoveda? boveda;
+  final ControladorAccesoBoveda? accesoBoveda;
 
   @override
   State<PantallaInicio> createState() => _PantallaInicioState();
@@ -184,11 +193,22 @@ class _PantallaInicioState extends State<PantallaInicio> {
     ),
   );
 
+  void _abrirBoveda() {
+    final boveda = widget.boveda;
+    final acceso = widget.accesoBoveda;
+    if (boveda == null || acceso == null) return;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PantallaBoveda(acceso: acceso, boveda: boveda),
+        ),
+      ),
+    );
+  }
+
   void _abrirCaja() => unawaited(
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PantallaCaja(caja: widget.caja, gastos: widget.gastos),
-      ),
+      MaterialPageRoute<void>(builder: (_) => PantallaCaja(caja: widget.caja)),
     ),
   );
 
@@ -461,6 +481,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
     const SingleActivator(LogicalKeyboardKey.f9): _abrirConteo,
     const SingleActivator(LogicalKeyboardKey.f10): _f10,
     const SingleActivator(LogicalKeyboardKey.f11): _abrirCaja,
+    const SingleActivator(LogicalKeyboardKey.keyO, control: true): _abrirBoveda,
     const SingleActivator(LogicalKeyboardKey.f12): _abrirReportes,
     const SingleActivator(LogicalKeyboardKey.keyG, control: true):
         _registrarGasto,
@@ -481,6 +502,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
 
   List<EnlaceCabecera> get _enlacesMenu => [
     (texto: 'Caja', atajo: 'F11', onPressed: _abrirCaja),
+    if (widget.boveda != null && widget.accesoBoveda != null)
+      (texto: 'Bóveda', atajo: 'Ctrl+O', onPressed: _abrirBoveda),
     (texto: 'Gasto o ingreso', atajo: 'Ctrl+G', onPressed: _registrarGasto),
     (texto: 'Calculadora', atajo: 'Ctrl+R', onPressed: _abrirCalculadora),
     (texto: 'Proveedores', atajo: 'F5', onPressed: _abrirProveedores),

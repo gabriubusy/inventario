@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:inventario/core/medio_pago.dart';
+import 'package:inventario/features/boveda/data/tablas_boveda.dart';
+import 'package:inventario/features/boveda/domain/tipo_registro_boveda.dart';
 import 'package:inventario/features/caja/data/tabla_cajas.dart';
 import 'package:inventario/features/compras/data/tabla_compras.dart';
 import 'package:inventario/features/configuracion/data/tabla_negocio.dart';
@@ -44,13 +46,15 @@ part 'base_datos.g.dart';
     LineasDevolucion,
     Negocio,
     ReglasPrecio,
+    PeriodosBoveda,
+    RegistrosBoveda,
   ],
 )
 class BaseDatos extends _$BaseDatos {
   BaseDatos(super.ejecutor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -112,6 +116,11 @@ class BaseDatos extends _$BaseDatos {
           'cantidad_recibida = cantidad',
         );
         await customStatement('UPDATE compras SET recibida_el = fecha');
+      }
+      // 11: the vault, apart from the till.
+      if (desde < 11) {
+        await m.createTable(periodosBoveda);
+        await m.createTable(registrosBoveda);
       }
     },
     beforeOpen: (_) async {

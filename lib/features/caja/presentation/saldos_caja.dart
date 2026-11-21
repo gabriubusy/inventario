@@ -6,7 +6,14 @@ import 'package:inventario/core/textos_dinero.dart';
 
 /// "Debería haber ahora": one line per way of paying, and the total in $.
 class SaldosCaja extends StatelessWidget {
-  const SaldosCaja({super.key, required this.saldos, required this.total});
+  const SaldosCaja({
+    super.key,
+    required this.saldos,
+    required this.total,
+    this.titulo = 'Debería haber ahora',
+  });
+
+  final String titulo;
 
   final Map<MedioPago, int> saldos;
 
@@ -48,7 +55,7 @@ class SaldosCaja extends StatelessWidget {
           Padding(
             padding: EdgeInsets.all(espaciado.lg),
             child: Text(
-              'Debería haber ahora',
+              titulo,
               style: tema.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),

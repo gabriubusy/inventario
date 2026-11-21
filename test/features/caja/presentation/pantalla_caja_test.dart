@@ -5,27 +5,20 @@ import 'package:inventario/app/tema.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/data/repositorio_cajas_en_memoria.dart';
 import 'package:inventario/features/caja/presentation/pantalla_caja.dart';
-import 'package:inventario/features/gastos/application/controlador_gastos.dart';
-import 'package:inventario/features/gastos/data/repositorio_gastos_en_memoria.dart';
-import 'package:inventario/features/gastos/presentation/dialogo_gasto.dart';
 import 'package:inventario/features/salidas/data/repositorio_ventas_en_memoria.dart';
 
 void main() {
-  late ControladorGastos gastos;
   late ControladorCaja caja;
 
   setUp(() {
-    gastos = ControladorGastos(RepositorioGastosEnMemoria());
     caja = ControladorCaja(
       RepositorioCajasEnMemoria(),
       RepositorioVentasEnMemoria(),
-      gastos: gastos,
     );
   });
 
   tearDown(() {
     caja.dispose();
-    gastos.dispose();
   });
 
   Future<void> mostrar(WidgetTester tester) async {
@@ -34,7 +27,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: TemaApp.claro(),
-        home: PantallaCaja(caja: caja, gastos: gastos),
+        home: PantallaCaja(caja: caja),
       ),
     );
     await tester.pumpAndSettle();
@@ -57,24 +50,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Debería haber ahora'), findsOneWidget);
     expect(find.text(r'$ 20,00'), findsWidgets);
-  });
-
-  testWidgets('an expense with Ctrl+G comes off the cash', (tester) async {
-    await caja.abrir(fondoDolares: 2000, fondoBolivares: 0);
-    await mostrar(tester);
-    await conControl(tester, LogicalKeyboardKey.keyG);
-    expect(find.byType(DialogoGasto), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, r'Efectivo $'));
-    await tester.pump();
-    await tester.enterText(find.widgetWithText(TextField, r'Monto en $'), '5');
-    final registrar = find.widgetWithText(FilledButton, 'Registrar gasto');
-    await tester.ensureVisible(registrar);
-    await tester.pumpAndSettle();
-    await tester.tap(registrar);
-    await tester.pumpAndSettle();
-    expect(gastos.todos, hasLength(1));
-    expect(find.byType(DialogoGasto), findsNothing);
-    expect(find.text(r'$ 15,00'), findsWidgets);
   });
 
   testWidgets('Ctrl+S closes with the count and tells the difference', (

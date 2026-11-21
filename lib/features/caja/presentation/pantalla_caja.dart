@@ -12,20 +12,17 @@ import 'package:inventario/features/caja/presentation/abrir_caja.dart';
 import 'package:inventario/features/caja/presentation/dialogo_cerrar_caja.dart';
 import 'package:inventario/features/caja/presentation/lista_movimientos_caja.dart';
 import 'package:inventario/features/caja/presentation/saldos_caja.dart';
-import 'package:inventario/features/gastos/application/controlador_gastos.dart';
-import 'package:inventario/features/gastos/presentation/dialogo_gasto.dart';
 import 'package:inventario/features/movimientos/presentation/textos_movimiento.dart';
 
 /// F11: what there should be of each way of paying, every money movement
 /// of the day, and the close-out (Ctrl+S).
 class PantallaCaja extends StatefulWidget {
-  const PantallaCaja({super.key, required this.caja, required this.gastos});
+  const PantallaCaja({super.key, required this.caja});
 
   static const _anchoMaximo = 1240.0;
   static const _anchoSaldos = 400.0;
 
   final ControladorCaja caja;
-  final ControladorGastos gastos;
 
   @override
   State<PantallaCaja> createState() => _PantallaCajaState();
@@ -38,9 +35,6 @@ class _PantallaCajaState extends State<PantallaCaja> {
     // Sales are read again so the till shows the latest ones.
     unawaited(widget.caja.cargar());
   }
-
-  void _gasto() =>
-      unawaited(mostrarDialogoGasto(context, gastos: widget.gastos));
 
   void _cerrar() {
     if (widget.caja.abierta == null) return;
@@ -65,11 +59,10 @@ class _PantallaCajaState extends State<PantallaCaja> {
       atajos: {
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             unawaited(Navigator.of(context).maybePop()),
-        const SingleActivator(LogicalKeyboardKey.keyG, control: true): _gasto,
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): _cerrar,
       },
       child: ListenableBuilder(
-        listenable: Listenable.merge([widget.caja, widget.gastos]),
+        listenable: widget.caja,
         builder: (context, _) {
           final abierta = widget.caja.abierta;
           return Scaffold(
@@ -80,16 +73,6 @@ class _PantallaCajaState extends State<PantallaCaja> {
                     : 'Caja · abierta desde las ${textoHora(abierta.abierta)}',
               ),
               actions: [
-                TextButton(
-                  onPressed: _gasto,
-                  child: Row(
-                    spacing: espaciado.sm,
-                    children: [
-                      const Text('Gasto o ingreso'),
-                      TeclaAtajo('Ctrl+G', color: colores.onSurfaceVariant),
-                    ],
-                  ),
-                ),
                 if (abierta != null)
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: espaciado.md),
@@ -152,7 +135,10 @@ class _PantallaCajaState extends State<PantallaCaja> {
                               ),
                               Expanded(
                                 child: ListaMovimientosCaja(
-                                  movimientos: movimientos,
+                                  movimientos: [
+                                    for (final m in movimientos)
+                                      if (m.tipo.esDeVentas) m,
+                                  ],
                                 ),
                               ),
                             ],

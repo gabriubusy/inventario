@@ -7,7 +7,17 @@ import 'package:inventario/features/movimientos/presentation/textos_movimiento.d
 
 /// Every money movement of the till, newest first.
 class ListaMovimientosCaja extends StatelessWidget {
-  const ListaMovimientosCaja({super.key, required this.movimientos});
+  const ListaMovimientosCaja({
+    super.key,
+    required this.movimientos,
+    this.titulo = 'Movimientos de la caja',
+    this.filtros,
+  });
+
+  final String titulo;
+
+  /// Chips beside the title, when the list can be filtered.
+  final Widget? filtros;
 
   static const _anchoHora = 52.0;
   static const _anchoTipo = 96.0;
@@ -27,11 +37,19 @@ class ListaMovimientosCaja extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.all(espaciado.lg),
-            child: Text(
-              'Movimientos de la caja',
-              style: tema.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+            child: Row(
+              spacing: espaciado.md,
+              children: [
+                Expanded(
+                  child: Text(
+                    titulo,
+                    style: tema.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                ?filtros,
+              ],
             ),
           ),
           for (final m in movimientos)
@@ -64,7 +82,8 @@ class ListaMovimientosCaja extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           color: switch (m.tipo) {
                             TipoMovimientoCaja.venta ||
-                            TipoMovimientoCaja.ingreso => colores.primary,
+                            TipoMovimientoCaja.ingreso ||
+                            TipoMovimientoCaja.agregar => colores.primary,
                             TipoMovimientoCaja.apertura => colores.tertiary,
                             _ => alertas.textoBajo,
                           },

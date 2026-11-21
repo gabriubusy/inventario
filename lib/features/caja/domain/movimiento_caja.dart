@@ -7,11 +7,20 @@ enum TipoMovimientoCaja {
   devolucion('Devolución'),
   gasto('Gasto'),
   ingreso('Ingreso'),
-  proveedor('Proveedor');
+  proveedor('Proveedor'),
+  agregar('Agregar'),
+  quitar('Quitar'),
+  nomina('Nómina');
 
   const TipoMovimientoCaja(this.etiqueta);
 
   final String etiqueta;
+
+  /// The till screen lists only these; the rest will live in the vault.
+  bool get esDeVentas => switch (this) {
+    apertura || venta || devolucion => true,
+    gasto || ingreso || proveedor || agregar || quitar || nomina => false,
+  };
 }
 
 /// One line of the till's day. A mixed payment touches several medios,

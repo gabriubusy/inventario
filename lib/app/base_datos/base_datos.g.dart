@@ -9322,6 +9322,819 @@ class ReglasPrecioCompanion extends UpdateCompanion<FilaReglaPrecio> {
   }
 }
 
+class $PeriodosBovedaTable extends PeriodosBoveda
+    with TableInfo<$PeriodosBovedaTable, FilaPeriodoBoveda> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PeriodosBovedaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _abiertaMeta = const VerificationMeta(
+    'abierta',
+  );
+  @override
+  late final GeneratedColumn<DateTime> abierta = GeneratedColumn<DateTime>(
+    'abierta',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fondoMeta = const VerificationMeta('fondo');
+  @override
+  late final GeneratedColumn<String> fondo = GeneratedColumn<String>(
+    'fondo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cerradaMeta = const VerificationMeta(
+    'cerrada',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cerrada = GeneratedColumn<DateTime>(
+    'cerrada',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contadoMeta = const VerificationMeta(
+    'contado',
+  );
+  @override
+  late final GeneratedColumn<String> contado = GeneratedColumn<String>(
+    'contado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notaMeta = const VerificationMeta('nota');
+  @override
+  late final GeneratedColumn<String> nota = GeneratedColumn<String>(
+    'nota',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    abierta,
+    fondo,
+    cerrada,
+    contado,
+    nota,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'periodos_boveda';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FilaPeriodoBoveda> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('abierta')) {
+      context.handle(
+        _abiertaMeta,
+        abierta.isAcceptableOrUnknown(data['abierta']!, _abiertaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_abiertaMeta);
+    }
+    if (data.containsKey('fondo')) {
+      context.handle(
+        _fondoMeta,
+        fondo.isAcceptableOrUnknown(data['fondo']!, _fondoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fondoMeta);
+    }
+    if (data.containsKey('cerrada')) {
+      context.handle(
+        _cerradaMeta,
+        cerrada.isAcceptableOrUnknown(data['cerrada']!, _cerradaMeta),
+      );
+    }
+    if (data.containsKey('contado')) {
+      context.handle(
+        _contadoMeta,
+        contado.isAcceptableOrUnknown(data['contado']!, _contadoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contadoMeta);
+    }
+    if (data.containsKey('nota')) {
+      context.handle(
+        _notaMeta,
+        nota.isAcceptableOrUnknown(data['nota']!, _notaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_notaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FilaPeriodoBoveda map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaPeriodoBoveda(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      abierta: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}abierta'],
+      )!,
+      fondo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fondo'],
+      )!,
+      cerrada: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cerrada'],
+      ),
+      contado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contado'],
+      )!,
+      nota: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nota'],
+      )!,
+    );
+  }
+
+  @override
+  $PeriodosBovedaTable createAlias(String alias) {
+    return $PeriodosBovedaTable(attachedDatabase, alias);
+  }
+}
+
+class FilaPeriodoBoveda extends DataClass
+    implements Insertable<FilaPeriodoBoveda> {
+  final String id;
+  final DateTime abierta;
+  final String fondo;
+  final DateTime? cerrada;
+  final String contado;
+  final String nota;
+  const FilaPeriodoBoveda({
+    required this.id,
+    required this.abierta,
+    required this.fondo,
+    this.cerrada,
+    required this.contado,
+    required this.nota,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['abierta'] = Variable<DateTime>(abierta);
+    map['fondo'] = Variable<String>(fondo);
+    if (!nullToAbsent || cerrada != null) {
+      map['cerrada'] = Variable<DateTime>(cerrada);
+    }
+    map['contado'] = Variable<String>(contado);
+    map['nota'] = Variable<String>(nota);
+    return map;
+  }
+
+  PeriodosBovedaCompanion toCompanion(bool nullToAbsent) {
+    return PeriodosBovedaCompanion(
+      id: Value(id),
+      abierta: Value(abierta),
+      fondo: Value(fondo),
+      cerrada: cerrada == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cerrada),
+      contado: Value(contado),
+      nota: Value(nota),
+    );
+  }
+
+  factory FilaPeriodoBoveda.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaPeriodoBoveda(
+      id: serializer.fromJson<String>(json['id']),
+      abierta: serializer.fromJson<DateTime>(json['abierta']),
+      fondo: serializer.fromJson<String>(json['fondo']),
+      cerrada: serializer.fromJson<DateTime?>(json['cerrada']),
+      contado: serializer.fromJson<String>(json['contado']),
+      nota: serializer.fromJson<String>(json['nota']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'abierta': serializer.toJson<DateTime>(abierta),
+      'fondo': serializer.toJson<String>(fondo),
+      'cerrada': serializer.toJson<DateTime?>(cerrada),
+      'contado': serializer.toJson<String>(contado),
+      'nota': serializer.toJson<String>(nota),
+    };
+  }
+
+  FilaPeriodoBoveda copyWith({
+    String? id,
+    DateTime? abierta,
+    String? fondo,
+    Value<DateTime?> cerrada = const Value.absent(),
+    String? contado,
+    String? nota,
+  }) => FilaPeriodoBoveda(
+    id: id ?? this.id,
+    abierta: abierta ?? this.abierta,
+    fondo: fondo ?? this.fondo,
+    cerrada: cerrada.present ? cerrada.value : this.cerrada,
+    contado: contado ?? this.contado,
+    nota: nota ?? this.nota,
+  );
+  FilaPeriodoBoveda copyWithCompanion(PeriodosBovedaCompanion data) {
+    return FilaPeriodoBoveda(
+      id: data.id.present ? data.id.value : this.id,
+      abierta: data.abierta.present ? data.abierta.value : this.abierta,
+      fondo: data.fondo.present ? data.fondo.value : this.fondo,
+      cerrada: data.cerrada.present ? data.cerrada.value : this.cerrada,
+      contado: data.contado.present ? data.contado.value : this.contado,
+      nota: data.nota.present ? data.nota.value : this.nota,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaPeriodoBoveda(')
+          ..write('id: $id, ')
+          ..write('abierta: $abierta, ')
+          ..write('fondo: $fondo, ')
+          ..write('cerrada: $cerrada, ')
+          ..write('contado: $contado, ')
+          ..write('nota: $nota')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, abierta, fondo, cerrada, contado, nota);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaPeriodoBoveda &&
+          other.id == this.id &&
+          other.abierta == this.abierta &&
+          other.fondo == this.fondo &&
+          other.cerrada == this.cerrada &&
+          other.contado == this.contado &&
+          other.nota == this.nota);
+}
+
+class PeriodosBovedaCompanion extends UpdateCompanion<FilaPeriodoBoveda> {
+  final Value<String> id;
+  final Value<DateTime> abierta;
+  final Value<String> fondo;
+  final Value<DateTime?> cerrada;
+  final Value<String> contado;
+  final Value<String> nota;
+  final Value<int> rowid;
+  const PeriodosBovedaCompanion({
+    this.id = const Value.absent(),
+    this.abierta = const Value.absent(),
+    this.fondo = const Value.absent(),
+    this.cerrada = const Value.absent(),
+    this.contado = const Value.absent(),
+    this.nota = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PeriodosBovedaCompanion.insert({
+    required String id,
+    required DateTime abierta,
+    required String fondo,
+    this.cerrada = const Value.absent(),
+    required String contado,
+    required String nota,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       abierta = Value(abierta),
+       fondo = Value(fondo),
+       contado = Value(contado),
+       nota = Value(nota);
+  static Insertable<FilaPeriodoBoveda> custom({
+    Expression<String>? id,
+    Expression<DateTime>? abierta,
+    Expression<String>? fondo,
+    Expression<DateTime>? cerrada,
+    Expression<String>? contado,
+    Expression<String>? nota,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (abierta != null) 'abierta': abierta,
+      if (fondo != null) 'fondo': fondo,
+      if (cerrada != null) 'cerrada': cerrada,
+      if (contado != null) 'contado': contado,
+      if (nota != null) 'nota': nota,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PeriodosBovedaCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? abierta,
+    Value<String>? fondo,
+    Value<DateTime?>? cerrada,
+    Value<String>? contado,
+    Value<String>? nota,
+    Value<int>? rowid,
+  }) {
+    return PeriodosBovedaCompanion(
+      id: id ?? this.id,
+      abierta: abierta ?? this.abierta,
+      fondo: fondo ?? this.fondo,
+      cerrada: cerrada ?? this.cerrada,
+      contado: contado ?? this.contado,
+      nota: nota ?? this.nota,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (abierta.present) {
+      map['abierta'] = Variable<DateTime>(abierta.value);
+    }
+    if (fondo.present) {
+      map['fondo'] = Variable<String>(fondo.value);
+    }
+    if (cerrada.present) {
+      map['cerrada'] = Variable<DateTime>(cerrada.value);
+    }
+    if (contado.present) {
+      map['contado'] = Variable<String>(contado.value);
+    }
+    if (nota.present) {
+      map['nota'] = Variable<String>(nota.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeriodosBovedaCompanion(')
+          ..write('id: $id, ')
+          ..write('abierta: $abierta, ')
+          ..write('fondo: $fondo, ')
+          ..write('cerrada: $cerrada, ')
+          ..write('contado: $contado, ')
+          ..write('nota: $nota, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RegistrosBovedaTable extends RegistrosBoveda
+    with TableInfo<$RegistrosBovedaTable, FilaRegistroBoveda> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RegistrosBovedaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fechaMeta = const VerificationMeta('fecha');
+  @override
+  late final GeneratedColumn<DateTime> fecha = GeneratedColumn<DateTime>(
+    'fecha',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TipoRegistroBoveda, String> tipo =
+      GeneratedColumn<String>(
+        'tipo',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TipoRegistroBoveda>($RegistrosBovedaTable.$convertertipo);
+  @override
+  late final GeneratedColumnWithTypeConverter<MedioPago, String> medio =
+      GeneratedColumn<String>(
+        'medio',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<MedioPago>($RegistrosBovedaTable.$convertermedio);
+  static const VerificationMeta _montoMeta = const VerificationMeta('monto');
+  @override
+  late final GeneratedColumn<int> monto = GeneratedColumn<int>(
+    'monto',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notaMeta = const VerificationMeta('nota');
+  @override
+  late final GeneratedColumn<String> nota = GeneratedColumn<String>(
+    'nota',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, fecha, tipo, medio, monto, nota];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'registros_boveda';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FilaRegistroBoveda> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('fecha')) {
+      context.handle(
+        _fechaMeta,
+        fecha.isAcceptableOrUnknown(data['fecha']!, _fechaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fechaMeta);
+    }
+    if (data.containsKey('monto')) {
+      context.handle(
+        _montoMeta,
+        monto.isAcceptableOrUnknown(data['monto']!, _montoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_montoMeta);
+    }
+    if (data.containsKey('nota')) {
+      context.handle(
+        _notaMeta,
+        nota.isAcceptableOrUnknown(data['nota']!, _notaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_notaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FilaRegistroBoveda map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilaRegistroBoveda(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      fecha: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fecha'],
+      )!,
+      tipo: $RegistrosBovedaTable.$convertertipo.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tipo'],
+        )!,
+      ),
+      medio: $RegistrosBovedaTable.$convertermedio.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}medio'],
+        )!,
+      ),
+      monto: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monto'],
+      )!,
+      nota: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nota'],
+      )!,
+    );
+  }
+
+  @override
+  $RegistrosBovedaTable createAlias(String alias) {
+    return $RegistrosBovedaTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TipoRegistroBoveda, String, String> $convertertipo =
+      const EnumNameConverter<TipoRegistroBoveda>(TipoRegistroBoveda.values);
+  static JsonTypeConverter2<MedioPago, String, String> $convertermedio =
+      const EnumNameConverter<MedioPago>(MedioPago.values);
+}
+
+class FilaRegistroBoveda extends DataClass
+    implements Insertable<FilaRegistroBoveda> {
+  final String id;
+  final DateTime fecha;
+  final TipoRegistroBoveda tipo;
+  final MedioPago medio;
+  final int monto;
+  final String nota;
+  const FilaRegistroBoveda({
+    required this.id,
+    required this.fecha,
+    required this.tipo,
+    required this.medio,
+    required this.monto,
+    required this.nota,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['fecha'] = Variable<DateTime>(fecha);
+    {
+      map['tipo'] = Variable<String>(
+        $RegistrosBovedaTable.$convertertipo.toSql(tipo),
+      );
+    }
+    {
+      map['medio'] = Variable<String>(
+        $RegistrosBovedaTable.$convertermedio.toSql(medio),
+      );
+    }
+    map['monto'] = Variable<int>(monto);
+    map['nota'] = Variable<String>(nota);
+    return map;
+  }
+
+  RegistrosBovedaCompanion toCompanion(bool nullToAbsent) {
+    return RegistrosBovedaCompanion(
+      id: Value(id),
+      fecha: Value(fecha),
+      tipo: Value(tipo),
+      medio: Value(medio),
+      monto: Value(monto),
+      nota: Value(nota),
+    );
+  }
+
+  factory FilaRegistroBoveda.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilaRegistroBoveda(
+      id: serializer.fromJson<String>(json['id']),
+      fecha: serializer.fromJson<DateTime>(json['fecha']),
+      tipo: $RegistrosBovedaTable.$convertertipo.fromJson(
+        serializer.fromJson<String>(json['tipo']),
+      ),
+      medio: $RegistrosBovedaTable.$convertermedio.fromJson(
+        serializer.fromJson<String>(json['medio']),
+      ),
+      monto: serializer.fromJson<int>(json['monto']),
+      nota: serializer.fromJson<String>(json['nota']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'fecha': serializer.toJson<DateTime>(fecha),
+      'tipo': serializer.toJson<String>(
+        $RegistrosBovedaTable.$convertertipo.toJson(tipo),
+      ),
+      'medio': serializer.toJson<String>(
+        $RegistrosBovedaTable.$convertermedio.toJson(medio),
+      ),
+      'monto': serializer.toJson<int>(monto),
+      'nota': serializer.toJson<String>(nota),
+    };
+  }
+
+  FilaRegistroBoveda copyWith({
+    String? id,
+    DateTime? fecha,
+    TipoRegistroBoveda? tipo,
+    MedioPago? medio,
+    int? monto,
+    String? nota,
+  }) => FilaRegistroBoveda(
+    id: id ?? this.id,
+    fecha: fecha ?? this.fecha,
+    tipo: tipo ?? this.tipo,
+    medio: medio ?? this.medio,
+    monto: monto ?? this.monto,
+    nota: nota ?? this.nota,
+  );
+  FilaRegistroBoveda copyWithCompanion(RegistrosBovedaCompanion data) {
+    return FilaRegistroBoveda(
+      id: data.id.present ? data.id.value : this.id,
+      fecha: data.fecha.present ? data.fecha.value : this.fecha,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      medio: data.medio.present ? data.medio.value : this.medio,
+      monto: data.monto.present ? data.monto.value : this.monto,
+      nota: data.nota.present ? data.nota.value : this.nota,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilaRegistroBoveda(')
+          ..write('id: $id, ')
+          ..write('fecha: $fecha, ')
+          ..write('tipo: $tipo, ')
+          ..write('medio: $medio, ')
+          ..write('monto: $monto, ')
+          ..write('nota: $nota')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, fecha, tipo, medio, monto, nota);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilaRegistroBoveda &&
+          other.id == this.id &&
+          other.fecha == this.fecha &&
+          other.tipo == this.tipo &&
+          other.medio == this.medio &&
+          other.monto == this.monto &&
+          other.nota == this.nota);
+}
+
+class RegistrosBovedaCompanion extends UpdateCompanion<FilaRegistroBoveda> {
+  final Value<String> id;
+  final Value<DateTime> fecha;
+  final Value<TipoRegistroBoveda> tipo;
+  final Value<MedioPago> medio;
+  final Value<int> monto;
+  final Value<String> nota;
+  final Value<int> rowid;
+  const RegistrosBovedaCompanion({
+    this.id = const Value.absent(),
+    this.fecha = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.medio = const Value.absent(),
+    this.monto = const Value.absent(),
+    this.nota = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RegistrosBovedaCompanion.insert({
+    required String id,
+    required DateTime fecha,
+    required TipoRegistroBoveda tipo,
+    required MedioPago medio,
+    required int monto,
+    required String nota,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       fecha = Value(fecha),
+       tipo = Value(tipo),
+       medio = Value(medio),
+       monto = Value(monto),
+       nota = Value(nota);
+  static Insertable<FilaRegistroBoveda> custom({
+    Expression<String>? id,
+    Expression<DateTime>? fecha,
+    Expression<String>? tipo,
+    Expression<String>? medio,
+    Expression<int>? monto,
+    Expression<String>? nota,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (fecha != null) 'fecha': fecha,
+      if (tipo != null) 'tipo': tipo,
+      if (medio != null) 'medio': medio,
+      if (monto != null) 'monto': monto,
+      if (nota != null) 'nota': nota,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RegistrosBovedaCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? fecha,
+    Value<TipoRegistroBoveda>? tipo,
+    Value<MedioPago>? medio,
+    Value<int>? monto,
+    Value<String>? nota,
+    Value<int>? rowid,
+  }) {
+    return RegistrosBovedaCompanion(
+      id: id ?? this.id,
+      fecha: fecha ?? this.fecha,
+      tipo: tipo ?? this.tipo,
+      medio: medio ?? this.medio,
+      monto: monto ?? this.monto,
+      nota: nota ?? this.nota,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (fecha.present) {
+      map['fecha'] = Variable<DateTime>(fecha.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(
+        $RegistrosBovedaTable.$convertertipo.toSql(tipo.value),
+      );
+    }
+    if (medio.present) {
+      map['medio'] = Variable<String>(
+        $RegistrosBovedaTable.$convertermedio.toSql(medio.value),
+      );
+    }
+    if (monto.present) {
+      map['monto'] = Variable<int>(monto.value);
+    }
+    if (nota.present) {
+      map['nota'] = Variable<String>(nota.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RegistrosBovedaCompanion(')
+          ..write('id: $id, ')
+          ..write('fecha: $fecha, ')
+          ..write('tipo: $tipo, ')
+          ..write('medio: $medio, ')
+          ..write('monto: $monto, ')
+          ..write('nota: $nota, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$BaseDatos extends GeneratedDatabase {
   _$BaseDatos(QueryExecutor e) : super(e);
   $BaseDatosManager get managers => $BaseDatosManager(this);
@@ -9345,6 +10158,10 @@ abstract class _$BaseDatos extends GeneratedDatabase {
   );
   late final $NegocioTable negocio = $NegocioTable(this);
   late final $ReglasPrecioTable reglasPrecio = $ReglasPrecioTable(this);
+  late final $PeriodosBovedaTable periodosBoveda = $PeriodosBovedaTable(this);
+  late final $RegistrosBovedaTable registrosBoveda = $RegistrosBovedaTable(
+    this,
+  );
   late final Index presentacionesCodigo = Index(
     'presentaciones_codigo',
     'CREATE INDEX presentaciones_codigo ON presentaciones (codigo)',
@@ -9383,6 +10200,8 @@ abstract class _$BaseDatos extends GeneratedDatabase {
     lineasDevolucion,
     negocio,
     reglasPrecio,
+    periodosBoveda,
+    registrosBoveda,
     presentacionesCodigo,
     movimientosFecha,
     movimientosProducto,
@@ -15626,6 +16445,474 @@ typedef $$ReglasPrecioTableProcessedTableManager =
       FilaReglaPrecio,
       PrefetchHooks Function({bool productoId})
     >;
+typedef $$PeriodosBovedaTableCreateCompanionBuilder =
+    PeriodosBovedaCompanion Function({
+      required String id,
+      required DateTime abierta,
+      required String fondo,
+      Value<DateTime?> cerrada,
+      required String contado,
+      required String nota,
+      Value<int> rowid,
+    });
+typedef $$PeriodosBovedaTableUpdateCompanionBuilder =
+    PeriodosBovedaCompanion Function({
+      Value<String> id,
+      Value<DateTime> abierta,
+      Value<String> fondo,
+      Value<DateTime?> cerrada,
+      Value<String> contado,
+      Value<String> nota,
+      Value<int> rowid,
+    });
+
+class $$PeriodosBovedaTableFilterComposer
+    extends Composer<_$BaseDatos, $PeriodosBovedaTable> {
+  $$PeriodosBovedaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get abierta => $composableBuilder(
+    column: $table.abierta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fondo => $composableBuilder(
+    column: $table.fondo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cerrada => $composableBuilder(
+    column: $table.cerrada,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contado => $composableBuilder(
+    column: $table.contado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nota => $composableBuilder(
+    column: $table.nota,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PeriodosBovedaTableOrderingComposer
+    extends Composer<_$BaseDatos, $PeriodosBovedaTable> {
+  $$PeriodosBovedaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get abierta => $composableBuilder(
+    column: $table.abierta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fondo => $composableBuilder(
+    column: $table.fondo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cerrada => $composableBuilder(
+    column: $table.cerrada,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contado => $composableBuilder(
+    column: $table.contado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nota => $composableBuilder(
+    column: $table.nota,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PeriodosBovedaTableAnnotationComposer
+    extends Composer<_$BaseDatos, $PeriodosBovedaTable> {
+  $$PeriodosBovedaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get abierta =>
+      $composableBuilder(column: $table.abierta, builder: (column) => column);
+
+  GeneratedColumn<String> get fondo =>
+      $composableBuilder(column: $table.fondo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get cerrada =>
+      $composableBuilder(column: $table.cerrada, builder: (column) => column);
+
+  GeneratedColumn<String> get contado =>
+      $composableBuilder(column: $table.contado, builder: (column) => column);
+
+  GeneratedColumn<String> get nota =>
+      $composableBuilder(column: $table.nota, builder: (column) => column);
+}
+
+class $$PeriodosBovedaTableTableManager
+    extends
+        RootTableManager<
+          _$BaseDatos,
+          $PeriodosBovedaTable,
+          FilaPeriodoBoveda,
+          $$PeriodosBovedaTableFilterComposer,
+          $$PeriodosBovedaTableOrderingComposer,
+          $$PeriodosBovedaTableAnnotationComposer,
+          $$PeriodosBovedaTableCreateCompanionBuilder,
+          $$PeriodosBovedaTableUpdateCompanionBuilder,
+          (
+            FilaPeriodoBoveda,
+            BaseReferences<
+              _$BaseDatos,
+              $PeriodosBovedaTable,
+              FilaPeriodoBoveda
+            >,
+          ),
+          FilaPeriodoBoveda,
+          PrefetchHooks Function()
+        > {
+  $$PeriodosBovedaTableTableManager(_$BaseDatos db, $PeriodosBovedaTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PeriodosBovedaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PeriodosBovedaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PeriodosBovedaTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> abierta = const Value.absent(),
+                Value<String> fondo = const Value.absent(),
+                Value<DateTime?> cerrada = const Value.absent(),
+                Value<String> contado = const Value.absent(),
+                Value<String> nota = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PeriodosBovedaCompanion(
+                id: id,
+                abierta: abierta,
+                fondo: fondo,
+                cerrada: cerrada,
+                contado: contado,
+                nota: nota,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime abierta,
+                required String fondo,
+                Value<DateTime?> cerrada = const Value.absent(),
+                required String contado,
+                required String nota,
+                Value<int> rowid = const Value.absent(),
+              }) => PeriodosBovedaCompanion.insert(
+                id: id,
+                abierta: abierta,
+                fondo: fondo,
+                cerrada: cerrada,
+                contado: contado,
+                nota: nota,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PeriodosBovedaTable, FilaPeriodoBoveda>(table),
+                  BaseReferences<
+                    _$BaseDatos,
+                    $PeriodosBovedaTable,
+                    FilaPeriodoBoveda
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PeriodosBovedaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseDatos,
+      $PeriodosBovedaTable,
+      FilaPeriodoBoveda,
+      $$PeriodosBovedaTableFilterComposer,
+      $$PeriodosBovedaTableOrderingComposer,
+      $$PeriodosBovedaTableAnnotationComposer,
+      $$PeriodosBovedaTableCreateCompanionBuilder,
+      $$PeriodosBovedaTableUpdateCompanionBuilder,
+      (
+        FilaPeriodoBoveda,
+        BaseReferences<_$BaseDatos, $PeriodosBovedaTable, FilaPeriodoBoveda>,
+      ),
+      FilaPeriodoBoveda,
+      PrefetchHooks Function()
+    >;
+typedef $$RegistrosBovedaTableCreateCompanionBuilder =
+    RegistrosBovedaCompanion Function({
+      required String id,
+      required DateTime fecha,
+      required TipoRegistroBoveda tipo,
+      required MedioPago medio,
+      required int monto,
+      required String nota,
+      Value<int> rowid,
+    });
+typedef $$RegistrosBovedaTableUpdateCompanionBuilder =
+    RegistrosBovedaCompanion Function({
+      Value<String> id,
+      Value<DateTime> fecha,
+      Value<TipoRegistroBoveda> tipo,
+      Value<MedioPago> medio,
+      Value<int> monto,
+      Value<String> nota,
+      Value<int> rowid,
+    });
+
+class $$RegistrosBovedaTableFilterComposer
+    extends Composer<_$BaseDatos, $RegistrosBovedaTable> {
+  $$RegistrosBovedaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TipoRegistroBoveda, TipoRegistroBoveda, String>
+  get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<MedioPago, MedioPago, String> get medio =>
+      $composableBuilder(
+        column: $table.medio,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get monto => $composableBuilder(
+    column: $table.monto,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nota => $composableBuilder(
+    column: $table.nota,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RegistrosBovedaTableOrderingComposer
+    extends Composer<_$BaseDatos, $RegistrosBovedaTable> {
+  $$RegistrosBovedaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get medio => $composableBuilder(
+    column: $table.medio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get monto => $composableBuilder(
+    column: $table.monto,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nota => $composableBuilder(
+    column: $table.nota,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RegistrosBovedaTableAnnotationComposer
+    extends Composer<_$BaseDatos, $RegistrosBovedaTable> {
+  $$RegistrosBovedaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fecha =>
+      $composableBuilder(column: $table.fecha, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TipoRegistroBoveda, String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<MedioPago, String> get medio =>
+      $composableBuilder(column: $table.medio, builder: (column) => column);
+
+  GeneratedColumn<int> get monto =>
+      $composableBuilder(column: $table.monto, builder: (column) => column);
+
+  GeneratedColumn<String> get nota =>
+      $composableBuilder(column: $table.nota, builder: (column) => column);
+}
+
+class $$RegistrosBovedaTableTableManager
+    extends
+        RootTableManager<
+          _$BaseDatos,
+          $RegistrosBovedaTable,
+          FilaRegistroBoveda,
+          $$RegistrosBovedaTableFilterComposer,
+          $$RegistrosBovedaTableOrderingComposer,
+          $$RegistrosBovedaTableAnnotationComposer,
+          $$RegistrosBovedaTableCreateCompanionBuilder,
+          $$RegistrosBovedaTableUpdateCompanionBuilder,
+          (
+            FilaRegistroBoveda,
+            BaseReferences<
+              _$BaseDatos,
+              $RegistrosBovedaTable,
+              FilaRegistroBoveda
+            >,
+          ),
+          FilaRegistroBoveda,
+          PrefetchHooks Function()
+        > {
+  $$RegistrosBovedaTableTableManager(
+    _$BaseDatos db,
+    $RegistrosBovedaTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RegistrosBovedaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RegistrosBovedaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RegistrosBovedaTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> fecha = const Value.absent(),
+                Value<TipoRegistroBoveda> tipo = const Value.absent(),
+                Value<MedioPago> medio = const Value.absent(),
+                Value<int> monto = const Value.absent(),
+                Value<String> nota = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RegistrosBovedaCompanion(
+                id: id,
+                fecha: fecha,
+                tipo: tipo,
+                medio: medio,
+                monto: monto,
+                nota: nota,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime fecha,
+                required TipoRegistroBoveda tipo,
+                required MedioPago medio,
+                required int monto,
+                required String nota,
+                Value<int> rowid = const Value.absent(),
+              }) => RegistrosBovedaCompanion.insert(
+                id: id,
+                fecha: fecha,
+                tipo: tipo,
+                medio: medio,
+                monto: monto,
+                nota: nota,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RegistrosBovedaTable, FilaRegistroBoveda>(table),
+                  BaseReferences<
+                    _$BaseDatos,
+                    $RegistrosBovedaTable,
+                    FilaRegistroBoveda
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RegistrosBovedaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseDatos,
+      $RegistrosBovedaTable,
+      FilaRegistroBoveda,
+      $$RegistrosBovedaTableFilterComposer,
+      $$RegistrosBovedaTableOrderingComposer,
+      $$RegistrosBovedaTableAnnotationComposer,
+      $$RegistrosBovedaTableCreateCompanionBuilder,
+      $$RegistrosBovedaTableUpdateCompanionBuilder,
+      (
+        FilaRegistroBoveda,
+        BaseReferences<_$BaseDatos, $RegistrosBovedaTable, FilaRegistroBoveda>,
+      ),
+      FilaRegistroBoveda,
+      PrefetchHooks Function()
+    >;
 
 class $BaseDatosManager {
   final _$BaseDatos _db;
@@ -15664,4 +16951,8 @@ class $BaseDatosManager {
       $$NegocioTableTableManager(_db, _db.negocio);
   $$ReglasPrecioTableTableManager get reglasPrecio =>
       $$ReglasPrecioTableTableManager(_db, _db.reglasPrecio);
+  $$PeriodosBovedaTableTableManager get periodosBoveda =>
+      $$PeriodosBovedaTableTableManager(_db, _db.periodosBoveda);
+  $$RegistrosBovedaTableTableManager get registrosBoveda =>
+      $$RegistrosBovedaTableTableManager(_db, _db.registrosBoveda);
 }

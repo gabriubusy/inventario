@@ -8,6 +8,8 @@ import 'package:inventario/features/autenticacion/application/estado_sesion.dart
 import 'package:inventario/features/autenticacion/presentation/bloqueo_por_inactividad.dart';
 import 'package:inventario/features/autenticacion/presentation/dialogo_cambiar_pin.dart';
 import 'package:inventario/features/autenticacion/presentation/pantalla_inicio_sesion.dart';
+import 'package:inventario/features/boveda/application/controlador_acceso_boveda.dart';
+import 'package:inventario/features/boveda/application/controlador_boveda.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/configuracion/application/controlador_negocio.dart';
@@ -53,6 +55,8 @@ class PuertaSesion extends StatelessWidget {
     this.controladorNegocio,
     this.controladorRespaldo,
     this.controladorAjustePrecios,
+    this.controladorBoveda,
+    this.controladorAccesoBoveda,
     this.controladorBloqueo,
   });
 
@@ -79,6 +83,8 @@ class PuertaSesion extends StatelessWidget {
 
   /// Locking on its own after a while idle; optional in tests.
   final ControladorBloqueo? controladorBloqueo;
+  final ControladorBoveda? controladorBoveda;
+  final ControladorAccesoBoveda? controladorAccesoBoveda;
 
   /// Nothing watches the idle time until there is a setting for it.
   Widget _vigilado(Widget pantalla) {
@@ -121,6 +127,8 @@ class PuertaSesion extends StatelessWidget {
             respaldo: controladorRespaldo,
             ajustePrecios: controladorAjustePrecios,
             bloqueo: controladorBloqueo,
+            boveda: controladorBoveda,
+            accesoBoveda: controladorAccesoBoveda,
             exportador: ExportadorArchivos(
               encabezado: () => controladorNegocio?.datos.encabezado ?? '',
             ),

@@ -12,6 +12,10 @@ import 'package:inventario/features/autenticacion/data/almacen_bloqueo_preferenc
 import 'package:inventario/features/autenticacion/data/almacen_sesion_preferencias.dart';
 import 'package:inventario/features/autenticacion/data/cuentas_de_desarrollo.dart';
 import 'package:inventario/features/autenticacion/data/repositorio_autenticacion_preferencias.dart';
+import 'package:inventario/features/boveda/application/controlador_acceso_boveda.dart';
+import 'package:inventario/features/boveda/application/controlador_boveda.dart';
+import 'package:inventario/features/boveda/data/almacen_clave_boveda_preferencias.dart';
+import 'package:inventario/features/boveda/data/repositorio_boveda_drift.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/data/repositorio_cajas_drift.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
@@ -108,10 +112,17 @@ Future<void> main() async {
     RepositorioCajasDrift(baseDatos),
     ventas,
     movimientos: controladorMovimientos,
+    tasaDeHoy: () => controladorTasa.tasaDeHoy,
+  );
+  final controladorBoveda = ControladorBoveda(
+    RepositorioBovedaDrift(baseDatos),
     compras: controladorCompras,
     gastos: controladorGastos,
     devolucionesProveedor: controladorDevolucionesProveedor,
     tasaDeHoy: () => controladorTasa.tasaDeHoy,
+  );
+  final controladorAccesoBoveda = ControladorAccesoBoveda(
+    AlmacenClaveBovedaPreferencias(),
   );
   final controladorProveedores = ControladorProveedores(
     proveedores,
@@ -152,6 +163,8 @@ Future<void> main() async {
   );
   unawaited(controladorGastos.cargar());
   unawaited(controladorCaja.cargar());
+  unawaited(controladorBoveda.cargar());
+  unawaited(controladorAccesoBoveda.cargar());
   // Today's BCV rate is fetched once, after reading the saved one.
   unawaited(
     controladorTasa.cargar().then(
@@ -204,6 +217,8 @@ Future<void> main() async {
         transacciones: transacciones,
       ),
       controladorBloqueo: controladorBloqueo,
+      controladorBoveda: controladorBoveda,
+      controladorAccesoBoveda: controladorAccesoBoveda,
     ),
   );
 }

@@ -4,28 +4,19 @@ import 'package:inventario/features/caja/domain/caja.dart';
 import 'package:inventario/features/caja/domain/movimiento_caja.dart';
 import 'package:inventario/features/caja/domain/movimientos_caja.dart';
 import 'package:inventario/features/caja/domain/repositorio_cajas.dart';
-import 'package:inventario/features/compras/application/controlador_compras.dart';
-import 'package:inventario/features/compras/domain/compra.dart';
-import 'package:inventario/features/compras/domain/pago.dart';
-import 'package:inventario/features/devoluciones_proveedor/application/controlador_devoluciones_proveedor.dart';
-import 'package:inventario/features/devoluciones_proveedor/domain/devolucion_proveedor.dart';
-import 'package:inventario/features/gastos/application/controlador_gastos.dart';
-import 'package:inventario/features/gastos/domain/gasto.dart';
 import 'package:inventario/features/movimientos/application/controlador_movimientos.dart';
 import 'package:inventario/features/movimientos/domain/movimiento.dart';
 import 'package:inventario/features/salidas/domain/repositorio_ventas.dart';
 import 'package:inventario/features/salidas/domain/venta.dart';
 
-/// The till (F11): opening cash, every money movement while open and the
-/// closing count by way of paying.
+/// The till (F11): opening cash, the sales and returns while open and the
+/// closing count by way of paying. Other money (expenses, suppliers,
+/// payroll) belongs to the vault.
 class ControladorCaja extends ChangeNotifier {
   ControladorCaja(
     this._repositorio,
     this._ventas, {
     this._movimientos,
-    this._compras,
-    this._gastos,
-    this._devolucionesProveedor,
     this._tasaDeHoy,
     this._ahora = DateTime.now,
   });
@@ -33,9 +24,6 @@ class ControladorCaja extends ChangeNotifier {
   final RepositorioCajas _repositorio;
   final RepositorioVentas _ventas;
   final ControladorMovimientos? _movimientos;
-  final ControladorCompras? _compras;
-  final ControladorGastos? _gastos;
-  final ControladorDevolucionesProveedor? _devolucionesProveedor;
   final int? Function()? _tasaDeHoy;
   final DateTime Function() _ahora;
   List<Caja> _cajas = const [];
@@ -96,10 +84,6 @@ class ControladorCaja extends ChangeNotifier {
       caja: caja,
       ventas: entradas.ventas,
       lineas: entradas.lineas,
-      compras: entradas.compras,
-      pagos: entradas.pagos,
-      gastos: entradas.gastos,
-      devolucionesProveedor: entradas.devoluciones,
     );
     _hechoCon = entradas;
     _saldosHechos = null;
@@ -115,10 +99,6 @@ class ControladorCaja extends ChangeNotifier {
     caja: caja,
     ventas: _todasLasVentas,
     lineas: _movimientos?.todos ?? const [],
-    compras: _compras?.compras ?? const [],
-    pagos: _compras?.pagos ?? const [],
-    gastos: _gastos?.todos ?? const [],
-    devoluciones: _devolucionesProveedor?.todas ?? const [],
   );
 
   /// Reads tills and sales again; called when the screen opens.
@@ -191,12 +171,4 @@ class ControladorCaja extends ChangeNotifier {
 
 /// What the till's figures are made of; two of these are equal when every
 /// list is the very same object, which is how a change is spotted.
-typedef _Entradas = ({
-  Caja caja,
-  List<Venta> ventas,
-  List<Movimiento> lineas,
-  List<Compra> compras,
-  List<Pago> pagos,
-  List<Gasto> gastos,
-  List<DevolucionProveedor> devoluciones,
-});
+typedef _Entradas = ({Caja caja, List<Venta> ventas, List<Movimiento> lineas});
