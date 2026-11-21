@@ -4,7 +4,7 @@ abstract final class Marca {
   static const rejilla = 64;
   static const radioFondo = 14;
   static const radioCaja = 3;
-  static const granate = 0xFF7A1F2B;
+  static const granate = 0xFF8F1D2C;
 
   static const List<({int x, int y, int ancho, int alto, int color})> cajas = [
     (x: 22, y: 11, ancho: 20, alto: 18, color: 0xFFE9B8BF),

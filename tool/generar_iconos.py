@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-GRANATE = (0x7A, 0x1F, 0x2B, 255)
+GRANATE = (0x8F, 0x1D, 0x2C, 255)
 CAJAS = [  # x, y, w, h, color on a 64-unit grid
     (22, 11, 20, 18, (0xE9, 0xB8, 0xBF, 255)),
     (10, 32, 20, 18, (0xFF, 0xFF, 0xFF, 255)),

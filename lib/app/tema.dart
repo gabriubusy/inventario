@@ -3,7 +3,8 @@ import 'package:inventario/app/colores_estado.dart';
 import 'package:inventario/app/espaciado.dart';
 
 abstract final class TemaApp {
-  static const _granate = Color(0xFF7A1F2B);
+  static const _granate = Color(0xFF8F1D2C);
+  static const _gris = Color(0xFF6B6B72);
   static const _radio = BorderRadius.all(Radius.circular(8));
 
   /// Also for a card drawn behind a lazy list (see TablaKardex).
@@ -11,10 +12,17 @@ abstract final class TemaApp {
 
   static ThemeData claro() {
     // Fidelity keeps the primary close to the brand burgundy.
-    final colores = ColorScheme.fromSeed(
-      seedColor: _granate,
-      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-    );
+    final colores =
+        ColorScheme.fromSeed(
+          seedColor: _granate,
+          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+        ).copyWith(
+          // Fidelity darkens the seed; the chosen burgundy is used as it is.
+          primary: _granate,
+          onPrimary: Colors.white,
+          secondary: _gris,
+          onSecondary: Colors.white,
+        );
 
     return ThemeData(
       colorScheme: colores,
