@@ -115,24 +115,7 @@ class _PantallaCuentasState extends State<PantallaCuentas> {
     return AtajosDeTeclado(
       atajos: _atajos,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Cuentas por pagar'),
-          actions: [
-            SizedBox(
-              width: 320,
-              child: TextField(
-                controller: _busqueda,
-                focusNode: _focoBusqueda,
-                decoration: const InputDecoration(
-                  hintText: 'Buscar proveedor o factura (Ctrl+K)',
-                  prefixIcon: Icon(Icons.search),
-                  isDense: true,
-                ),
-              ),
-            ),
-            SizedBox(width: espaciado.xl),
-          ],
-        ),
+        appBar: AppBar(title: const Text('Cuentas por pagar')),
         body: ListenableBuilder(
           listenable: widget.compras,
           builder: (context, _) {
@@ -151,6 +134,22 @@ class _PantallaCuentasState extends State<PantallaCuentas> {
                 child: ListView(
                   padding: EdgeInsets.all(espaciado.xl),
                   children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: TextField(
+                          controller: _busqueda,
+                          focusNode: _focoBusqueda,
+                          decoration: const InputDecoration(
+                            hintText: 'Buscar proveedor o factura (Ctrl+K)',
+                            prefixIcon: Icon(Icons.search),
+                            isDense: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: espaciado.md),
                     Row(
                       spacing: espaciado.md,
                       children: [

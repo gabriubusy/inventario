@@ -195,22 +195,11 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
         appBar: AppBar(
           title: const Text('Pedidos a proveedores'),
           actions: [
-            SizedBox(
-              width: 300,
-              child: TextField(
-                controller: _busqueda,
-                focusNode: _focoBusqueda,
-                decoration: const InputDecoration(
-                  hintText: 'Proveedor, factura o producto (Ctrl+K)',
-                  prefixIcon: Icon(Icons.search),
-                  isDense: true,
-                ),
-              ),
-            ),
-            SizedBox(width: espaciado.md),
             if (widget.onNuevoPedido case final nuevo?)
               FilledButton(
                 onPressed: nuevo,
+                // The theme's full-width minimum would not fit in the bar.
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
                 child: Row(
                   spacing: espaciado.sm,
                   children: [
@@ -239,6 +228,7 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: espaciado.md,
                   children: [
+                    _Busqueda(controller: _busqueda, foco: _focoBusqueda),
                     _Cifras(
                       resumen: widget.compras.resumenPedidos,
                       hoy: widget.compras.hoy,
@@ -279,6 +269,34 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lives in the body, not in the app bar, so it can never cover the back
+/// button or the title on a narrow window.
+class _Busqueda extends StatelessWidget {
+  const _Busqueda({required this.controller, required this.foco});
+
+  final TextEditingController controller;
+  final FocusNode foco;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: TextField(
+          controller: controller,
+          focusNode: foco,
+          decoration: const InputDecoration(
+            hintText: 'Proveedor, factura o producto (Ctrl+K)',
+            prefixIcon: Icon(Icons.search),
+            isDense: true,
           ),
         ),
       ),
