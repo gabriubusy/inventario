@@ -12,6 +12,7 @@ import 'package:inventario/features/salidas/domain/salida.dart';
 import 'package:inventario/features/salidas/domain/vender.dart';
 import 'package:inventario/features/salidas/presentation/campo_cantidad_vendida.dart';
 import 'package:inventario/features/salidas/presentation/importe_salida.dart';
+import 'package:inventario/features/salidas/presentation/peso_promedio_pieza_salida.dart';
 import 'package:inventario/features/salidas/presentation/vista_previa_salida.dart';
 
 /// The amount, what it costs and how the stock is left, all live.
@@ -28,6 +29,9 @@ class SeccionCantidadSalida extends StatelessWidget {
     required this.aBolivares,
     required this.onEnviar,
     this.lista = ListaPrecio.detal,
+    this.pesoPromedio = false,
+    this.focoPeso,
+    this.onCambiarPeso,
   });
 
   final Producto producto;
@@ -44,6 +48,14 @@ class SeccionCantidadSalida extends StatelessWidget {
 
   /// The ticket's price list.
   final ListaPrecio lista;
+
+  /// A whole piece is sold at its average weight: the weight field hides
+  /// behind "Cambiar peso" ([onCambiarPeso]).
+  final bool pesoPromedio;
+
+  /// Focus of the average-weight display, apart from the field's own.
+  final FocusNode? focoPeso;
+  final VoidCallback? onCambiarPeso;
 
   /// "kg" when the pack is the unit itself, else the pack's name.
   String _sufijo({required bool plural}) => switch (medida) {
@@ -94,20 +106,30 @@ class SeccionCantidadSalida extends StatelessWidget {
               spacing: context.espaciado.lg,
               children: [
                 Expanded(
-                  child: CampoCantidadVendida(
-                    etiqueta: modo == ModoVenta.piezaEntera
-                        ? 'Peso de la pieza entera (en la balanza)'
-                        : 'Cantidad',
-                    controller: controller,
-                    focusNode: focusNode,
-                    decimales: medida.decimales,
-                    sufijo: _sufijo(plural: !uno),
-                    disponible: medida.desdeBase(
-                      disponibleParaVender(lote, modo),
-                    ),
-                    unidad: medida.unidadEscrita,
-                    onEnviar: onEnviar,
-                  ),
+                  child:
+                      pesoPromedio && onCambiarPeso != null && focoPeso != null
+                      ? PesoPromedioPiezaSalida(
+                          peso:
+                              '${formatDecimal(escrito, decimales: medida.decimales)}'
+                              ' ${_sufijo(plural: false)}',
+                          focusNode: focoPeso!,
+                          onEnviar: onEnviar,
+                          onCambiar: onCambiarPeso!,
+                        )
+                      : CampoCantidadVendida(
+                          etiqueta: modo == ModoVenta.piezaEntera
+                              ? 'Peso de la pieza entera (en la balanza)'
+                              : 'Cantidad',
+                          controller: controller,
+                          focusNode: focusNode,
+                          decimales: medida.decimales,
+                          sufijo: _sufijo(plural: !uno),
+                          disponible: medida.desdeBase(
+                            disponibleParaVender(lote, modo),
+                          ),
+                          unidad: medida.unidadEscrita,
+                          onEnviar: onEnviar,
+                        ),
                 ),
                 Expanded(
                   child: ImporteSalida(

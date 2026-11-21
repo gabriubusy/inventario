@@ -109,6 +109,9 @@ class CantidadYNota extends StatelessWidget {
     required this.aBolivares,
     required this.onEnviar,
     this.lista = ListaPrecio.detal,
+    this.pesoPromedio = false,
+    this.focoPeso,
+    this.onCambiarPeso,
   });
 
   final Producto producto;
@@ -122,6 +125,11 @@ class CantidadYNota extends StatelessWidget {
   final Salida? Function() salida;
   final int? Function(int dolares) aBolivares;
   final VoidCallback onEnviar;
+  final bool pesoPromedio;
+
+  /// Focus of the average-weight display, apart from the field's own.
+  final FocusNode? focoPeso;
+  final VoidCallback? onCambiarPeso;
 
   @override
   Widget build(BuildContext context) {
@@ -140,6 +148,9 @@ class CantidadYNota extends StatelessWidget {
           aBolivares: aBolivares,
           onEnviar: onEnviar,
           lista: lista,
+          pesoPromedio: pesoPromedio,
+          focoPeso: focoPeso,
+          onCambiarPeso: onCambiarPeso,
         ),
         TextFormField(
           controller: nota,

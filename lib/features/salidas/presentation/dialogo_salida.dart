@@ -6,6 +6,7 @@ import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/botones_crear.dart';
 import 'package:inventario/app/encabezado_dialogo.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/core/numeros.dart';
 import 'package:inventario/features/entradas/presentation/controlador_cantidad.dart';
 import 'package:inventario/features/entradas/presentation/producto_elegido.dart';
 import 'package:inventario/features/productos/application/controlador_existencias.dart';
@@ -17,6 +18,7 @@ import 'package:inventario/features/salidas/application/controlador_salidas.dart
 import 'package:inventario/features/salidas/domain/linea_ticket.dart';
 import 'package:inventario/features/salidas/domain/medida_venta.dart';
 import 'package:inventario/features/salidas/domain/modo_venta.dart';
+import 'package:inventario/features/salidas/domain/peso_promedio_pieza.dart';
 import 'package:inventario/features/salidas/domain/resultado_cobro.dart';
 import 'package:inventario/features/salidas/domain/salida.dart';
 import 'package:inventario/features/salidas/domain/ticket.dart';
@@ -74,6 +76,9 @@ class _DialogoSalidaState extends State<DialogoSalida> {
   final _focoBusqueda = FocusNode();
   final _focoCantidad = FocusNode();
 
+  /// Takes the focus while the weight field is hidden, so Enter still sells.
+  final _focoPeso = FocusNode();
+
   /// The product as it would be after the lines already in the ticket.
   Producto? _producto;
   Presentacion? _presentacion;
@@ -82,6 +87,10 @@ class _DialogoSalidaState extends State<DialogoSalida> {
   int? _elegida;
   (int, LineaTicket)? _quitada;
   var _cobrando = false;
+
+  /// The weight of a whole piece was typed by hand, so the average is left
+  /// alone and the field shows.
+  var _pesoManual = false;
 
   /// Worked out once when the window opens, not on every rebuild.
   late final _masVendidos = widget.salidas.masVendidosAhora();
@@ -97,6 +106,7 @@ class _DialogoSalidaState extends State<DialogoSalida> {
     }
     _focoBusqueda.dispose();
     _focoCantidad.dispose();
+    _focoPeso.dispose();
     super.dispose();
   }
 
@@ -105,6 +115,42 @@ class _DialogoSalidaState extends State<DialogoSalida> {
       (_producto?.forma.cuentaPiezas ?? false) ? _modo : null;
 
   bool get _conPresentaciones => _producto?.presentaciones.isNotEmpty ?? false;
+
+  /// A whole piece sells at its average weight until the weight is changed.
+  bool get _conPesoPromedio {
+    final lote = _loteElegido;
+    return _modoActual == ModoVenta.piezaEntera &&
+        !_pesoManual &&
+        lote != null &&
+        pesoPromedioPieza(lote) > 0;
+  }
+
+  /// Writes the lot's average piece weight in the quantity field, unless it
+  /// was typed by hand; sold by weight the field starts empty.
+  void _ponerPesoPromedio() {
+    final lote = _loteElegido;
+    if (_producto == null || lote == null || _pesoManual) return;
+    _cantidad.enMinimo = false;
+    if (_modoActual == ModoVenta.piezaEntera) {
+      final promedio = pesoPromedioPieza(lote);
+      _cantidad.text = promedio > 0
+          ? formatDecimal(promedio, decimales: _medida.decimales)
+          : '';
+    } else {
+      _cantidad.clear();
+    }
+  }
+
+  /// Brings the weight field back to type the real weight of the piece.
+  void _cambiarPeso() {
+    if (_pesoManual) return;
+    setState(() => _pesoManual = true);
+    _cantidad.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _cantidad.text.length,
+    );
+    _enfocarCantidad();
+  }
 
   MedidaVenta get _medida {
     final presentacion = _presentacion;
@@ -128,27 +174,39 @@ class _DialogoSalidaState extends State<DialogoSalida> {
         if (mounted) foco.requestFocus();
       });
 
+  /// The weight field, or its average-weight stand-in while it is hidden.
+  void _enfocarCantidad() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    (_conPesoPromedio ? _focoPeso : _focoCantidad).requestFocus();
+  });
+
   /// [presentacion] comes from a scanned code; else the default pack.
   void _elegirProducto(Producto producto, Presentacion? presentacion) {
     final restante = _ticket.aplicado(producto) ?? producto;
     setState(() {
       _producto = restante;
       _presentacion = presentacion ?? restante.presentacionPredeterminada;
+      _pesoManual = false;
       _modo = widget.salidas.modoPara(restante.id);
       _lote = loteSugerido(restante, _modoActual);
     });
-    _enfocarDespues(_focoCantidad);
+    _ponerPesoPromedio();
+    _enfocarCantidad();
   }
 
   void _elegirPresentacion(Presentacion presentacion) {
     setState(() => _presentacion = presentacion);
     _formulario.currentState?.validate();
-    _enfocarDespues(_focoCantidad);
+    _enfocarCantidad();
   }
 
   void _elegirLote(int lote) {
-    setState(() => _lote = lote);
-    _enfocarDespues(_focoCantidad);
+    setState(() {
+      _lote = lote;
+      _pesoManual = false;
+    });
+    _ponerPesoPromedio();
+    _enfocarCantidad();
   }
 
   /// Keeps the brand if it can still sell this way, else suggests another.
@@ -157,18 +215,21 @@ class _DialogoSalidaState extends State<DialogoSalida> {
     if (producto == null || !producto.forma.cuentaPiezas) return;
     setState(() {
       _modo = modo;
+      _pesoManual = false;
       final lote = _loteElegido;
       if (lote == null || disponibleParaVender(lote, modo) <= 0) {
         _lote = loteSugerido(producto, modo);
       }
     });
+    _ponerPesoPromedio();
     _formulario.currentState?.validate();
-    _enfocarDespues(_focoCantidad);
+    _enfocarCantidad();
   }
 
   void _cambiarProducto() {
     setState(() {
       _producto = null;
+      _pesoManual = false;
       _presentacion = null;
       _lote = null;
     });
@@ -343,6 +404,8 @@ class _DialogoSalidaState extends State<DialogoSalida> {
       const SingleActivator(LogicalKeyboardKey.delete, alt: true): () =>
           _quitar(_elegida ?? _ticket.lineas.length - 1),
       const SingleActivator(LogicalKeyboardKey.keyZ, alt: true): _recuperar,
+      if (_conPesoPromedio)
+        const SingleActivator(LogicalKeyboardKey.keyW, alt: true): _cambiarPeso,
       const SingleActivator(LogicalKeyboardKey.keyL, alt: true): () =>
           _elegirLista(_ticket.lista.siguiente),
     };
@@ -422,6 +485,9 @@ class _DialogoSalidaState extends State<DialogoSalida> {
                         aBolivares: widget.aBolivares,
                         onEnviar: _enter,
                         lista: _ticket.lista,
+                        pesoPromedio: _conPesoPromedio,
+                        focoPeso: _focoPeso,
+                        onCambiarPeso: _cambiarPeso,
                       ),
                     BotonesCrear(
                       etiqueta: 'Agregar al ticket',

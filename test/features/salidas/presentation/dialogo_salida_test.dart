@@ -119,6 +119,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  // Enter on the hidden weight of a whole piece, where there is no text field.
+  Future<void> enter(WidgetTester tester) async {
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> conAlt(WidgetTester tester, LogicalKeyboardKey tecla) async {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
     await tester.sendKeyEvent(tecla);
@@ -139,23 +145,38 @@ void main() {
   ) async {
     await abrir(tester);
     await elegir(tester, 'queso');
-    // The fullest brand comes chosen and the focus waits on the weight.
-    await escribirYEnter(tester, '0,84');
+    // The fullest brand comes chosen and the piece comes at its average
+    // weight (11 kg over 14 pieces and an open one): Enter sells it as it is.
+    expect(find.text('0,733 kg'), findsOneWidget);
+    await enter(tester);
     expect(guardado('p1').lotes.last.piezas, 14);
-    expect(find.text('Marca B · 1 pieza, 0,84 kg'), findsOneWidget);
+    expect(find.text('Marca B · 1 pieza, 0,733 kg'), findsOneWidget);
 
     await cobrarExacto(tester);
     final lote = guardado('p1').lotes.last;
     expect(lote.piezas, 13);
-    expect(lote.cantidad, 10160);
+    expect(lote.cantidad, 10267);
     expect(find.byType(DialogoSalida), findsNothing);
     expect(find.textContaining('Venta registrada'), findsOneWidget);
+  });
+
+  testWidgets('Alt+W brings the weight back to type the real one', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await elegir(tester, 'queso');
+    await conAlt(tester, LogicalKeyboardKey.keyW);
+    expect(find.text('Cambiar peso'), findsNothing);
+    await escribirYEnter(tester, '0,84');
+    expect(find.text('Marca B · 1 pieza, 0,84 kg'), findsOneWidget);
+    await cobrarExacto(tester);
+    expect(guardado('p1').lotes.last.cantidad, 10160);
   });
 
   testWidgets('one ticket sells several products together', (tester) async {
     await abrir(tester);
     await elegir(tester, 'queso');
-    await escribirYEnter(tester, '0,84');
+    await enter(tester);
     await elegir(tester, 'molida');
     await escribirYEnter(tester, '1');
     expect(find.text('Ticket · 2 productos'), findsOneWidget);
