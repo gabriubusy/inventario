@@ -4,6 +4,9 @@ import 'package:inventario/features/caja/domain/caja.dart';
 import 'package:inventario/features/caja/domain/movimiento_caja.dart';
 import 'package:inventario/features/caja/domain/movimientos_caja.dart';
 import 'package:inventario/features/caja/domain/repositorio_cajas.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
+import 'package:inventario/features/clientes/domain/abono_cliente.dart';
+import 'package:inventario/features/clientes/domain/cliente.dart';
 import 'package:inventario/features/movimientos/application/controlador_movimientos.dart';
 import 'package:inventario/features/movimientos/domain/movimiento.dart';
 import 'package:inventario/features/salidas/domain/repositorio_ventas.dart';
@@ -17,6 +20,7 @@ class ControladorCaja extends ChangeNotifier {
     this._repositorio,
     this._ventas, {
     this._movimientos,
+    this._clientes,
     this._tasaDeHoy,
     this._ahora = DateTime.now,
   });
@@ -24,6 +28,9 @@ class ControladorCaja extends ChangeNotifier {
   final RepositorioCajas _repositorio;
   final RepositorioVentas _ventas;
   final ControladorMovimientos? _movimientos;
+
+  /// Customers' payments on credit sales enter the till.
+  final ControladorClientes? _clientes;
   final int? Function()? _tasaDeHoy;
   final DateTime Function() _ahora;
   List<Caja> _cajas = const [];
@@ -84,6 +91,8 @@ class ControladorCaja extends ChangeNotifier {
       caja: caja,
       ventas: entradas.ventas,
       lineas: entradas.lineas,
+      abonos: entradas.abonos,
+      clientes: entradas.clientes,
     );
     _hechoCon = entradas;
     _saldosHechos = null;
@@ -99,6 +108,8 @@ class ControladorCaja extends ChangeNotifier {
     caja: caja,
     ventas: _todasLasVentas,
     lineas: _movimientos?.todos ?? const [],
+    abonos: _clientes?.abonos ?? const [],
+    clientes: _clientes?.todos ?? const [],
   );
 
   /// Reads tills and sales again; called when the screen opens.
@@ -171,4 +182,10 @@ class ControladorCaja extends ChangeNotifier {
 
 /// What the till's figures are made of; two of these are equal when every
 /// list is the very same object, which is how a change is spotted.
-typedef _Entradas = ({Caja caja, List<Venta> ventas, List<Movimiento> lineas});
+typedef _Entradas = ({
+  Caja caja,
+  List<Venta> ventas,
+  List<Movimiento> lineas,
+  List<AbonoCliente> abonos,
+  List<Cliente> clientes,
+});

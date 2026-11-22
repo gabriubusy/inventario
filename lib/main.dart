@@ -125,6 +125,7 @@ Future<void> main() async {
     RepositorioCajasDrift(baseDatos),
     ventas,
     movimientos: controladorMovimientos,
+    clientes: controladorClientes,
     tasaDeHoy: () => controladorTasa.tasaDeHoy,
   );
   final controladorBoveda = ControladorBoveda(

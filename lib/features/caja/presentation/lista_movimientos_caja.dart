@@ -82,6 +82,7 @@ class ListaMovimientosCaja extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           color: switch (m.tipo) {
                             TipoMovimientoCaja.venta ||
+                            TipoMovimientoCaja.abonoCliente ||
                             TipoMovimientoCaja.ingreso ||
                             TipoMovimientoCaja.agregar => colores.primary,
                             TipoMovimientoCaja.apertura => colores.tertiary,

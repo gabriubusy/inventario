@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/core/numeros.dart';
 import 'package:inventario/features/caja/domain/caja.dart';
 import 'package:inventario/features/caja/domain/movimiento_caja.dart';
+import 'package:inventario/features/clientes/domain/abono_cliente.dart';
+import 'package:inventario/features/clientes/domain/cliente.dart';
 import 'package:inventario/features/compras/domain/compra.dart';
 import 'package:inventario/features/compras/domain/cuenta_por_pagar.dart';
 import 'package:inventario/features/compras/domain/pago.dart';
@@ -23,6 +27,8 @@ List<MovimientoCaja> movimientosDeCaja({
   List<Pago> pagos = const [],
   List<Gasto> gastos = const [],
   List<DevolucionProveedor> devolucionesProveedor = const [],
+  List<AbonoCliente> abonos = const [],
+  List<Cliente> clientes = const [],
 }) {
   final movimientos = <MovimientoCaja>[
     if (caja.fondo.isNotEmpty)
@@ -37,11 +43,20 @@ List<MovimientoCaja> movimientosDeCaja({
   // Counted in one pass: looking for each ticket's lines inside the whole
   // history turned a year of sales into seconds of work per repaint.
   final lineasPorVenta = <String, int>{};
+  // What is left of each credit sale's debt: cancelled or returned goods
+  // take it off first, and only the rest is handed back in money.
+  final restoCredito = {
+    for (final v in ventas)
+      if (v.esACredito) v.id: v.credito,
+  };
+  final ventaDeLinea = <String, String>{};
   for (final linea in lineas) {
     if (linea.ventaId case final id?) {
       lineasPorVenta[id] = (lineasPorVenta[id] ?? 0) + 1;
+      if (restoCredito.containsKey(id)) ventaDeLinea[linea.id] = id;
     }
   }
+  final nombres = {for (final c in clientes) c.id: c.nombre};
   for (final venta in ventas) {
     if (!caja.incluye(venta.fecha)) continue;
     final montos = <MedioPago, int>{};
@@ -63,26 +78,45 @@ List<MovimientoCaja> movimientosDeCaja({
       );
     }
     final lineasVenta = lineasPorVenta[venta.id] ?? 0;
+    final cliente = nombres[venta.clienteId];
+    final aCredito = !venta.esACredito
+        ? ''
+        : ' · a crédito${cliente == null ? '' : ' ($cliente)'}';
     movimientos.add(
       MovimientoCaja(
         fecha: venta.fecha,
         tipo: TipoMovimientoCaja.venta,
         detalle: lineasVenta == 1
-            ? 'Ticket · 1 producto'
-            : 'Ticket · $lineasVenta productos',
+            ? 'Ticket · 1 producto$aCredito'
+            : 'Ticket · $lineasVenta productos$aCredito',
         montos: montos,
       ),
     );
   }
-  for (final linea in lineas) {
+  // Oldest first, so a debt is used up in the order things happened.
+  final ordenadas = restoCredito.isEmpty
+      ? lineas
+      : ([...lineas]..sort(
+          (a, b) => (a.anuladaEl ?? a.fecha).compareTo(b.anuladaEl ?? b.fecha),
+        ));
+  for (final linea in ordenadas) {
     // A cancelled line or a customer return hands its amount back.
     final devuelta =
         (linea.tipo == TipoMovimiento.venta && linea.anulada) ||
         linea.tipo == TipoMovimiento.devolucionCliente;
-    final importe = linea.importe;
+    var importe = linea.importe;
     // The money leaves when it is cancelled, not when it was sold.
     final cuando = linea.anuladaEl ?? linea.fecha;
-    if (!devuelta || importe == null || !caja.incluye(cuando)) continue;
+    if (!devuelta || importe == null) continue;
+    final ventaId = linea.tipo == TipoMovimiento.venta
+        ? linea.ventaId
+        : ventaDeLinea[linea.origenId];
+    if (restoCredito[ventaId] case final resto?) {
+      final absorbe = math.min(resto, importe);
+      restoCredito[ventaId!] = resto - absorbe;
+      importe -= absorbe;
+    }
+    if (importe <= 0 || !caja.incluye(cuando)) continue;
     final montos = <MedioPago, int>{};
     final medio = linea.medioReembolso;
     final reembolso = medio == null
@@ -166,6 +200,18 @@ List<MovimientoCaja> movimientosDeCaja({
         tipo: TipoMovimientoCaja.proveedor,
         detalle: '${d.proveedor} · devolvió dinero por mercancía',
         montos: {medio: entregado},
+      ),
+    );
+  }
+  for (final abono in abonos) {
+    if (!caja.incluye(abono.fecha)) continue;
+    final cliente = nombres[abono.clienteId];
+    movimientos.add(
+      MovimientoCaja(
+        fecha: abono.fecha,
+        tipo: TipoMovimientoCaja.abonoCliente,
+        detalle: cliente == null ? 'Abono de cliente' : 'Abono · $cliente',
+        montos: {abono.medio: abono.entregado},
       ),
     );
   }

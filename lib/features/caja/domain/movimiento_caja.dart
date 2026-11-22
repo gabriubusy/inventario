@@ -4,6 +4,7 @@ import 'package:inventario/core/medio_pago.dart';
 enum TipoMovimientoCaja {
   apertura('Apertura'),
   venta('Venta'),
+  abonoCliente('Abono de cliente'),
   devolucion('Devolución'),
   gasto('Gasto'),
   ingreso('Ingreso'),
@@ -18,7 +19,7 @@ enum TipoMovimientoCaja {
 
   /// The till screen lists only these; the rest will live in the vault.
   bool get esDeVentas => switch (this) {
-    apertura || venta || devolucion => true,
+    apertura || venta || devolucion || abonoCliente => true,
     gasto || ingreso || proveedor || agregar || quitar || nomina => false,
   };
 }

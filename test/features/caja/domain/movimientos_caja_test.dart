@@ -3,6 +3,8 @@ import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/features/caja/domain/caja.dart';
 import 'package:inventario/features/caja/domain/movimiento_caja.dart';
 import 'package:inventario/features/caja/domain/movimientos_caja.dart';
+import 'package:inventario/features/clientes/domain/abono_cliente.dart';
+import 'package:inventario/features/clientes/domain/cliente.dart';
 import 'package:inventario/features/compras/domain/compra.dart';
 import 'package:inventario/features/compras/domain/linea_compra.dart';
 import 'package:inventario/features/compras/domain/pago.dart';
@@ -253,6 +255,133 @@ void main() {
     ];
     final movimientos = movimientosDeCaja(caja: cerrada, gastos: gastos);
     expect(movimientos.single.tipo, TipoMovimientoCaja.apertura);
+  });
+
+  group('credit sales', () {
+    final aCredito = Venta(
+      id: 'c1',
+      fecha: a(9),
+      total: 1000,
+      tasa: 88623,
+      pagos: const [PagoVenta(medio: MedioPago.efectivoDolares, monto: 300)],
+      clienteId: 'k',
+      vence: DateTime(2026, 11, 10),
+      credito: 700,
+    );
+    Movimiento lineaDe(String id, int importe, {bool anulada = false}) =>
+        Movimiento(
+          id: id,
+          fecha: a(9),
+          anuladaEl: anulada ? a(11) : null,
+          tipo: TipoMovimiento.venta,
+          productoId: 'p',
+          producto: 'Queso',
+          forma: FormaConteo.porKilo,
+          marca: 'A',
+          cantidad: 1000,
+          importe: importe,
+          ventaId: 'c1',
+          anulada: anulada,
+        );
+
+    test('only what was paid at the counter enters the till', () {
+      final movimientos = movimientosDeCaja(
+        caja: caja,
+        ventas: [aCredito],
+        lineas: [lineaDe('l1', 1000)],
+        clientes: const [Cliente(id: 'k', nombre: 'Abasto La Esquina')],
+      );
+      expect(saldosDeCaja(movimientos)[MedioPago.efectivoDolares], 2300);
+      final venta = movimientos.firstWhere(
+        (m) => m.tipo == TipoMovimientoCaja.venta,
+      );
+      expect(
+        venta.detalle,
+        'Ticket · 1 producto · a crédito (Abasto La Esquina)',
+      );
+    });
+
+    test('a customer payment enters by the way it was made', () {
+      final abonos = [
+        AbonoCliente(
+          clienteId: 'k',
+          ventaId: 'c1',
+          fecha: a(12),
+          medio: MedioPago.pagoMovil,
+          monto: 100,
+          entregado: 88623,
+          tasa: 88623,
+        ),
+        AbonoCliente(
+          clienteId: 'k',
+          ventaId: 'c1',
+          fecha: a(13),
+          medio: MedioPago.efectivoDolares,
+          monto: 200,
+          entregado: 200,
+        ),
+      ];
+      final movimientos = movimientosDeCaja(
+        caja: caja,
+        ventas: [aCredito],
+        abonos: abonos,
+        clientes: const [Cliente(id: 'k', nombre: 'Abasto La Esquina')],
+      );
+      final saldos = saldosDeCaja(movimientos);
+      expect(saldos[MedioPago.pagoMovil], 88623);
+      expect(saldos[MedioPago.efectivoDolares], 2000 + 300 + 200);
+      expect(
+        movimientos.where((m) => m.tipo == TipoMovimientoCaja.abonoCliente),
+        hasLength(2),
+      );
+      expect(movimientos.first.detalle, 'Abono · Abasto La Esquina');
+    });
+
+    test('a payment made before the till opened is not in it', () {
+      final antes = AbonoCliente(
+        clienteId: 'k',
+        ventaId: 'c1',
+        fecha: DateTime(2026, 10, 26, 18),
+        medio: MedioPago.zelle,
+        monto: 100,
+        entregado: 100,
+      );
+      final saldos = saldosDeCaja(
+        movimientosDeCaja(caja: caja, abonos: [antes]),
+      );
+      expect(saldos.containsKey(MedioPago.zelle), isFalse);
+    });
+
+    test('a cancelled line takes the debt off before any cash goes back', () {
+      // $7,00 owed: a $4,00 line cancelled comes off the debt, no money back.
+      final movimientos = movimientosDeCaja(
+        caja: caja,
+        ventas: [aCredito],
+        lineas: [lineaDe('l1', 600), lineaDe('l2', 400, anulada: true)],
+      );
+      expect(
+        movimientos.where((m) => m.tipo == TipoMovimientoCaja.devolucion),
+        isEmpty,
+      );
+    });
+
+    test('only what goes over the debt is handed back in cash', () {
+      // Both lines cancelled: $10,00 minus the $7,00 owed is $3,00 paid.
+      final movimientos = movimientosDeCaja(
+        caja: caja,
+        ventas: [aCredito],
+        lineas: [
+          lineaDe('l1', 600, anulada: true),
+          lineaDe('l2', 400, anulada: true),
+        ],
+      );
+      final devuelto = saldosDeCaja(
+        movimientos
+            .where((m) => m.tipo == TipoMovimientoCaja.devolucion)
+            .toList(),
+      );
+      expect(devuelto[MedioPago.efectivoDolares], -300);
+    });
   });
 
   test('the total in dollars converts bolívares at the rate', () {
