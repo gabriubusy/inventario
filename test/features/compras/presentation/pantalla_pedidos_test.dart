@@ -103,6 +103,37 @@ void main() {
 
   LoteMarca lote() => existencias.productos.single.lotes.single;
 
+  testWidgets('the bar fits its buttons and keeps the title and back button', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(900, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TemaApp.claro(),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PantallaPedidos(
+                  compras: compras,
+                  onNuevoPedido: () {},
+                  onCuentas: () {},
+                ),
+              ),
+            ),
+            child: const Text('ir'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('ir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pedidos a proveedores'), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.text('Nuevo pedido'), findsOneWidget);
+  });
+
   testWidgets('the table lists what is still waiting', (tester) async {
     await abrir(tester);
     expect(find.text('Frigorífico 1'), findsOneWidget);

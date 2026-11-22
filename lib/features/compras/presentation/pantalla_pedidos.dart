@@ -401,11 +401,15 @@ class _Filtros extends StatelessWidget {
             ),
           ),
         ),
-        const Spacer(),
-        Text(
-          '↑ ↓ elige · Enter abre la recepción',
-          style: tema.textTheme.bodySmall?.copyWith(
-            color: tema.colorScheme.onSurfaceVariant,
+        Expanded(
+          child: Text(
+            '↑ ↓ elige · Enter abre la recepción',
+            textAlign: TextAlign.right,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: tema.textTheme.bodySmall?.copyWith(
+              color: tema.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -519,8 +523,10 @@ class _Acciones extends StatelessWidget {
     final tema = Theme.of(context);
     final colores = tema.colorScheme;
     final espaciado = context.espaciado;
-    return Row(
+    return Wrap(
       spacing: espaciado.md,
+      runSpacing: espaciado.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         FilledButton(
           onPressed: puedeRecibir ? onRecibir : null,
@@ -545,7 +551,6 @@ class _Acciones extends StatelessWidget {
               ],
             ),
           ),
-        const Spacer(),
         Text(
           'Lo pedido no toca el stock hasta confirmar la recepción',
           style: tema.textTheme.bodySmall?.copyWith(
