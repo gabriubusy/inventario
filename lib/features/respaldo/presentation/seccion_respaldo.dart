@@ -30,6 +30,11 @@ class SeccionRespaldo extends StatelessWidget {
     if (carpeta != null) await respaldo.cambiarCarpeta(carpeta);
   }
 
+  Future<void> _elegirExtra() async {
+    final carpeta = await elegirCarpeta();
+    if (carpeta != null) await respaldo.cambiarCarpetaExtra(carpeta);
+  }
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
@@ -78,10 +83,39 @@ class SeccionRespaldo extends StatelessWidget {
                 ),
                 Text(
                   'Copia todo (productos, ventas, caja y fotos) en un '
-                  'archivo .inventario, por ejemplo en un pendrive.',
+                  'archivo .inventario. Mejor si la carpeta está en un '
+                  'pendrive o en la nube.',
                   style: tema.textTheme.bodyMedium?.copyWith(
                     color: colores.onSurfaceVariant,
                   ),
+                ),
+              ],
+            ),
+            Row(
+              spacing: espaciado.md,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Respaldar solo', style: tema.textTheme.titleSmall),
+                      Text(
+                        ajustes.automatico
+                            ? 'Al abrir la app, cuando pasan los días elegidos. Guarda '
+                                  'las últimas ${ControladorRespaldo.copiasAutomaticas} '
+                                  'copias automáticas.'
+                            : 'Solo avisa en el inicio; el respaldo es a mano.',
+                        style: tema.textTheme.bodySmall?.copyWith(
+                          color: colores.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: ajustes.automatico,
+                  onChanged: (v) =>
+                      unawaited(respaldo.cambiarAutomatico(activado: v)),
                 ),
               ],
             ),
@@ -99,7 +133,9 @@ class SeccionRespaldo extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            ajustes.carpeta ?? 'Sin elegir',
+                            ajustes.carpeta ??
+                                respaldo.carpetaPredeterminada ??
+                                'Sin elegir',
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -115,8 +151,10 @@ class SeccionRespaldo extends StatelessWidget {
                   width: _anchoDias,
                   child: DropdownButtonFormField<int>(
                     initialValue: ajustes.diasRecordatorio,
-                    decoration: const InputDecoration(
-                      labelText: 'Recordar cada',
+                    decoration: InputDecoration(
+                      labelText: ajustes.automatico
+                          ? 'Respaldar cada'
+                          : 'Recordar cada',
                     ),
                     items: [
                       for (final d in {
@@ -146,6 +184,40 @@ class SeccionRespaldo extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            SizedBox(
+              width: _anchoCarpeta,
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: 'Copia extra en (pendrive o carpeta de la nube)',
+                  errorText: respaldo.falloCopiaExtra
+                      ? 'No se pudo copiar ahí: ¿está conectada?'
+                      : null,
+                ),
+                child: Row(
+                  spacing: espaciado.md,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        ajustes.carpetaExtra ?? 'Ninguna',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (ajustes.carpetaExtra != null)
+                      TextButton(
+                        onPressed: () =>
+                            unawaited(respaldo.quitarCarpetaExtra()),
+                        child: const Text('Quitar'),
+                      ),
+                    TextButton(
+                      onPressed: () => unawaited(_elegirExtra()),
+                      child: Text(
+                        ajustes.carpetaExtra == null ? 'Elegir…' : 'Cambiar…',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             const Divider(),
             Row(

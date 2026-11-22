@@ -17,6 +17,22 @@ abstract interface class GestorRespaldos {
   /// The backups in [carpeta], newest first.
   Future<List<ArchivoRespaldo>> enCarpeta(String carpeta);
 
+  /// Copies the backup file [ruta] into [carpeta]; false when that folder
+  /// is missing or cannot be written.
+  Future<bool> copiarA(String ruta, String carpeta);
+
+  /// A folder in the user's documents for backups made on their own,
+  /// created if it is missing; null when there is none to offer.
+  Future<String?> carpetaPredeterminada();
+
+  /// Deletes the oldest backups in [carpeta] named with [prefijo], keeping
+  /// the newest [conservar]. Others (the user's own) are never touched.
+  Future<void> quitarSobrantes(
+    String carpeta, {
+    required String prefijo,
+    required int conservar,
+  });
+
   /// Saves a copy of what there is now next to [archivo], then leaves
   /// [archivo] ready to replace everything on the next start.
   Future<ResultadoRespaldo> prepararRestauracion(

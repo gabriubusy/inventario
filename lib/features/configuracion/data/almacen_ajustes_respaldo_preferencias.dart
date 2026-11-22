@@ -12,6 +12,8 @@ class AlmacenAjustesRespaldoPreferencias implements AlmacenAjustesRespaldo {
   static const _claveDias = 'respaldo.diasRecordatorio';
   static const _claveUltimo = 'respaldo.ultimo';
   static const _clavePospuesto = 'respaldo.pospuestoHasta';
+  static const _claveAutomatico = 'respaldo.automatico';
+  static const _claveExtra = 'respaldo.carpetaExtra';
 
   final SharedPreferencesAsync _preferencias;
 
@@ -25,6 +27,8 @@ class AlmacenAjustesRespaldoPreferencias implements AlmacenAjustesRespaldo {
     pospuestoHasta: DateTime.tryParse(
       await _preferencias.getString(_clavePospuesto) ?? '',
     ),
+    automatico: await _preferencias.getBool(_claveAutomatico) ?? true,
+    carpetaExtra: await _preferencias.getString(_claveExtra),
   );
 
   @override
@@ -33,6 +37,8 @@ class AlmacenAjustesRespaldoPreferencias implements AlmacenAjustesRespaldo {
     await _preferencias.setInt(_claveDias, ajustes.diasRecordatorio);
     await _texto(_claveUltimo, ajustes.ultimo?.toIso8601String());
     await _texto(_clavePospuesto, ajustes.pospuestoHasta?.toIso8601String());
+    await _preferencias.setBool(_claveAutomatico, ajustes.automatico);
+    await _texto(_claveExtra, ajustes.carpetaExtra);
   }
 
   Future<void> _texto(String clave, String? valor) => valor == null

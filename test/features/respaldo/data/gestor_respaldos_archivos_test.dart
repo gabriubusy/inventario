@@ -53,6 +53,50 @@ void main() {
     );
   });
 
+  test('the default folder is made inside the documents', () async {
+    final documentos = await Directory.systemTemp.createTemp('documentos');
+    addTearDown(() => documentos.delete(recursive: true));
+    final carpeta = await conBase(
+      (db) => GestorRespaldosArchivos(
+        db,
+        soporte,
+        documentos,
+      ).carpetaPredeterminada(),
+    );
+    expect(carpeta, startsWith(documentos.path));
+    expect(Directory(carpeta!).existsSync(), isTrue);
+  });
+
+  test(
+    'pruning keeps the newest automatic ones and never the ones the user made',
+    () async {
+      for (final (nombre, dia) in [
+        ('automatico 2026-10-01 080000', 1),
+        ('automatico 2026-10-02 080000', 2),
+        ('automatico 2026-10-03 080000', 3),
+        ('inventario 2026-09-01 080000', 4),
+      ]) {
+        File('${pendrive.path}/$nombre.inventario')
+          ..writeAsBytesSync([1])
+          ..setLastModifiedSync(DateTime(2026, 10, dia));
+      }
+      await conBase(
+        (db) => GestorRespaldosArchivos(
+          db,
+          soporte,
+        ).quitarSobrantes(pendrive.path, prefijo: 'automatico', conservar: 2),
+      );
+      final quedan = pendrive.listSync().map((e) => e.uri.pathSegments.last);
+      expect(
+        quedan,
+        isNot(contains('automatico 2026-10-01 080000.inventario')),
+      );
+      expect(quedan, contains('automatico 2026-10-02 080000.inventario'));
+      expect(quedan, contains('automatico 2026-10-03 080000.inventario'));
+      expect(quedan, contains('inventario 2026-09-01 080000.inventario'));
+    },
+  );
+
   test('two backups in the same second do not overwrite each other', () async {
     final fecha = DateTime(2026, 10, 29, 15, 12);
     final rutas = await conBase((db) async {

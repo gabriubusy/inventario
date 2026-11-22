@@ -10,7 +10,7 @@ import 'package:inventario/features/respaldo/domain/resultado_respaldo.dart';
 /// Backups as zip files holding `inventario.sqlite` and the `imagenes/`
 /// folder, both from the app support folder [_soporte].
 class GestorRespaldosArchivos implements GestorRespaldos {
-  GestorRespaldosArchivos(this._db, this._soporte);
+  GestorRespaldosArchivos(this._db, this._soporte, [this._documentos]);
 
   static const nombreBase = 'inventario.sqlite';
   static const carpetaImagenes = 'imagenes';
@@ -19,6 +19,9 @@ class GestorRespaldosArchivos implements GestorRespaldos {
 
   final BaseDatos _db;
   final Directory _soporte;
+
+  /// The user's documents folder, home of the automatic backups.
+  final Directory? _documentos;
 
   @override
   bool get disponible => true;
@@ -31,6 +34,19 @@ class GestorRespaldosArchivos implements GestorRespaldos {
   }) async {
     final destino = Directory(carpeta);
     if (!destino.existsSync()) return CarpetaNoDisponible(carpeta);
+    try {
+      return await _escribir(destino, fecha, prefijo);
+      // A full disk or a folder without permission: nothing was saved.
+    } on FileSystemException {
+      return CarpetaNoDisponible(carpeta);
+    }
+  }
+
+  Future<ResultadoRespaldo> _escribir(
+    Directory destino,
+    DateTime fecha,
+    String prefijo,
+  ) async {
     final copia = File('${_soporte.path}${Platform.pathSeparator}respaldo.tmp');
     if (copia.existsSync()) await copia.delete();
     // A consistent snapshot even while the app keeps writing.
@@ -74,6 +90,53 @@ class GestorRespaldosArchivos implements GestorRespaldos {
 
   static String _ruta(Directory carpeta, String nombre) =>
       '${carpeta.path}${Platform.pathSeparator}$nombre';
+
+  @override
+  Future<bool> copiarA(String ruta, String carpeta) async {
+    final destino = Directory(carpeta);
+    if (!destino.existsSync()) return false;
+    try {
+      final origen = File(ruta);
+      await origen.copy(_ruta(destino, origen.uri.pathSegments.last));
+      return true;
+    } on FileSystemException {
+      return false;
+    }
+  }
+
+  @override
+  Future<String?> carpetaPredeterminada() async {
+    final documentos = _documentos;
+    if (documentos == null) return null;
+    final carpeta = Directory(
+      '${documentos.path}${Platform.pathSeparator}Respaldos Inventario',
+    );
+    try {
+      await carpeta.create(recursive: true);
+    } on FileSystemException {
+      return null;
+    }
+    return carpeta.path;
+  }
+
+  @override
+  Future<void> quitarSobrantes(
+    String carpeta, {
+    required String prefijo,
+    required int conservar,
+  }) async {
+    final propios = [
+      for (final r in await enCarpeta(carpeta))
+        if (r.nombre.startsWith('$prefijo ')) r,
+    ];
+    for (final viejo in propios.skip(conservar)) {
+      try {
+        await File(viejo.ruta).delete();
+      } on FileSystemException {
+        // Left for the next time: a backup in use is not worth failing for.
+      }
+    }
+  }
 
   @override
   Future<List<ArchivoRespaldo>> enCarpeta(String carpeta) async {

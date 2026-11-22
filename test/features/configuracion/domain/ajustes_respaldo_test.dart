@@ -23,6 +23,21 @@ void main() {
     expect(pospuesto.hayQueRecordar(DateTime(2026, 10, 30, 8)), isTrue);
   });
 
+  test('automatic backups are on by default and due after the days', () {
+    const ajustes = AjustesRespaldo();
+    expect(ajustes.automatico, isTrue);
+    expect(ajustes.hayQueRespaldar(hoy), isTrue);
+    final reciente = AjustesRespaldo(
+      ultimo: hoy.subtract(const Duration(days: 3)),
+    );
+    expect(reciente.hayQueRespaldar(hoy), isFalse);
+    expect(reciente.copyWith(diasRecordatorio: 3).hayQueRespaldar(hoy), isTrue);
+    expect(ajustes.copyWith(automatico: false).automatico, isFalse);
+    final conExtra = ajustes.copyWith(carpetaExtra: 'G:/Nube');
+    expect(conExtra.carpetaExtra, 'G:/Nube');
+    expect(conExtra.copyWith(sinCarpetaExtra: true).carpetaExtra, isNull);
+  });
+
   test('backup names sort by date and sizes read short', () {
     expect(nombreRespaldo(hoy), 'inventario 2026-10-29 151200.inventario');
     expect(

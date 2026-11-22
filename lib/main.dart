@@ -151,7 +151,11 @@ Future<void> main() async {
   );
   unawaited(controladorBloqueo.cargar());
   unawaited(controladorNegocio.cargar());
-  unawaited(controladorRespaldo.cargar());
+  unawaited(
+    controladorRespaldo.cargar().then(
+      (_) => controladorRespaldo.iniciarAutomatico(),
+    ),
+  );
   unawaited(controladorExistencias.cargar());
   unawaited(controladorProveedores.cargar());
   unawaited(controladorIncidencias.cargar());

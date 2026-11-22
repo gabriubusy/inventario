@@ -7,6 +7,8 @@ class AjustesRespaldo {
     this.diasRecordatorio = 7,
     this.ultimo,
     this.pospuestoHasta,
+    this.automatico = true,
+    this.carpetaExtra,
   });
 
   /// Null until the user picks one (the first Ctrl+B asks).
@@ -19,10 +21,23 @@ class AjustesRespaldo {
   /// "Mañana" on the reminder hides it until this day.
   final DateTime? pospuestoHasta;
 
+  /// The app backs itself up every [diasRecordatorio] days.
+  final bool automatico;
+
+  /// A second folder every backup is also copied to, e.g. one a cloud
+  /// service keeps in sync; null when there is none.
+  final String? carpetaExtra;
+
   /// Days since the last backup; null when there was never one.
   int? diasSinRespaldo(DateTime hoy) {
     final ultimo = this.ultimo;
     return ultimo == null ? null : diasEntre(ultimo, hoy);
+  }
+
+  /// Never backed up, or not within the chosen days.
+  bool hayQueRespaldar(DateTime hoy) {
+    final dias = diasSinRespaldo(hoy);
+    return dias == null || dias >= diasRecordatorio;
   }
 
   /// The home screen shows the reminder: never backed up, or not within the
@@ -39,11 +54,16 @@ class AjustesRespaldo {
     int? diasRecordatorio,
     DateTime? ultimo,
     DateTime? pospuestoHasta,
+    bool? automatico,
+    String? carpetaExtra,
+    bool sinCarpetaExtra = false,
   }) => AjustesRespaldo(
     carpeta: carpeta ?? this.carpeta,
     diasRecordatorio: diasRecordatorio ?? this.diasRecordatorio,
     ultimo: ultimo ?? this.ultimo,
     pospuestoHasta: pospuestoHasta ?? this.pospuestoHasta,
+    automatico: automatico ?? this.automatico,
+    carpetaExtra: sinCarpetaExtra ? null : carpetaExtra ?? this.carpetaExtra,
   );
 
   @override
@@ -52,9 +72,17 @@ class AjustesRespaldo {
       other.carpeta == carpeta &&
       other.diasRecordatorio == diasRecordatorio &&
       other.ultimo == ultimo &&
-      other.pospuestoHasta == pospuestoHasta;
+      other.pospuestoHasta == pospuestoHasta &&
+      other.automatico == automatico &&
+      other.carpetaExtra == carpetaExtra;
 
   @override
-  int get hashCode =>
-      Object.hash(carpeta, diasRecordatorio, ultimo, pospuestoHasta);
+  int get hashCode => Object.hash(
+    carpeta,
+    diasRecordatorio,
+    ultimo,
+    pospuestoHasta,
+    automatico,
+    carpetaExtra,
+  );
 }

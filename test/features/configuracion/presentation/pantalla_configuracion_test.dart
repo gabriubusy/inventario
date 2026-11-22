@@ -12,6 +12,7 @@ import 'package:inventario/features/respaldo/domain/gestor_respaldos.dart';
 import 'package:inventario/features/respaldo/domain/resultado_respaldo.dart';
 
 class _GestorFalso implements GestorRespaldos {
+  final copias = <String>[];
   final carpetas = <String>[];
 
   @override
@@ -29,6 +30,23 @@ class _GestorFalso implements GestorRespaldos {
 
   @override
   Future<List<ArchivoRespaldo>> enCarpeta(String carpeta) async => const [];
+
+  @override
+  Future<bool> copiarA(String ruta, String carpeta) async {
+    if (carpeta == 'E:') return false;
+    copias.add(carpeta);
+    return true;
+  }
+
+  @override
+  Future<String?> carpetaPredeterminada() async => null;
+
+  @override
+  Future<void> quitarSobrantes(
+    String carpeta, {
+    required String prefijo,
+    required int conservar,
+  }) async {}
 
   @override
   Future<ResultadoRespaldo> prepararRestauracion(

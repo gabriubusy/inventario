@@ -20,6 +20,19 @@ class GestorRespaldosNoDisponible implements GestorRespaldos {
   Future<List<ArchivoRespaldo>> enCarpeta(String carpeta) async => const [];
 
   @override
+  Future<bool> copiarA(String ruta, String carpeta) async => false;
+
+  @override
+  Future<String?> carpetaPredeterminada() async => null;
+
+  @override
+  Future<void> quitarSobrantes(
+    String carpeta, {
+    required String prefijo,
+    required int conservar,
+  }) async {}
+
+  @override
   Future<ResultadoRespaldo> prepararRestauracion(
     String archivo, {
     required DateTime fecha,
