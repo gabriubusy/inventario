@@ -191,6 +191,42 @@ class ControladorCompras extends ChangeNotifier {
     return true;
   }
 
+  /// Takes several orders back at once (a restock registers one per
+  /// supplier). False if any of them already received something.
+  Future<bool> deshacerCompras(List<Compra> compras) async {
+    _ultimaCompra = null;
+    var todas = true;
+    for (final compra in compras) {
+      final actual = compraDe(compra.id);
+      if (actual == null || actual.estado != EstadoPedido.pendiente) {
+        todas = false;
+        continue;
+      }
+      await _repositorio.borrarCompra(compra.id);
+      _compras = [
+        for (final c in _compras)
+          if (c.id != compra.id) c,
+      ];
+      _pagos = [
+        for (final p in _pagos)
+          if (p.compraId != compra.id) p,
+      ];
+    }
+    notifyListeners();
+    return todas;
+  }
+
+  /// When the supplier was last ordered from; null if never.
+  DateTime? ultimoPedidoA(String proveedor) {
+    final clave = normalizarParaBusqueda(proveedor);
+    for (final compra in _compras) {
+      if (normalizarParaBusqueda(compra.proveedor) == clave) {
+        return compra.fecha;
+      }
+    }
+    return null;
+  }
+
   /// Puts what really arrived into the stock, notes an entry per line in
   /// the kardex and keeps it on the order, all or nothing.
   Future<ResultadoRecepcion> recibir(
