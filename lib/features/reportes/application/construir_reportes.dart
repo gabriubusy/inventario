@@ -2,6 +2,9 @@ import 'package:inventario/core/dinero.dart';
 import 'package:inventario/core/fechas.dart';
 import 'package:inventario/core/numeros.dart';
 import 'package:inventario/core/texto.dart';
+import 'package:inventario/features/clientes/domain/abono_cliente.dart';
+import 'package:inventario/features/clientes/domain/cliente.dart';
+import 'package:inventario/features/clientes/domain/cuenta_por_cobrar.dart';
 import 'package:inventario/features/compras/domain/cuenta_por_pagar.dart';
 import 'package:inventario/features/compras/domain/pago.dart';
 import 'package:inventario/features/gastos/domain/categoria_gasto.dart';
@@ -19,6 +22,9 @@ typedef DatosReportes = ({
   List<CuentaPorPagar> cuentas,
   List<Pago> pagos,
   List<Gasto> gastos,
+  List<CuentaPorCobrar> porCobrar,
+  List<AbonoCliente> abonos,
+  List<Cliente> clientes,
 });
 
 Reporte construirReporte(
@@ -58,6 +64,7 @@ Reporte construirReporte(
     TipoReporte.inventario => _inventario(datos.productos),
     TipoReporte.cuentas => _cuentas(datos, periodo, hoy),
     TipoReporte.gastos => _gastos(gastos),
+    TipoReporte.porCobrar => _porCobrar(datos, periodo, hoy),
   };
 }
 
@@ -354,6 +361,56 @@ Reporte _cuentas(DatosReportes datos, PeriodoReporte periodo, DateTime hoy) {
           _dinero(suma(g, (c) => c.abonado)),
           _dinero(suma(g, (c) => c.devuelto)),
           _dinero(suma(g, (c) => c.debe)),
+        ],
+    ],
+  );
+}
+
+Reporte _porCobrar(DatosReportes datos, PeriodoReporte periodo, DateTime hoy) {
+  final pendientes = datos.porCobrar.where((c) => c.debe > 0).toList();
+  final porCliente = <String, List<CuentaPorCobrar>>{};
+  for (final c in pendientes) {
+    (porCliente[c.venta.clienteId ?? ''] ??= []).add(c);
+  }
+  final nombres = {for (final c in datos.clientes) c.id: c.nombre};
+  int suma(Iterable<CuentaPorCobrar> c, int Function(CuentaPorCobrar) v) =>
+      c.fold(0, (t, x) => t + v(x));
+  final vencidas = pendientes.where(
+    (c) => c.estado(hoy) == EstadoCobro.vencida,
+  );
+  final cobrado = datos.abonos
+      .where((a) => periodo.incluye(a.fecha, hoy))
+      .fold(0, (t, a) => t + a.monto);
+  final grupos = porCliente.entries.toList()
+    ..sort(
+      (a, b) =>
+          suma(b.value, (c) => c.debe).compareTo(suma(a.value, (c) => c.debe)),
+    );
+  return Reporte(
+    titulo: 'Por cobrar',
+    cifras: [
+      (
+        titulo: 'Nos deben',
+        valor: _dinero(suma(pendientes, (c) => c.debe)),
+        detalle: '${grupos.length} clientes',
+      ),
+      (
+        titulo: 'Vencido',
+        valor: _dinero(suma(vencidas, (c) => c.debe)),
+        detalle: '${vencidas.length} facturas',
+      ),
+      (titulo: 'Cobrado en el periodo', valor: _dinero(cobrado), detalle: ''),
+    ],
+    columnas: const ['Cliente', 'Facturas', 'Fiado', 'Abonado', 'Debe'],
+    numericas: const {1, 2, 3, 4},
+    filas: [
+      for (final MapEntry(key: id, value: cuentas) in grupos)
+        [
+          nombres[id] ?? 'Cliente borrado',
+          formatDecimal(cuentas.length, decimales: 0),
+          _dinero(suma(cuentas, (c) => c.venta.credito)),
+          _dinero(suma(cuentas, (c) => c.abonado)),
+          _dinero(suma(cuentas, (c) => c.debe)),
         ],
     ],
   );

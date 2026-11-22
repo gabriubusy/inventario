@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inventario/core/medio_pago.dart';
+import 'package:inventario/features/clientes/domain/abono_cliente.dart';
+import 'package:inventario/features/clientes/domain/cliente.dart';
+import 'package:inventario/features/clientes/domain/cuenta_por_cobrar.dart';
 import 'package:inventario/features/gastos/domain/categoria_gasto.dart';
 import 'package:inventario/features/gastos/domain/gasto.dart';
 import 'package:inventario/features/movimientos/domain/movimiento.dart';
@@ -10,6 +13,7 @@ import 'package:inventario/features/productos/domain/lote_marca.dart';
 import 'package:inventario/features/productos/domain/producto.dart';
 import 'package:inventario/features/reportes/application/construir_reportes.dart';
 import 'package:inventario/features/reportes/domain/reporte.dart';
+import 'package:inventario/features/salidas/domain/venta.dart';
 
 void main() {
   final hoy = DateTime(2026, 10, 27, 12);
@@ -44,12 +48,18 @@ void main() {
     List<Movimiento> movimientos = const [],
     List<Producto> productos = const [],
     List<Gasto> gastos = const [],
+    List<CuentaPorCobrar> porCobrar = const [],
+    List<AbonoCliente> abonos = const [],
+    List<Cliente> clientes = const [],
   }) => (
     movimientos: movimientos,
     productos: productos,
     cuentas: const [],
     pagos: const [],
     gastos: gastos,
+    porCobrar: porCobrar,
+    abonos: abonos,
+    clientes: clientes,
   );
 
   test('sales count tickets once and leave cancelled lines out', () {
@@ -172,5 +182,91 @@ void main() {
       hoy,
     );
     expect(reporte.filas.single, ['Servicios', 'Gasto', '2', r'$ 6,00']);
+  });
+
+  group('por cobrar', () {
+    Venta fiado(String id, String cliente, int credito, int diasParaVencer) =>
+        Venta(
+          id: id,
+          fecha: hoy.subtract(const Duration(days: 5)),
+          total: credito,
+          pagos: const [],
+          clienteId: cliente,
+          credito: credito,
+          vence: hoy.add(Duration(days: diasParaVencer)),
+        );
+    const clientes = [
+      Cliente(id: 'a', nombre: 'Abasto La Esquina'),
+      Cliente(id: 'b', nombre: 'Carlos Mendoza'),
+    ];
+
+    test('sums what is owed per customer, biggest first', () {
+      final reporte = construirReporte(
+        TipoReporte.porCobrar,
+        PeriodoReporte.mes,
+        datos(
+          clientes: clientes,
+          porCobrar: [
+            CuentaPorCobrar(
+              venta: fiado('t1', 'b', 8650, 12),
+              abonos: const [],
+            ),
+            CuentaPorCobrar(
+              venta: fiado('t2', 'a', 30000, -4),
+              abonos: [
+                AbonoCliente(
+                  clienteId: 'a',
+                  ventaId: 't2',
+                  fecha: hoy,
+                  medio: MedioPago.zelle,
+                  monto: 10000,
+                  entregado: 10000,
+                ),
+              ],
+            ),
+            CuentaPorCobrar(venta: fiado('t3', 'a', 500, 20), abonos: const []),
+          ],
+          abonos: [
+            AbonoCliente(
+              clienteId: 'a',
+              ventaId: 't2',
+              fecha: hoy,
+              medio: MedioPago.zelle,
+              monto: 10000,
+              entregado: 10000,
+            ),
+          ],
+        ),
+        hoy,
+      );
+      expect(reporte.titulo, 'Por cobrar');
+      expect(reporte.cifras[0].valor, r'$ 291,50');
+      expect(reporte.cifras[1].valor, r'$ 200,00');
+      expect(reporte.cifras[2].valor, r'$ 100,00');
+      expect(reporte.filas, [
+        ['Abasto La Esquina', '2', r'$ 305,00', r'$ 100,00', r'$ 205,00'],
+        ['Carlos Mendoza', '1', r'$ 86,50', r'$ 0,00', r'$ 86,50'],
+      ]);
+    });
+
+    test('a paid sale is not listed', () {
+      final reporte = construirReporte(
+        TipoReporte.porCobrar,
+        PeriodoReporte.todo,
+        datos(
+          clientes: clientes,
+          porCobrar: [
+            CuentaPorCobrar(
+              venta: fiado('t1', 'a', 1000, 5),
+              abonos: const [],
+              reducido: 1000,
+            ),
+          ],
+        ),
+        hoy,
+      );
+      expect(reporte.filas, isEmpty);
+      expect(reporte.cifras.first.valor, r'$ 0,00');
+    });
   });
 }

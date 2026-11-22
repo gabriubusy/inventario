@@ -1,13 +1,14 @@
 import 'package:inventario/core/fechas.dart';
 
-/// The six reports of F12, Alt+1–6 in this order.
+/// The seven reports of F12, Alt+1–7 in this order.
 enum TipoReporte {
   ventas('Ventas'),
   ganancia('Ganancia'),
   masVendidos('Más vendidos'),
   inventario('Inventario valorizado'),
   cuentas('Cuentas por pagar'),
-  gastos('Gastos');
+  gastos('Gastos'),
+  porCobrar('Por cobrar');
 
   const TipoReporte(this.etiqueta);
 

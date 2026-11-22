@@ -13,6 +13,7 @@ import 'package:inventario/features/clientes/domain/resultado_guardar_cliente.da
 import 'package:inventario/features/compras/domain/cuenta_por_pagar.dart';
 import 'package:inventario/features/movimientos/application/controlador_movimientos.dart';
 import 'package:inventario/features/movimientos/domain/movimiento.dart';
+import 'package:inventario/features/recibos/domain/armar_recibo.dart';
 import 'package:inventario/features/salidas/domain/repositorio_ventas.dart';
 import 'package:inventario/features/salidas/domain/venta.dart';
 
@@ -37,6 +38,7 @@ class ControladorClientes extends ChangeNotifier {
   final DateTime Function() _ahora;
   List<Cliente> _lista = const [];
   List<AbonoCliente> _abonosHechos = const [];
+  List<Venta> _todasLasVentas = const [];
   List<Venta> _ventasACredito = const [];
   AbonoCliente? _ultimoAbono;
 
@@ -128,10 +130,7 @@ class ControladorClientes extends ChangeNotifier {
   Future<void> cargar() async {
     _lista = _ordenados(await _clientes.obtenerTodos());
     _abonosHechos = await _abonos.obtenerTodos();
-    _ventasACredito = [
-      for (final venta in await _ventas.obtenerTodas())
-        if (venta.esACredito) venta,
-    ];
+    _ponerVentas(await _ventas.obtenerTodas());
     notifyListeners();
   }
 
@@ -159,21 +158,31 @@ class ControladorClientes extends ChangeNotifier {
     return resultado;
   }
 
-  /// A credit sale was just registered.
-  void ventaACredito(Venta venta) {
-    if (!venta.esACredito) return;
-    _ventasACredito = [..._ventasACredito, venta];
-    notifyListeners();
+  /// A sale was just registered; the credit ones become debts.
+  void ventaRegistrada(Venta venta) {
+    _ponerVentas([..._todasLasVentas, venta]);
+    if (venta.esACredito) notifyListeners();
   }
+
+  /// "V-004": its place among the day tickets, as its receipt says.
+  String numeroDe(Venta venta) => numeroDeTicket(venta, _todasLasVentas);
 
   /// The sale was undone: its debt goes with it.
   void ventaQuitada(String ventaId) {
-    if (!_ventasACredito.any((v) => v.id == ventaId)) return;
-    _ventasACredito = [
-      for (final v in _ventasACredito)
+    final eraDeuda = _ventasACredito.any((v) => v.id == ventaId);
+    _ponerVentas([
+      for (final v in _todasLasVentas)
         if (v.id != ventaId) v,
+    ]);
+    if (eraDeuda) notifyListeners();
+  }
+
+  void _ponerVentas(List<Venta> ventas) {
+    _todasLasVentas = ventas;
+    _ventasACredito = [
+      for (final venta in ventas)
+        if (venta.esACredito) venta,
     ];
-    notifyListeners();
   }
 
   /// A customer pays all or part of one credit sale. [entregado] is in the

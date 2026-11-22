@@ -6,6 +6,10 @@ import 'package:inventario/features/ajustes/application/controlador_ajustes.dart
 import 'package:inventario/features/ajustes/presentation/dialogo_ajuste.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/data/repositorio_cajas_en_memoria.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
+import 'package:inventario/features/clientes/data/repositorio_abonos_en_memoria.dart';
+import 'package:inventario/features/clientes/data/repositorio_clientes_en_memoria.dart';
+import 'package:inventario/features/clientes/presentation/pantalla_clientes.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/compras/data/repositorio_compras_en_memoria.dart';
 import 'package:inventario/features/compras/presentation/dialogo_pedido_sugerido.dart';
@@ -158,6 +162,11 @@ void main() {
           fotos: GestorFotos(AlmacenImagenesEnMemoria()),
           onBloquear: () => bloqueos++,
           onCambiarPin: () => cambiosPin++,
+          clientes: ControladorClientes(
+            RepositorioClientesEnMemoria(),
+            RepositorioAbonosEnMemoria(),
+            RepositorioVentasEnMemoria(),
+          ),
         ),
       ),
     );
@@ -186,6 +195,13 @@ void main() {
       find.text('No tienes Queso guayanés · tienes poco Jamón de pierna.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Ctrl+U opens the customers and what they owe', (tester) async {
+    await mostrar(tester);
+    await pulsarConControl(tester, LogicalKeyboardKey.keyU);
+    await tester.pumpAndSettle();
+    expect(find.byType(PantallaClientes), findsOneWidget);
   });
 
   testWidgets('Ctrl+K opens Productos to search there', (tester) async {

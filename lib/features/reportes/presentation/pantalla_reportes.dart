@@ -6,6 +6,7 @@ import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/core/fechas.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/gastos/application/controlador_gastos.dart';
 import 'package:inventario/features/inicio/presentation/cifra_del_dia.dart';
@@ -24,9 +25,10 @@ const _teclasTipo = [
   LogicalKeyboardKey.digit4,
   LogicalKeyboardKey.digit5,
   LogicalKeyboardKey.digit6,
+  LogicalKeyboardKey.digit7,
 ];
 
-/// F12: six reports over a period, printable as PDF and saved as Excel.
+/// F12: seven reports over a period, printable as PDF and saved as Excel.
 class PantallaReportes extends StatefulWidget {
   const PantallaReportes({
     super.key,
@@ -35,6 +37,7 @@ class PantallaReportes extends StatefulWidget {
     required this.compras,
     required this.gastos,
     required this.exportador,
+    this.clientes,
   });
 
   static const _anchoMaximo = 1240.0;
@@ -44,6 +47,9 @@ class PantallaReportes extends StatefulWidget {
   final ControladorCompras compras;
   final ControladorGastos gastos;
   final ExportadorReportes exportador;
+
+  /// Feeds "Por cobrar"; without it that report is empty.
+  final ControladorClientes? clientes;
 
   @override
   State<PantallaReportes> createState() => _PantallaReportesState();
@@ -61,6 +67,9 @@ class _PantallaReportesState extends State<PantallaReportes> {
     cuentas: widget.compras.cuentas,
     pagos: widget.compras.pagos,
     gastos: widget.gastos.todos,
+    porCobrar: widget.clientes?.cuentas ?? const [],
+    abonos: widget.clientes?.abonos ?? const [],
+    clientes: widget.clientes?.todos ?? const [],
   ), _hoy);
 
   String get _subtitulo =>

@@ -17,6 +17,7 @@ import 'package:inventario/features/caja/presentation/pantalla_caja.dart';
 import 'package:inventario/features/cierre_dia/application/controlador_cierre_dia.dart';
 import 'package:inventario/features/cierre_dia/presentation/pantalla_cierre_dia.dart';
 import 'package:inventario/features/clientes/application/controlador_clientes.dart';
+import 'package:inventario/features/clientes/presentation/pantalla_clientes.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/compras/presentation/aviso_pedidos.dart';
 import 'package:inventario/features/compras/presentation/mostrar_pedido.dart';
@@ -268,6 +269,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
           compras: widget.compras,
           gastos: widget.gastos,
           exportador: widget.exportador,
+          clientes: widget.clientes,
         ),
       ),
     ),
@@ -281,6 +283,21 @@ class _PantallaInicioState extends State<PantallaInicio> {
   void _f10() => widget.salidas.ticketEnCurso.vacio
       ? _abrirCuentas()
       : _ejecutar(AccionRapida.salida);
+
+  void _abrirClientes() {
+    final clientes = widget.clientes;
+    if (clientes == null) return;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PantallaClientes(
+            clientes: clientes,
+            aBolivares: widget.tasa.aBolivares,
+          ),
+        ),
+      ),
+    );
+  }
 
   void _abrirCuentas() => unawaited(
     Navigator.of(context).push(
@@ -554,6 +571,9 @@ class _PantallaInicioState extends State<PantallaInicio> {
         _devolverAProveedor,
     const SingleActivator(LogicalKeyboardKey.keyP, control: true):
         _abrirPedidos,
+    if (widget.clientes != null)
+      const SingleActivator(LogicalKeyboardKey.keyU, control: true):
+          _abrirClientes,
     const SingleActivator(LogicalKeyboardKey.keyT, control: true): _ponerTasa,
     const SingleActivator(LogicalKeyboardKey.keyR, control: true):
         _abrirCalculadora,
@@ -583,6 +603,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
     (texto: 'Conteo', atajo: 'F9', onPressed: _abrirConteo),
     (texto: 'Pedidos', atajo: 'Ctrl+P', onPressed: _abrirPedidos),
     (texto: 'Cuentas', atajo: 'F10', onPressed: _abrirCuentas),
+    if (widget.clientes != null)
+      (texto: 'Clientes', atajo: 'Ctrl+U', onPressed: _abrirClientes),
     (texto: 'Reportes', atajo: 'F12', onPressed: _abrirReportes),
     (texto: 'Cierre del día', atajo: 'Ctrl+E', onPressed: _abrirCierreDia),
     if (widget.negocio != null)

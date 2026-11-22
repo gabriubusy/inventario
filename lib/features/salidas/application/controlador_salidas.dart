@@ -192,7 +192,7 @@ class ControladorSalidas extends ChangeNotifier {
     }
     ticketEnCurso = const Ticket();
     if (pagos.isNotEmpty) ultimoMedio = pagos.last.medio;
-    _clientes?.ventaACredito(hecho.venta);
+    _clientes?.ventaRegistrada(hecho.venta);
     _ultima = (
       cambios: [
         for (final c in cambios)
