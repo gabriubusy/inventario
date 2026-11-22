@@ -459,4 +459,16 @@ void main() {
     expect(find.byType(DialogoNuevoProducto), findsOneWidget);
     expect(find.text('Próximamente: Registrar merma'), findsNothing);
   });
+
+  testWidgets('Ctrl+E opens how the day ended and Esc comes back', (
+    tester,
+  ) async {
+    await mostrar(tester);
+    await pulsarConControl(tester, LogicalKeyboardKey.keyE);
+    await tester.pumpAndSettle();
+    expect(find.text('Cómo terminó el día'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Cómo terminó el día'), findsNothing);
+  });
 }

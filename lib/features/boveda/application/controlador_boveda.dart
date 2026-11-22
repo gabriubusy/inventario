@@ -50,8 +50,8 @@ class ControladorBoveda extends ChangeNotifier {
     return null;
   }
 
-  /// What the last closing counted, offered as the next opening.
-  Map<MedioPago, int> get ultimoContado {
+  /// The period closed last; null before the first closing.
+  PeriodoBoveda? get ultimoCerrado {
     PeriodoBoveda? ultimo;
     for (final periodo in _periodos) {
       if (!periodo.estaAbierto &&
@@ -59,8 +59,11 @@ class ControladorBoveda extends ChangeNotifier {
         ultimo = periodo;
       }
     }
-    return ultimo?.contado ?? const {};
+    return ultimo;
   }
+
+  /// What the last closing counted, offered as the next opening.
+  Map<MedioPago, int> get ultimoContado => ultimoCerrado?.contado ?? const {};
 
   /// Walks the whole history, so it is kept until one of the lists it was
   /// made from is replaced (every controller swaps its list on a change).

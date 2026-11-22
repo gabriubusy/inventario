@@ -14,6 +14,8 @@ import 'package:inventario/features/boveda/presentation/pantalla_boveda.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/presentation/aviso_caja.dart';
 import 'package:inventario/features/caja/presentation/pantalla_caja.dart';
+import 'package:inventario/features/cierre_dia/application/controlador_cierre_dia.dart';
+import 'package:inventario/features/cierre_dia/presentation/pantalla_cierre_dia.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/compras/presentation/aviso_pedidos.dart';
 import 'package:inventario/features/compras/presentation/mostrar_pedido.dart';
@@ -149,6 +151,19 @@ class _PantallaInicioState extends State<PantallaInicio> {
   /// Ctrl+Z undoes whichever of entry or sale happened last.
   AccionRapida? _ultimoMovimiento;
 
+  /// Feeds the end-of-day screen (Ctrl+E); it listens to the others.
+  late final ControladorCierreDia _cierreDia = ControladorCierreDia(
+    caja: widget.caja,
+    movimientos: widget.movimientos,
+    compras: widget.compras,
+    gastos: widget.gastos,
+    existencias: widget.controlador,
+    aBolivares: widget.tasa.aBolivares,
+    boveda: widget.boveda,
+    incidencias: widget.incidencias,
+    respaldo: widget.respaldo,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -160,6 +175,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
   void dispose() {
     widget.entradas.removeListener(_alCambiarEntradas);
     widget.salidas.removeListener(_alCambiarSalidas);
+    _cierreDia.dispose();
     super.dispose();
   }
 
@@ -212,6 +228,25 @@ class _PantallaInicioState extends State<PantallaInicio> {
       ),
     );
   }
+
+  void _abrirCierreDia() => unawaited(
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PantallaCierreDia(
+          cierre: _cierreDia,
+          exportador: widget.exportador,
+          onBoveda: widget.boveda == null || widget.accesoBoveda == null
+              ? null
+              : _abrirBoveda,
+          onPedidos: _abrirPedidos,
+          onCuentas: _abrirCuentas,
+          onProductos: _abrirProductos,
+          onIncidencias: _abrirIncidencias,
+          onRespaldar: widget.respaldo == null ? null : _respaldar,
+        ),
+      ),
+    ),
+  );
 
   void _abrirCaja() => unawaited(
     Navigator.of(context).push(
@@ -501,6 +536,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
     const SingleActivator(LogicalKeyboardKey.f11): _abrirCaja,
     const SingleActivator(LogicalKeyboardKey.keyO, control: true): _abrirBoveda,
     const SingleActivator(LogicalKeyboardKey.f12): _abrirReportes,
+    const SingleActivator(LogicalKeyboardKey.keyE, control: true):
+        _abrirCierreDia,
     const SingleActivator(LogicalKeyboardKey.keyG, control: true):
         _registrarGasto,
     const SingleActivator(LogicalKeyboardKey.keyL, control: true, shift: true):
@@ -541,6 +578,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
     (texto: 'Pedidos', atajo: 'Ctrl+P', onPressed: _abrirPedidos),
     (texto: 'Cuentas', atajo: 'F10', onPressed: _abrirCuentas),
     (texto: 'Reportes', atajo: 'F12', onPressed: _abrirReportes),
+    (texto: 'Cierre del día', atajo: 'Ctrl+E', onPressed: _abrirCierreDia),
     if (widget.negocio != null)
       (texto: 'Configuración', atajo: 'Ctrl+,', onPressed: _abrirConfiguracion),
     (texto: 'Bloquear', atajo: 'Ctrl+L', onPressed: widget.onBloquear),
