@@ -41,6 +41,9 @@ import 'package:inventario/features/productos/data/almacen_imagenes_local.dart';
 import 'package:inventario/features/productos/data/repositorio_productos_drift.dart';
 import 'package:inventario/features/proveedores/application/controlador_proveedores.dart';
 import 'package:inventario/features/proveedores/data/repositorio_proveedores_drift.dart';
+import 'package:inventario/features/recibos/application/controlador_recibos.dart';
+import 'package:inventario/features/recibos/data/almacen_formato_recibo_preferencias.dart';
+import 'package:inventario/features/recibos/data/impresor_recibos_pdf.dart';
 import 'package:inventario/features/respaldo/application/controlador_respaldo.dart';
 import 'package:inventario/features/respaldo/data/gestor_respaldos_local.dart';
 import 'package:inventario/features/salidas/application/controlador_devoluciones.dart';
@@ -144,6 +147,13 @@ Future<void> main() async {
   final controladorNegocio = ControladorNegocio(
     RepositorioNegocioDrift(baseDatos),
   );
+  final controladorSalidas = ControladorSalidas(
+    controladorExistencias,
+    movimientos: controladorMovimientos,
+    ventas: ventas,
+    tasaDeHoy: () => controladorTasa.tasaDeHoy,
+    transacciones: transacciones,
+  );
   final controladorBloqueo = ControladorBloqueo(AlmacenBloqueoPreferencias());
   final controladorRespaldo = ControladorRespaldo(
     await crearGestorRespaldosLocal(baseDatos),
@@ -175,19 +185,21 @@ Future<void> main() async {
       (_) => controladorTasa.actualizarDesdeInternet(),
     ),
   );
+  final controladorRecibos = ControladorRecibos(
+    impresor: const ImpresorRecibosPdf(),
+    almacen: AlmacenFormatoReciboPreferencias(),
+    salidas: controladorSalidas,
+    movimientos: controladorMovimientos,
+    negocio: () => controladorNegocio.datos,
+  );
+  unawaited(controladorRecibos.cargar());
   runApp(
     InventarioApp(
       controladorSesion: controladorSesion,
       controladorExistencias: controladorExistencias,
       controladorProveedores: controladorProveedores,
       controladorEntradas: controladorEntradas,
-      controladorSalidas: ControladorSalidas(
-        controladorExistencias,
-        movimientos: controladorMovimientos,
-        ventas: ventas,
-        tasaDeHoy: () => controladorTasa.tasaDeHoy,
-        transacciones: transacciones,
-      ),
+      controladorSalidas: controladorSalidas,
       controladorIncidencias: controladorIncidencias,
       controladorMovimientos: controladorMovimientos,
       controladorCompras: controladorCompras,
@@ -221,6 +233,7 @@ Future<void> main() async {
         transacciones: transacciones,
       ),
       controladorBloqueo: controladorBloqueo,
+      controladorRecibos: controladorRecibos,
       controladorBoveda: controladorBoveda,
       controladorAccesoBoveda: controladorAccesoBoveda,
     ),

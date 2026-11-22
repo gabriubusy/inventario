@@ -20,6 +20,7 @@ import 'package:inventario/features/productos/application/controlador_existencia
 import 'package:inventario/features/productos/application/controlador_lista_productos.dart';
 import 'package:inventario/features/productos/application/gestor_fotos.dart';
 import 'package:inventario/features/proveedores/application/controlador_proveedores.dart';
+import 'package:inventario/features/recibos/application/controlador_recibos.dart';
 import 'package:inventario/features/respaldo/application/controlador_respaldo.dart';
 import 'package:inventario/features/salidas/application/controlador_devoluciones.dart';
 import 'package:inventario/features/salidas/application/controlador_salidas.dart';
@@ -51,6 +52,7 @@ class InventarioApp extends StatelessWidget {
     this.controladorBoveda,
     this.controladorAccesoBoveda,
     this.controladorBloqueo,
+    this.controladorRecibos,
   });
 
   final ControladorSesion controladorSesion;
@@ -74,6 +76,7 @@ class InventarioApp extends StatelessWidget {
   final ControladorRespaldo? controladorRespaldo;
   final ControladorAjustePrecios? controladorAjustePrecios;
   final ControladorBloqueo? controladorBloqueo;
+  final ControladorRecibos? controladorRecibos;
   final ControladorBoveda? controladorBoveda;
   final ControladorAccesoBoveda? controladorAccesoBoveda;
 
@@ -105,6 +108,7 @@ class InventarioApp extends StatelessWidget {
         controladorRespaldo: controladorRespaldo,
         controladorAjustePrecios: controladorAjustePrecios,
         controladorBloqueo: controladorBloqueo,
+        controladorRecibos: controladorRecibos,
         controladorBoveda: controladorBoveda,
         controladorAccesoBoveda: controladorAccesoBoveda,
       ),

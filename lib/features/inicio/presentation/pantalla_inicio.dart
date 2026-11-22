@@ -50,6 +50,8 @@ import 'package:inventario/features/productos/presentation/dialogo_nuevo_product
 import 'package:inventario/features/productos/presentation/pantalla_productos.dart';
 import 'package:inventario/features/proveedores/application/controlador_proveedores.dart';
 import 'package:inventario/features/proveedores/presentation/pantalla_proveedores.dart';
+import 'package:inventario/features/recibos/application/controlador_recibos.dart';
+import 'package:inventario/features/recibos/presentation/aviso_recibo.dart';
 import 'package:inventario/features/reportes/data/exportador_archivos.dart';
 import 'package:inventario/features/reportes/domain/exportador_reportes.dart';
 import 'package:inventario/features/reportes/presentation/pantalla_reportes.dart';
@@ -95,6 +97,7 @@ class PantallaInicio extends StatefulWidget {
     this.respaldo,
     this.ajustePrecios,
     this.bloqueo,
+    this.recibos,
     this.boveda,
     this.accesoBoveda,
   });
@@ -130,6 +133,9 @@ class PantallaInicio extends StatefulWidget {
 
   /// How long idle before locking itself, changed in Configuración.
   final ControladorBloqueo? bloqueo;
+
+  /// Sale receipts (Alt+I); optional in tests.
+  final ControladorRecibos? recibos;
 
   /// The vault (Ctrl+O) and its own password; optional in tests.
   final ControladorBoveda? boveda;
@@ -273,6 +279,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
       salidas: widget.salidas,
       existencias: widget.controlador,
       aBolivares: widget.tasa.aBolivares,
+      recibos: widget.recibos,
     );
   }
 
@@ -323,6 +330,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
       existencias: widget.controlador,
       devoluciones: widget.devoluciones,
       aBolivares: widget.tasa.aBolivares,
+      recibos: widget.recibos,
     ),
   );
 
@@ -451,10 +459,18 @@ class _PantallaInicioState extends State<PantallaInicio> {
             respaldo: respaldo,
             onCambiarPin: widget.onCambiarPin,
             bloqueo: widget.bloqueo,
+            recibos: widget.recibos,
           ),
         ),
       ),
     );
+  }
+
+  void _imprimirRecibo() {
+    final recibos = widget.recibos;
+    if (recibos == null) return;
+    final mensajero = ScaffoldMessenger.of(context);
+    unawaited(recibos.imprimirUltima().then((r) => avisarRecibo(mensajero, r)));
   }
 
   void _respaldar() {
@@ -463,6 +479,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
   }
 
   Map<ShortcutActivator, VoidCallback> get _atajos => {
+    const SingleActivator(LogicalKeyboardKey.keyI, alt: true): _imprimirRecibo,
     const SingleActivator(LogicalKeyboardKey.comma, control: true):
         _abrirConfiguracion,
     const SingleActivator(LogicalKeyboardKey.keyB, control: true): _respaldar,

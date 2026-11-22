@@ -11,6 +11,8 @@ import 'package:inventario/features/configuracion/application/controlador_negoci
 import 'package:inventario/features/configuracion/domain/datos_negocio.dart';
 import 'package:inventario/features/configuracion/presentation/bloque_configuracion.dart';
 import 'package:inventario/features/configuracion/presentation/campos_negocio.dart';
+import 'package:inventario/features/recibos/application/controlador_recibos.dart';
+import 'package:inventario/features/recibos/presentation/seccion_recibo.dart';
 import 'package:inventario/features/respaldo/application/controlador_respaldo.dart';
 import 'package:inventario/features/respaldo/presentation/acciones_respaldo.dart';
 import 'package:inventario/features/respaldo/presentation/seccion_respaldo.dart';
@@ -24,6 +26,7 @@ class PantallaConfiguracion extends StatefulWidget {
     required this.respaldo,
     required this.onCambiarPin,
     this.bloqueo,
+    this.recibos,
     this.elegirCarpeta = elegirCarpetaDelEquipo,
     this.elegirArchivo = elegirRespaldoDelEquipo,
   });
@@ -36,6 +39,9 @@ class PantallaConfiguracion extends StatefulWidget {
 
   /// Locking on its own after a while idle; optional in tests.
   final ControladorBloqueo? bloqueo;
+
+  /// Paper of the sale receipt; optional in tests.
+  final ControladorRecibos? recibos;
   final ElegirCarpeta elegirCarpeta;
   final ElegirArchivoRespaldo elegirArchivo;
 
@@ -171,6 +177,11 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
                         elegirArchivo: widget.elegirArchivo,
                       ),
                     ),
+                    if (widget.recibos case final recibos?)
+                      BloqueConfiguracion(
+                        titulo: 'Recibo de venta',
+                        child: SeccionRecibo(recibos: recibos),
+                      ),
                     BloqueConfiguracion(
                       titulo: 'PIN de acceso',
                       child: Column(

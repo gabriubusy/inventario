@@ -14,6 +14,7 @@ import 'package:inventario/features/productos/domain/lista_precio.dart';
 import 'package:inventario/features/productos/domain/lote_marca.dart';
 import 'package:inventario/features/productos/domain/presentacion.dart';
 import 'package:inventario/features/productos/domain/producto.dart';
+import 'package:inventario/features/recibos/application/controlador_recibos.dart';
 import 'package:inventario/features/salidas/application/controlador_salidas.dart';
 import 'package:inventario/features/salidas/domain/linea_ticket.dart';
 import 'package:inventario/features/salidas/domain/medida_venta.dart';
@@ -39,12 +40,14 @@ Future<void> mostrarDialogoSalida(
   required ControladorSalidas salidas,
   required ControladorExistencias existencias,
   required int? Function(int dolares) aBolivares,
+  ControladorRecibos? recibos,
 }) => showDialog<void>(
   context: context,
   builder: (_) => DialogoSalida(
     salidas: salidas,
     existencias: existencias,
     aBolivares: aBolivares,
+    recibos: recibos,
   ),
 );
 
@@ -56,6 +59,7 @@ class DialogoSalida extends StatefulWidget {
     required this.salidas,
     required this.existencias,
     required this.aBolivares,
+    this.recibos,
   });
 
   static const _ancho = 760.0;
@@ -63,6 +67,9 @@ class DialogoSalida extends StatefulWidget {
   final ControladorSalidas salidas;
   final ControladorExistencias existencias;
   final int? Function(int dolares) aBolivares;
+
+  /// Offers the receipt right after charging; optional in tests.
+  final ControladorRecibos? recibos;
 
   @override
   State<DialogoSalida> createState() => _DialogoSalidaState();
@@ -353,7 +360,12 @@ class _DialogoSalidaState extends State<DialogoSalida> {
     switch (resultado) {
       case VentaCobrada(:final venta):
         navegador.pop();
-        mostrarVentaCobrada(mensajero, widget.salidas, venta);
+        mostrarVentaCobrada(
+          mensajero,
+          widget.salidas,
+          venta,
+          recibos: widget.recibos,
+        );
       case CobroSinExistencias(:final linea):
         _avisar(
           'Ya no hay suficiente de ${linea.producto}: quítalo del ticket',

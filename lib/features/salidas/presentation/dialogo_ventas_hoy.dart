@@ -12,6 +12,9 @@ import 'package:inventario/features/movimientos/application/controlador_movimien
 import 'package:inventario/features/movimientos/domain/movimiento.dart';
 import 'package:inventario/features/productos/application/controlador_existencias.dart';
 import 'package:inventario/features/productos/presentation/textos_producto.dart';
+import 'package:inventario/features/recibos/application/controlador_recibos.dart';
+import 'package:inventario/features/recibos/domain/resultado_recibo.dart';
+import 'package:inventario/features/recibos/presentation/aviso_recibo.dart';
 import 'package:inventario/features/salidas/application/controlador_devoluciones.dart';
 import 'package:inventario/features/salidas/application/controlador_salidas.dart';
 import 'package:inventario/features/salidas/domain/devolucion_cliente.dart';
@@ -32,6 +35,7 @@ Future<void> mostrarVentasDeHoy(
   required ControladorExistencias existencias,
   ControladorDevoluciones? devoluciones,
   int? Function(int)? aBolivares,
+  ControladorRecibos? recibos,
 }) => showDialog<void>(
   context: context,
   builder: (_) => DialogoVentasHoy(
@@ -40,6 +44,7 @@ Future<void> mostrarVentasDeHoy(
     existencias: existencias,
     devoluciones: devoluciones,
     aBolivares: aBolivares,
+    recibos: recibos,
   ),
 );
 
@@ -57,6 +62,7 @@ class DialogoVentasHoy extends StatefulWidget {
     required this.existencias,
     this.devoluciones,
     this.aBolivares,
+    this.recibos,
   });
 
   static const _ancho = 820.0;
@@ -69,6 +75,9 @@ class DialogoVentasHoy extends StatefulWidget {
   /// Customer returns with Alt+D; left out where returns are not offered.
   final ControladorDevoluciones? devoluciones;
   final int? Function(int)? aBolivares;
+
+  /// Alt+I reprints the chosen ticket's receipt; left out in tests.
+  final ControladorRecibos? recibos;
 
   @override
   State<DialogoVentasHoy> createState() => _DialogoVentasHoyState();
@@ -251,12 +260,25 @@ class _DialogoVentasHoyState extends State<DialogoVentasHoy> {
     );
   }
 
+  void _recibo(Movimiento venta) {
+    final recibos = widget.recibos;
+    if (recibos == null) return;
+    final mensajero = ScaffoldMessenger.of(context);
+    final id = venta.ventaId;
+    final Future<ResultadoRecibo> resultado = id == null
+        ? Future.value(const ReciboSinVenta())
+        : recibos.imprimirVenta(id);
+    unawaited(resultado.then((r) => avisarRecibo(mensajero, r)));
+  }
+
   void _conElegida(void Function(Movimiento) accion) {
     final lineas = _lineas;
     if (_elegida < lineas.length) accion(lineas[_elegida]);
   }
 
   Map<ShortcutActivator, VoidCallback> get _atajos => {
+    const SingleActivator(LogicalKeyboardKey.keyI, alt: true): () =>
+        _conElegida(_recibo),
     const SingleActivator(LogicalKeyboardKey.keyD, alt: true): () =>
         _conElegida(_devolver),
     const SingleActivator(LogicalKeyboardKey.arrowUp): () => _mover(-1),
@@ -333,6 +355,7 @@ class _DialogoVentasHoyState extends State<DialogoVentasHoy> {
                       ' · ${formatearDolares(total)} · '
                       '↑ ↓ elegir'
                       '${widget.devoluciones == null ? '' : ' · Alt+D devolver'}'
+                      '${widget.recibos == null ? '' : ' · Alt+I recibo'}'
                       '${_esHoy ? ' · Supr anula el producto · Mayús+Supr el ticket' : ' · solo se anulan ventas de hoy; Alt+D devuelve'}',
                       style: tema.textTheme.bodyMedium?.copyWith(
                         color: colores.onSurfaceVariant,
