@@ -1,4 +1,4 @@
-import 'package:inventario/features/autenticacion/data/huella_pin.dart';
+import 'package:inventario/core/huella_clave.dart';
 import 'package:inventario/features/autenticacion/domain/pin.dart';
 import 'package:inventario/features/autenticacion/domain/repositorio_autenticacion.dart';
 import 'package:inventario/features/autenticacion/domain/resultado_cambio_pin.dart';
@@ -24,7 +24,7 @@ class RepositorioAutenticacionPreferencias implements RepositorioAutenticacion {
   Future<bool> _esElPin(Pin pin) async {
     final huella = await _preferencias.getString(_claveHuella);
     if (huella == null) return pin == pinInicial;
-    return HuellaPin.coincide(pin.digitos, huella);
+    return HuellaClave.coincide(pin.digitos, huella);
   }
 
   /// A print from an older version is rewritten with today's rounds, now
@@ -32,13 +32,15 @@ class RepositorioAutenticacionPreferencias implements RepositorioAutenticacion {
   Future<void> _ponerAlDia(Pin pin) async {
     final huella = await _preferencias.getString(_claveHuella);
     if (huella == null) return;
-    final rondas = HuellaPin.iteracionesDe(huella);
-    if (rondas == null || rondas >= HuellaPin.iteraciones) return;
+    final rondas = HuellaClave.iteracionesDe(huella);
+    if (rondas == null || rondas >= HuellaClave.iteraciones) return;
     await _guardar(pin);
   }
 
-  Future<void> _guardar(Pin pin) async =>
-      _preferencias.setString(_claveHuella, await HuellaPin.crear(pin.digitos));
+  Future<void> _guardar(Pin pin) async => _preferencias.setString(
+    _claveHuella,
+    await HuellaClave.crear(pin.digitos),
+  );
 
   @override
   Future<ResultadoInicioSesion> iniciarSesion({required Pin pin}) async {

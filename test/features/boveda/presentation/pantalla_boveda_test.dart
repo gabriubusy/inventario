@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inventario/app/tema.dart';
 import 'package:inventario/core/medio_pago.dart';
-import 'package:inventario/features/autenticacion/data/huella_pin.dart';
+import 'package:inventario/core/huella_clave.dart';
 import 'package:inventario/features/boveda/application/controlador_acceso_boveda.dart';
 import 'package:inventario/features/boveda/application/controlador_boveda.dart';
 import 'package:inventario/features/boveda/application/estado_acceso_boveda.dart';
@@ -19,7 +19,7 @@ void main() {
   setUp(() {
     acceso = ControladorAccesoBoveda(
       // One round only: the real count would slow every test.
-      AlmacenClaveBovedaEnMemoria(HuellaPin.crearAhora('123456', rondas: 1)),
+      AlmacenClaveBovedaEnMemoria(HuellaClave.crearAhora('123456', rondas: 1)),
     );
     boveda = ControladorBoveda(RepositorioBovedaEnMemoria());
   });

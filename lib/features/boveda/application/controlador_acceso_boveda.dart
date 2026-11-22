@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:inventario/features/autenticacion/data/huella_pin.dart';
+import 'package:inventario/core/huella_clave.dart';
 import 'package:inventario/features/boveda/application/estado_acceso_boveda.dart';
 import 'package:inventario/features/boveda/domain/almacen_clave_boveda.dart';
 import 'package:inventario/features/boveda/domain/clave_boveda.dart';
@@ -48,7 +48,7 @@ class ControladorAccesoBoveda extends ChangeNotifier {
   /// Sets the first password and goes in.
   Future<void> crearClave(ClaveBoveda clave) async {
     if (_huella != null) return;
-    final huella = await HuellaPin.crear(clave.digitos);
+    final huella = await HuellaClave.crear(clave.digitos);
     await _almacen.guardarHuella(huella);
     _huella = huella;
     _cambiar(const BovedaDesbloqueada());
@@ -62,7 +62,7 @@ class ControladorAccesoBoveda extends ChangeNotifier {
       return;
     }
     _cambiar(const BovedaVerificando());
-    final correcta = await HuellaPin.coincide(clave.digitos, huella);
+    final correcta = await HuellaClave.coincide(clave.digitos, huella);
     if (correcta) {
       _fallos = 0;
       _esperaHasta = null;

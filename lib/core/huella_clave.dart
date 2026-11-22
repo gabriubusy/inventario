@@ -5,13 +5,13 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
-/// PBKDF2-HMAC-SHA256 of a PIN with its own salt, stored as
+/// PBKDF2-HMAC-SHA256 of a PIN or password with its own salt, stored as
 /// "pbkdf2-sha256$iterations$salt$hash" so the digits are never kept.
 /// Only 10.000 PINs exist, so whoever copies the file can still try them
 /// all: the rounds below just make that slower, and what really guards the
 /// app is the wait after a wrong PIN. Each print carries the rounds it was
 /// made with, so older ones still open and get rewritten on the way in.
-abstract final class HuellaPin {
+abstract final class HuellaClave {
   static const _prefijo = 'pbkdf2-sha256';
 
   /// Around a third of a second on this kind of computer, off the UI
