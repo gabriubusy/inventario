@@ -1,6 +1,7 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:inventario/features/reportes/data/logo_pdf.dart';
+import 'package:inventario/features/reportes/data/texto_pdf.dart';
 import 'package:inventario/features/reportes/data/xlsx_reporte.dart';
 import 'package:inventario/features/reportes/domain/exportador_reportes.dart';
 import 'package:inventario/features/reportes/domain/reporte.dart';
@@ -66,13 +67,16 @@ class ExportadorArchivos implements ExportadorReportes {
         margin: _margen,
         build: (_) => [
           if (negocio.isNotEmpty)
-            pw.Text(_latin(negocio), style: const pw.TextStyle(fontSize: 10)),
+            pw.Text(
+              textoLatin(negocio),
+              style: const pw.TextStyle(fontSize: 10),
+            ),
           pw.Row(
             children: [
               logoPdf(_ladoLogo),
               pw.SizedBox(width: 8),
               pw.Text(
-                _latin(reporte.titulo),
+                textoLatin(reporte.titulo),
                 style: const pw.TextStyle(
                   fontSize: 20,
                   fontWeight: pw.FontWeight.bold,
@@ -80,7 +84,7 @@ class ExportadorArchivos implements ExportadorReportes {
               ),
             ],
           ),
-          pw.Text(_latin(subtitulo)),
+          pw.Text(textoLatin(subtitulo)),
           pw.SizedBox(height: 12),
           pw.Wrap(
             spacing: 24,
@@ -91,11 +95,11 @@ class ExportadorArchivos implements ExportadorReportes {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Text(
-                      _latin(c.titulo),
+                      textoLatin(c.titulo),
                       style: const pw.TextStyle(fontSize: 9),
                     ),
                     pw.Text(
-                      _latin(c.valor),
+                      textoLatin(c.valor),
                       style: const pw.TextStyle(
                         fontSize: 13,
                         fontWeight: pw.FontWeight.bold,
@@ -103,7 +107,7 @@ class ExportadorArchivos implements ExportadorReportes {
                     ),
                     if (c.detalle.isNotEmpty)
                       pw.Text(
-                        _latin(c.detalle),
+                        textoLatin(c.detalle),
                         style: const pw.TextStyle(fontSize: 9),
                       ),
                   ],
@@ -112,10 +116,10 @@ class ExportadorArchivos implements ExportadorReportes {
           ),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
-            headers: [for (final c in reporte.columnas) _latin(c)],
+            headers: [for (final c in reporte.columnas) textoLatin(c)],
             data: [
               for (final fila in reporte.filas)
-                [for (final c in fila) _latin(c)],
+                [for (final c in fila) textoLatin(c)],
             ],
             headerStyle: const pw.TextStyle(
               fontSize: 9,
@@ -131,11 +135,4 @@ class ExportadorArchivos implements ExportadorReportes {
     );
     return doc.save();
   }
-
-  // The built-in PDF font only has Latin-1; swap the few symbols outside it.
-  static String _latin(String texto) => texto
-      .replaceAll('−', '-')
-      .replaceAll('≈', '~')
-      .replaceAll('—', '-')
-      .replaceAll('–', '-');
 }

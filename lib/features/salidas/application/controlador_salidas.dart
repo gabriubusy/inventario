@@ -66,6 +66,9 @@ class ControladorSalidas extends ChangeNotifier {
     return _movimientos?.sonLosUltimos(ultima.anotados) ?? true;
   }
 
+  /// The sale just made, for its receipt; null once it is undone.
+  Venta? get ultimaVenta => _ultima?.venta;
+
   /// The ticket being rung up; kept when its window closes, so Esc never
   /// loses it. Emptied once it is paid.
   Ticket ticketEnCurso = const Ticket();
