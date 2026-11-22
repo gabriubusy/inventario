@@ -18,3 +18,9 @@ class DevolucionExcede extends ResultadoDevolucion {
 class DevolucionSinProducto extends ResultadoDevolucion {
   const DevolucionSinProducto();
 }
+
+/// The customer already paid part of this credit sale, so the debt can't
+/// be reduced by a return.
+class DevolucionConAbonos extends ResultadoDevolucion {
+  const DevolucionConAbonos();
+}

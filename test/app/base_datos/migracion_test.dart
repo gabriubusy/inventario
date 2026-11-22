@@ -16,6 +16,8 @@ void main() {
     final nueva = BaseDatos(NativeDatabase(archivo));
     await nueva.customStatement('SELECT 1');
     for (final tabla in [
+      'abonos_cliente',
+      'clientes',
       'pagos_venta',
       'ventas',
       'cajas',
@@ -54,11 +56,44 @@ void main() {
         .customSelect('SELECT cantidad_recibida FROM lineas_compra')
         .get();
     await vieja.customSelect('SELECT vence FROM lotes_marca').get();
+    await vieja
+        .customSelect('SELECT cliente_id, vence, credito FROM ventas')
+        .get();
+    await vieja.customSelect('SELECT nombre_clave FROM clientes').get();
+    await vieja.customSelect('SELECT monto FROM abonos_cliente').get();
     final indices = await vieja
         .customSelect(
           "SELECT name FROM sqlite_master WHERE name = 'ventas_fecha'",
         )
         .get();
     expect(indices, hasLength(1));
+  });
+
+  test('a version 12 database keeps its sales and gains credit', () async {
+    final archivo = File('${carpeta.path}/v12.sqlite');
+    final nueva = BaseDatos(NativeDatabase(archivo));
+    await nueva.customStatement('SELECT 1');
+    await nueva.customStatement(
+      'INSERT INTO ventas (id, fecha, total, lista) '
+      "VALUES ('t1', '2026-11-01T10:00:00.000', 500, 'detal')",
+    );
+    await nueva.customStatement('DROP TABLE abonos_cliente');
+    await nueva.customStatement('DROP TABLE clientes');
+    for (final columna in ['cliente_id', 'vence', 'credito']) {
+      await nueva.customStatement('ALTER TABLE ventas DROP COLUMN $columna');
+    }
+    await nueva.customStatement('PRAGMA user_version = 12');
+    await nueva.close();
+
+    final vieja = BaseDatos(NativeDatabase(archivo));
+    addTearDown(vieja.close);
+    final filas = await vieja
+        .customSelect('SELECT total, credito, cliente_id FROM ventas')
+        .get();
+    expect(filas.single.read<int>('total'), 500);
+    expect(filas.single.read<int>('credito'), 0);
+    expect(filas.single.data['cliente_id'], isNull);
+    await vieja.customSelect('SELECT id FROM clientes').get();
+    await vieja.customSelect('SELECT id FROM abonos_cliente').get();
   });
 }

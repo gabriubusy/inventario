@@ -7,6 +7,7 @@ import 'package:inventario/app/botones_crear.dart';
 import 'package:inventario/app/encabezado_dialogo.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/core/numeros.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
 import 'package:inventario/features/entradas/presentation/controlador_cantidad.dart';
 import 'package:inventario/features/entradas/presentation/producto_elegido.dart';
 import 'package:inventario/features/productos/application/controlador_existencias.dart';
@@ -41,6 +42,7 @@ Future<void> mostrarDialogoSalida(
   required ControladorExistencias existencias,
   required int? Function(int dolares) aBolivares,
   ControladorRecibos? recibos,
+  ControladorClientes? clientes,
 }) => showDialog<void>(
   context: context,
   builder: (_) => DialogoSalida(
@@ -48,6 +50,7 @@ Future<void> mostrarDialogoSalida(
     existencias: existencias,
     aBolivares: aBolivares,
     recibos: recibos,
+    clientes: clientes,
   ),
 );
 
@@ -60,6 +63,7 @@ class DialogoSalida extends StatefulWidget {
     required this.existencias,
     required this.aBolivares,
     this.recibos,
+    this.clientes,
   });
 
   static const _ancho = 760.0;
@@ -70,6 +74,9 @@ class DialogoSalida extends StatefulWidget {
 
   /// Offers the receipt right after charging; optional in tests.
   final ControladorRecibos? recibos;
+
+  /// Offers "A crédito" when charging; optional in tests.
+  final ControladorClientes? clientes;
 
   @override
   State<DialogoSalida> createState() => _DialogoSalidaState();
@@ -354,6 +361,9 @@ class _DialogoSalidaState extends State<DialogoSalida> {
       tasa: tasa,
       medioInicial: widget.salidas.ultimoMedio,
       onCobrar: (pagos) => widget.salidas.cobrar(ticket, pagos),
+      clientes: widget.clientes,
+      onCobrarACredito: (pagos, credito) =>
+          widget.salidas.cobrar(ticket, pagos, credito: credito),
     );
     _cobrando = false;
     if (!mounted) return;

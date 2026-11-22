@@ -164,6 +164,34 @@ void main() {
     expect(recibo.negocio.nombre, 'La Granja');
   });
 
+  test('a credit sale says who owes and how much', () {
+    final aCredito = Venta(
+      id: 'v2',
+      fecha: venta.fecha,
+      total: 2580,
+      tasa: 9647,
+      pagos: const [PagoVenta(medio: MedioPago.efectivoDolares, monto: 500)],
+      clienteId: 'c1',
+      credito: 2080,
+    );
+    final recibo = armarRecibo(
+      venta: aCredito,
+      lineas: lineas,
+      todas: [aCredito],
+      cliente: 'Abasto La Esquina',
+    )!;
+    expect(recibo.esACredito, isTrue);
+    expect(recibo.credito, 2080);
+    expect(recibo.cliente, 'Abasto La Esquina');
+    expect(recibo.tieneVuelto, isFalse);
+  });
+
+  test('a sale paid in full is not on credit', () {
+    final recibo = armarRecibo(venta: venta, lineas: lineas, todas: [venta])!;
+    expect(recibo.esACredito, isFalse);
+    expect(recibo.cliente, isEmpty);
+  });
+
   test('an empty shop is valid', () {
     final recibo = armarRecibo(venta: venta, lineas: lineas, todas: [venta])!;
     expect(recibo.negocio.vacio, isTrue);

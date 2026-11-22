@@ -4,6 +4,7 @@ import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/features/boveda/data/tablas_boveda.dart';
 import 'package:inventario/features/boveda/domain/tipo_registro_boveda.dart';
 import 'package:inventario/features/caja/data/tabla_cajas.dart';
+import 'package:inventario/features/clientes/data/tablas_clientes.dart';
 import 'package:inventario/features/compras/data/tabla_compras.dart';
 import 'package:inventario/features/configuracion/data/tabla_negocio.dart';
 import 'package:inventario/features/devoluciones_proveedor/data/tablas_devoluciones_proveedor.dart';
@@ -48,13 +49,15 @@ part 'base_datos.g.dart';
     ReglasPrecio,
     PeriodosBoveda,
     RegistrosBoveda,
+    Clientes,
+    AbonosCliente,
   ],
 )
 class BaseDatos extends _$BaseDatos {
   BaseDatos(super.ejecutor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -125,6 +128,17 @@ class BaseDatos extends _$BaseDatos {
       // 12: expiry date of each brand lot.
       if (desde < 12) {
         await m.addColumn(lotesMarca, lotesMarca.vence);
+      }
+      // 13: customers, credit sales and what customers paid on them.
+      if (desde < 13) {
+        await m.createTable(clientes);
+        // A database older than 3 just got today's ventas, columns included.
+        if (desde >= 3) {
+          await m.addColumn(ventas, ventas.clienteId);
+          await m.addColumn(ventas, ventas.vence);
+          await m.addColumn(ventas, ventas.credito);
+        }
+        await m.createTable(abonosCliente);
       }
     },
     beforeOpen: (_) async {

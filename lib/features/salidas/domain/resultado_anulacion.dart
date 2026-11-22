@@ -21,3 +21,9 @@ class AnulacionConDevolucion extends ResultadoAnulacion {
 class AnulacionSinProducto extends ResultadoAnulacion {
   const AnulacionSinProducto();
 }
+
+/// The customer already paid part of this credit sale: cancelling it would
+/// leave that money without a sale.
+class AnulacionConAbonos extends ResultadoAnulacion {
+  const AnulacionConAbonos();
+}

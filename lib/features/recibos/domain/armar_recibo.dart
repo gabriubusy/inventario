@@ -30,6 +30,7 @@ Recibo? armarRecibo({
   required Iterable<Movimiento> lineas,
   required Iterable<Venta> todas,
   DatosNegocio negocio = const DatosNegocio(),
+  String cliente = '',
 }) {
   final vigentes = [
     for (final m in lineas)
@@ -67,5 +68,7 @@ Recibo? armarRecibo({
     vuelto: cobro.vuelto,
     vueltoBolivares: cobro.vueltoEnBolivares,
     lista: venta.lista,
+    credito: venta.esACredito ? venta.credito : 0,
+    cliente: cliente,
   );
 }

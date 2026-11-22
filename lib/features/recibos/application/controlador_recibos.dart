@@ -18,6 +18,7 @@ class ControladorRecibos extends ChangeNotifier {
     required this._salidas,
     required this._movimientos,
     this._negocio,
+    this._nombreCliente,
   });
 
   final ImpresorRecibos _impresor;
@@ -27,6 +28,9 @@ class ControladorRecibos extends ChangeNotifier {
 
   /// Read at print time so a change in Configuración shows at once.
   final DatosNegocio Function()? _negocio;
+
+  /// The name of a credit sale's customer, for its receipt.
+  final String? Function(String id)? _nombreCliente;
 
   FormatoRecibo _formato = FormatoRecibo.termico80;
 
@@ -65,6 +69,7 @@ class ControladorRecibos extends ChangeNotifier {
       ],
       todas: ventas.values,
       negocio: _negocio?.call() ?? const DatosNegocio(),
+      cliente: _nombreCliente?.call(venta.clienteId ?? '') ?? '',
     );
     if (recibo == null) return const ReciboSinVenta();
     final impreso = await _impresor.imprimir(recibo, _formato);

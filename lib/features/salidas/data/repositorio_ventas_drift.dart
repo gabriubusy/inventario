@@ -26,6 +26,9 @@ class RepositorioVentasDrift implements RepositorioVentas {
           total: fila.total,
           tasa: fila.tasa,
           lista: fila.lista,
+          clienteId: fila.clienteId,
+          vence: fila.vence,
+          credito: fila.credito,
           pagos: List.unmodifiable([
             for (final p in pagos)
               if (p.ventaId == fila.id)
@@ -51,6 +54,9 @@ class RepositorioVentasDrift implements RepositorioVentas {
             total: guardada.total,
             tasa: Value(guardada.tasa),
             lista: Value(guardada.lista),
+            clienteId: Value(guardada.clienteId),
+            vence: Value(guardada.vence),
+            credito: Value(guardada.credito),
           ),
         );
     await _db.batch(

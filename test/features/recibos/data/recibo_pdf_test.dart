@@ -43,6 +43,25 @@ void main() {
     });
   }
 
+  test('a credit receipt still makes a PDF', () async {
+    final aCredito = Recibo(
+      negocio: recibo.negocio,
+      numero: 'V-005',
+      fecha: recibo.fecha,
+      lineas: recibo.lineas,
+      total: 960,
+      totalBolivares: 92611,
+      tasa: 9647,
+      pagos: const [PagoRecibo(medio: MedioPago.efectivoDolares, monto: 200)],
+      credito: 760,
+      cliente: 'Abasto La Esquina',
+    );
+    for (final formato in FormatoRecibo.values) {
+      final bytes = await reciboPdf(aCredito, formato);
+      expect(latin1.decode(bytes.sublist(0, 5)), '%PDF-');
+    }
+  });
+
   test('the thermal roll is 80 mm wide and the A5 sheet is not', () async {
     final termico = latin1.decode(
       await reciboPdf(recibo, FormatoRecibo.termico80),

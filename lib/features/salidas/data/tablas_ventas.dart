@@ -15,6 +15,14 @@ class Ventas extends Table {
   TextColumn get lista =>
       textEnum<ListaPrecio>().withDefault(Constant(ListaPrecio.detal.name))();
 
+  /// The customer who owes the unpaid part (schema 13); null when paid in
+  /// full.
+  TextColumn get clienteId => text().nullable()();
+  DateTimeColumn get vence => dateTime().nullable()();
+
+  /// Dollar hundredths left unpaid.
+  IntColumn get credito => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

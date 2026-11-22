@@ -11,6 +11,7 @@ import 'package:inventario/features/autenticacion/presentation/pantalla_inicio_s
 import 'package:inventario/features/boveda/application/controlador_acceso_boveda.dart';
 import 'package:inventario/features/boveda/application/controlador_boveda.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/configuracion/application/controlador_negocio.dart';
 import 'package:inventario/features/conteo/application/controlador_conteo.dart';
@@ -60,6 +61,7 @@ class PuertaSesion extends StatelessWidget {
     this.controladorAccesoBoveda,
     this.controladorBloqueo,
     this.controladorRecibos,
+    this.controladorClientes,
   });
 
   final ControladorSesion controladorSesion;
@@ -86,6 +88,7 @@ class PuertaSesion extends StatelessWidget {
   /// Locking on its own after a while idle; optional in tests.
   final ControladorBloqueo? controladorBloqueo;
   final ControladorRecibos? controladorRecibos;
+  final ControladorClientes? controladorClientes;
   final ControladorBoveda? controladorBoveda;
   final ControladorAccesoBoveda? controladorAccesoBoveda;
 
@@ -131,6 +134,7 @@ class PuertaSesion extends StatelessWidget {
             ajustePrecios: controladorAjustePrecios,
             bloqueo: controladorBloqueo,
             recibos: controladorRecibos,
+            clientes: controladorClientes,
             boveda: controladorBoveda,
             accesoBoveda: controladorAccesoBoveda,
             exportador: ExportadorArchivos(

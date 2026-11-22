@@ -9,7 +9,12 @@ import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/core/dinero.dart';
 import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/core/numeros.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
+import 'package:inventario/features/clientes/domain/cliente.dart';
+import 'package:inventario/features/clientes/presentation/panel_credito.dart';
+import 'package:inventario/features/clientes/presentation/seccion_credito_cobro.dart';
 import 'package:inventario/features/productos/presentation/con_etiqueta.dart';
+import 'package:inventario/features/salidas/domain/credito_venta.dart';
 import 'package:inventario/features/salidas/domain/pago_venta.dart';
 import 'package:inventario/features/salidas/domain/resultado_cobro.dart';
 import 'package:inventario/features/salidas/domain/resumen_cobro.dart';
@@ -24,6 +29,9 @@ Future<ResultadoCobro?> mostrarDialogoCobro(
   required int tasa,
   required MedioPago medioInicial,
   required Future<ResultadoCobro> Function(List<PagoVenta> pagos) onCobrar,
+  ControladorClientes? clientes,
+  Future<ResultadoCobro> Function(List<PagoVenta> pagos, CreditoVenta credito)?
+  onCobrarACredito,
 }) => showDialog<ResultadoCobro>(
   context: context,
   builder: (_) => DialogoCobro(
@@ -31,6 +39,8 @@ Future<ResultadoCobro?> mostrarDialogoCobro(
     tasa: tasa,
     medioInicial: medioInicial,
     onCobrar: onCobrar,
+    clientes: clientes,
+    onCobrarACredito: onCobrarACredito,
   ),
 );
 
@@ -43,6 +53,8 @@ class DialogoCobro extends StatefulWidget {
     required this.tasa,
     required this.medioInicial,
     required this.onCobrar,
+    this.clientes,
+    this.onCobrarACredito,
   });
 
   static const _ancho = 760.0;
@@ -57,6 +69,14 @@ class DialogoCobro extends StatefulWidget {
   final MedioPago medioInicial;
   final Future<ResultadoCobro> Function(List<PagoVenta> pagos) onCobrar;
 
+  /// Both given, the window offers "A crédito" (Alt+7).
+  final ControladorClientes? clientes;
+  final Future<ResultadoCobro> Function(
+    List<PagoVenta> pagos,
+    CreditoVenta credito,
+  )?
+  onCobrarACredito;
+
   @override
   State<DialogoCobro> createState() => _DialogoCobroState();
 }
@@ -68,6 +88,9 @@ class _DialogoCobroState extends State<DialogoCobro> {
   late var _medio = widget.medioInicial;
   var _pagos = <PagoVenta>[];
   var _registrando = false;
+  var _aCredito = false;
+  Cliente? _cliente;
+  var _dias = SeccionCreditoCobro.diasPorDefecto;
 
   @override
   void dispose() {
@@ -92,6 +115,8 @@ class _DialogoCobroState extends State<DialogoCobro> {
   /// The payment being typed; an empty amount pays exactly what is owed.
   PagoVenta? get _pagoEnCurso {
     final escrito = parseDecimal(_monto.text, decimales: decimalesDinero);
+    // On credit an empty amount is no initial payment, not the exact one.
+    if (_aCredito && escrito == null) return null;
     final monto = escrito ?? _faltaEnMoneda;
     if (monto <= 0) return null;
     return PagoVenta(
@@ -103,9 +128,23 @@ class _DialogoCobroState extends State<DialogoCobro> {
 
   List<PagoVenta> get _todos => [..._pagos, ?_pagoEnCurso];
 
+  bool get _puedeCredito =>
+      widget.clientes != null && widget.onCobrarACredito != null;
+
   void _elegirMedio(MedioPago medio) {
     setState(() => _medio = medio);
     _focoMonto.requestFocus();
+  }
+
+  void _alternarCredito() {
+    if (!_puedeCredito) return;
+    setState(() => _aCredito = !_aCredito);
+    // After the frame: the customer search that had the focus is gone by then.
+    if (!_aCredito) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _focoMonto.requestFocus(),
+      );
+    }
   }
 
   void _agregarPago() {
@@ -126,9 +165,12 @@ class _DialogoCobroState extends State<DialogoCobro> {
 
   /// A typed amount that doesn't cover the total.
   bool get _escritoCorto =>
-      _monto.text.trim().isNotEmpty && _resumenCon(_todos).falta > 0;
+      !_aCredito &&
+      _monto.text.trim().isNotEmpty &&
+      _resumenCon(_todos).falta > 0;
 
   Future<void> _registrar() async {
+    if (_aCredito) return _registrarACredito();
     // Enter never does nothing: a short amount is one payment of several.
     if (_escritoCorto) return _agregarPago();
     final pagos = _todos;
@@ -143,9 +185,42 @@ class _DialogoCobroState extends State<DialogoCobro> {
     }
   }
 
+  /// Charges what was paid now and leaves the rest owed by the customer.
+  Future<void> _registrarACredito() async {
+    final cliente = _cliente;
+    final cobrar = widget.onCobrarACredito;
+    final clientes = widget.clientes;
+    final pagos = _todos;
+    if (_registrando || cliente == null || cobrar == null || clientes == null) {
+      return;
+    }
+    if (_resumenCon(pagos).falta <= 0) return;
+    setState(() => _registrando = true);
+    final vence = clientes.hoy.add(Duration(days: _dias));
+    final resultado = await cobrar(
+      pagos,
+      CreditoVenta(clienteId: cliente.id, vence: vence),
+    );
+    if (!mounted) return;
+    setState(() => _registrando = false);
+    if (resultado is VentaCobrada || resultado is CobroSinExistencias) {
+      Navigator.of(context).pop(resultado);
+    }
+  }
+
+  /// Whether the button works: credit needs a customer and a debt.
+  bool _puedeRegistrarAhora(ResumenCobro cobro) => _aCredito
+      ? _cliente != null && cobro.falta > 0
+      : _escritoCorto || cobro.puedeRegistrarse;
+
   Map<ShortcutActivator, VoidCallback> get _atajos => {
     for (final (i, medio) in MedioPago.values.indexed)
       SingleActivator(teclasMedioPago[i], alt: true): () => _elegirMedio(medio),
+    if (_puedeCredito)
+      const SingleActivator(teclaCredito, alt: true): _alternarCredito,
+    // Ctrl+S saves in every window that registers something.
+    const SingleActivator(LogicalKeyboardKey.keyS, control: true): () =>
+        unawaited(_registrar()),
     const SingleActivator(LogicalKeyboardKey.keyM, control: true): _agregarPago,
   };
 
@@ -188,8 +263,20 @@ class _DialogoCobroState extends State<DialogoCobro> {
                   child: OpcionesMedioPago(
                     elegido: _medio,
                     onElegir: _elegirMedio,
+                    aCredito: _aCredito,
+                    onCredito: _puedeCredito ? _alternarCredito : null,
                   ),
                 ),
+                if (_aCredito)
+                  SeccionCreditoCobro(
+                    clientes: widget.clientes!,
+                    queda: cobro.falta,
+                    cliente: _cliente,
+                    onCliente: (c) => setState(() => _cliente = c),
+                    dias: _dias,
+                    onDias: (d) => setState(() => _dias = d),
+                    onListo: _focoMonto.requestFocus,
+                  ),
                 if (_pagos.isNotEmpty)
                   ListaPagos(pagos: _pagos, onQuitar: _quitarPago),
                 Wrap(
@@ -208,8 +295,12 @@ class _DialogoCobroState extends State<DialogoCobro> {
                         onChanged: (_) => setState(() {}),
                         onSubmitted: (_) => unawaited(_registrar()),
                         decoration: InputDecoration(
-                          labelText: 'Recibido ($simbolo)',
-                          hintText: 'Vacío = exacto',
+                          labelText: _aCredito
+                              ? 'Abono inicial ($simbolo, opcional)'
+                              : 'Recibido ($simbolo)',
+                          hintText: _aCredito
+                              ? 'Vacío = nada ahora'
+                              : 'Vacío = exacto',
                           prefixText: '$simbolo ',
                         ),
                       ),
@@ -227,18 +318,26 @@ class _DialogoCobroState extends State<DialogoCobro> {
                       ),
                   ],
                 ),
-                PanelCobro(cobro: mostrado, escritoCorto: _escritoCorto),
+                if (_aCredito)
+                  PanelCredito(entraAhora: cobro.pagado, queda: cobro.falta)
+                else
+                  PanelCobro(cobro: mostrado, escritoCorto: _escritoCorto),
                 BotonesCrear(
-                  etiqueta: _escritoCorto
+                  etiqueta: _aCredito
+                      ? 'Cobrar a crédito'
+                      : _escritoCorto
                       ? 'Añadir este pago'
                       : 'Registrar venta',
-                  guardando:
-                      _registrando || !_escritoCorto && !cobro.puedeRegistrarse,
+                  atajo: _aCredito ? 'Ctrl+S' : 'Enter',
+                  guardando: _registrando || !_puedeRegistrarAhora(cobro),
                   onCrear: () => unawaited(_registrar()),
                 ),
                 Text(
-                  'Alt+1… forma de pago · vacío cobra exacto · Ctrl+M otro '
-                  'pago (mixto) · Enter registra · Esc vuelve al ticket',
+                  _aCredito
+                      ? 'Enter elige el cliente · Alt+1… abono inicial · Alt+7 '
+                            'sale de crédito · Esc vuelve al ticket'
+                      : 'Alt+1… forma de pago · vacío cobra exacto · Ctrl+M otro '
+                            'pago (mixto) · Enter registra · Esc vuelve al ticket',
                   textAlign: TextAlign.center,
                   style: tema.textTheme.bodySmall?.copyWith(
                     color: tema.colorScheme.onSurfaceVariant,

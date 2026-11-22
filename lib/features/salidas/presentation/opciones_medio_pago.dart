@@ -25,6 +25,8 @@ class OpcionesMedioPago extends StatelessWidget {
     required this.elegido,
     required this.onElegir,
     this.medios = MedioPago.values,
+    this.aCredito = false,
+    this.onCredito,
   });
 
   static const _anchoMinimo = 180.0;
@@ -35,6 +37,10 @@ class OpcionesMedioPago extends StatelessWidget {
 
   /// The ways offered; each keeps its Alt+number from [MedioPago.values].
   final List<MedioPago> medios;
+
+  /// "A crédito" is offered after the ways of paying when given.
+  final VoidCallback? onCredito;
+  final bool aCredito;
 
   @override
   Widget build(BuildContext context) {
@@ -58,10 +64,19 @@ class OpcionesMedioPago extends StatelessWidget {
             for (final medio in medios)
               SizedBox(
                 width: ancho,
-                child: _OpcionMedio(
-                  medio: medio,
+                child: _OpcionPago(
+                  etiqueta: medio.etiqueta,
                   elegido: medio == elegido,
-                  onElegir: onElegir,
+                  onElegir: () => onElegir(medio),
+                ),
+              ),
+            if (onCredito case final onCredito?)
+              SizedBox(
+                width: ancho,
+                child: _OpcionPago(
+                  etiqueta: 'A crédito',
+                  elegido: aCredito,
+                  onElegir: onCredito,
                 ),
               ),
           ],
@@ -71,25 +86,25 @@ class OpcionesMedioPago extends StatelessWidget {
   }
 }
 
-class _OpcionMedio extends StatelessWidget {
-  const _OpcionMedio({
-    required this.medio,
+class _OpcionPago extends StatelessWidget {
+  const _OpcionPago({
+    required this.etiqueta,
     required this.elegido,
     required this.onElegir,
   });
 
   static const _alto = 52.0;
 
-  final MedioPago medio;
+  final String etiqueta;
   final bool elegido;
-  final ValueChanged<MedioPago> onElegir;
+  final VoidCallback onElegir;
 
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     return ExcludeFocus(
       child: OutlinedButton(
-        onPressed: () => onElegir(medio),
+        onPressed: onElegir,
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(_alto),
           backgroundColor: elegido
@@ -101,7 +116,7 @@ class _OpcionMedio extends StatelessWidget {
           ),
         ),
         child: Text(
-          medio.etiqueta,
+          etiqueta,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: colores.onSurface,
@@ -112,3 +127,6 @@ class _OpcionMedio extends StatelessWidget {
     );
   }
 }
+
+/// Alt+7 offers the sale on credit, after the six ways of paying.
+const teclaCredito = LogicalKeyboardKey.digit7;

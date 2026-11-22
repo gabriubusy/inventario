@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/core/transacciones.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
 import 'package:inventario/features/movimientos/application/controlador_movimientos.dart';
 import 'package:inventario/features/movimientos/domain/movimiento.dart';
 import 'package:inventario/features/movimientos/domain/tipo_movimiento.dart';
@@ -17,6 +18,7 @@ class ControladorDevoluciones extends ChangeNotifier {
   ControladorDevoluciones(
     this._existencias,
     this._movimientos, {
+    this._clientes,
     this._transacciones = const SinTransaccion(),
   });
 
@@ -25,6 +27,10 @@ class ControladorDevoluciones extends ChangeNotifier {
   /// Stock and history change together or not at all.
   final Transacciones _transacciones;
   final ControladorMovimientos _movimientos;
+
+  /// A credit sale the customer already paid on can't take returns.
+  final ControladorClientes? _clientes;
+
   ({Producto? antes, Producto? despues, List<Movimiento> anotados})? _ultima;
 
   bool get puedeDeshacer => _ultima != null;
@@ -50,6 +56,10 @@ class ControladorDevoluciones extends ChangeNotifier {
   }) async {
     final queda = devolvibleDe(venta);
     if (cantidad <= 0 || cantidad > queda) return const DevolucionExcede();
+    if (venta.ventaId case final ventaId?
+        when _clientes?.abonosDeVenta(ventaId).isNotEmpty ?? false) {
+      return const DevolucionConAbonos();
+    }
     final antes = _buscar(venta.productoId);
     if (antes == null) return const DevolucionSinProducto();
     // A whole piece only comes back as a piece when it returns untouched.

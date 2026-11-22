@@ -187,6 +187,14 @@ class _DialogoDevolucionState extends State<DialogoDevolucion> {
         mensajero.showSnackBar(
           const SnackBar(content: Text('Ese producto ya no existe')),
         );
+      case DevolucionConAbonos():
+        mensajero.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No se puede devolver: el cliente ya abonó a esta venta a crédito',
+            ),
+          ),
+        );
     }
   }
 

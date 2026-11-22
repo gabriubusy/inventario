@@ -18,6 +18,8 @@ class Recibo {
     this.vuelto = 0,
     this.vueltoBolivares = 0,
     this.lista = ListaPrecio.detal,
+    this.credito = 0,
+    this.cliente = '',
   });
 
   final DatosNegocio negocio;
@@ -44,7 +46,14 @@ class Recibo {
   /// Only worth printing when it is not Detal.
   final ListaPrecio lista;
 
+  /// Dollar hundredths still owed by [cliente] when sold on credit; 0 when
+  /// paid in full.
+  final int credito;
+  final String cliente;
+
   bool get tieneVuelto => vuelto > 0;
+
+  bool get esACredito => credito > 0;
 
   @override
   bool operator ==(Object other) =>
@@ -58,6 +67,8 @@ class Recibo {
       other.vuelto == vuelto &&
       other.vueltoBolivares == vueltoBolivares &&
       other.lista == lista &&
+      other.credito == credito &&
+      other.cliente == cliente &&
       listasIguales(other.lineas, lineas) &&
       listasIguales(other.pagos, pagos);
 
@@ -72,6 +83,8 @@ class Recibo {
     vuelto,
     vueltoBolivares,
     lista,
+    credito,
+    cliente,
     Object.hashAll(lineas),
     Object.hashAll(pagos),
   );

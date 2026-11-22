@@ -18,6 +18,9 @@ import 'package:inventario/features/boveda/data/almacen_clave_boveda_preferencia
 import 'package:inventario/features/boveda/data/repositorio_boveda_drift.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/data/repositorio_cajas_drift.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
+import 'package:inventario/features/clientes/data/repositorio_abonos_drift.dart';
+import 'package:inventario/features/clientes/data/repositorio_clientes_drift.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/compras/data/repositorio_compras_drift.dart';
 import 'package:inventario/features/configuracion/application/controlador_negocio.dart';
@@ -92,6 +95,13 @@ Future<void> main() async {
     AlmacenTasaPreferencias(),
     fuente: FuenteTasaDolarApi(),
   );
+  final controladorClientes = ControladorClientes(
+    RepositorioClientesDrift(baseDatos),
+    RepositorioAbonosDrift(baseDatos),
+    ventas,
+    movimientos: controladorMovimientos,
+    tasaDeHoy: () => controladorTasa.tasaDeHoy,
+  );
   final controladorCompras = ControladorCompras(
     compras,
     controladorExistencias,
@@ -152,6 +162,7 @@ Future<void> main() async {
     movimientos: controladorMovimientos,
     ventas: ventas,
     tasaDeHoy: () => controladorTasa.tasaDeHoy,
+    clientes: controladorClientes,
     transacciones: transacciones,
   );
   final controladorBloqueo = ControladorBloqueo(AlmacenBloqueoPreferencias());
@@ -177,6 +188,7 @@ Future<void> main() async {
   );
   unawaited(controladorGastos.cargar());
   unawaited(controladorCaja.cargar());
+  unawaited(controladorClientes.cargar());
   unawaited(controladorBoveda.cargar());
   unawaited(controladorAccesoBoveda.cargar());
   // Today's BCV rate is fetched once, after reading the saved one.
@@ -191,6 +203,7 @@ Future<void> main() async {
     salidas: controladorSalidas,
     movimientos: controladorMovimientos,
     negocio: () => controladorNegocio.datos,
+    nombreCliente: (id) => controladorClientes.buscar(id)?.nombre,
   );
   unawaited(controladorRecibos.cargar());
   runApp(
@@ -205,6 +218,7 @@ Future<void> main() async {
       controladorCompras: controladorCompras,
       controladorGastos: controladorGastos,
       controladorCaja: controladorCaja,
+      controladorClientes: controladorClientes,
       controladorAjustes: ControladorAjustes(
         controladorExistencias,
         movimientos: controladorMovimientos,
@@ -219,6 +233,7 @@ Future<void> main() async {
       controladorDevoluciones: ControladorDevoluciones(
         controladorExistencias,
         controladorMovimientos,
+        clientes: controladorClientes,
         transacciones: transacciones,
       ),
       controladorListaProductos: ControladorListaProductos(

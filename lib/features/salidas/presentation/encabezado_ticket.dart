@@ -47,6 +47,8 @@ class EncabezadoTicket extends StatelessWidget {
             Text(
               [
                 if (medios != null && medios.isNotEmpty) medios.join(' + '),
+                if (pagada?.esACredito ?? false)
+                  'A crédito · debe ${formatearDolares(pagada!.credito)}',
                 formatearDolares(grupo.total),
               ].join(' · '),
               style: tema.textTheme.labelLarge?.copyWith(

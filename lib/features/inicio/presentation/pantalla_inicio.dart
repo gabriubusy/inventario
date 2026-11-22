@@ -16,6 +16,7 @@ import 'package:inventario/features/caja/presentation/aviso_caja.dart';
 import 'package:inventario/features/caja/presentation/pantalla_caja.dart';
 import 'package:inventario/features/cierre_dia/application/controlador_cierre_dia.dart';
 import 'package:inventario/features/cierre_dia/presentation/pantalla_cierre_dia.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/compras/presentation/aviso_pedidos.dart';
 import 'package:inventario/features/compras/presentation/mostrar_pedido.dart';
@@ -102,6 +103,7 @@ class PantallaInicio extends StatefulWidget {
     this.recibos,
     this.boveda,
     this.accesoBoveda,
+    this.clientes,
   });
 
   static const _anchoMaximo = 1240.0;
@@ -142,6 +144,9 @@ class PantallaInicio extends StatefulWidget {
   /// The vault (Ctrl+O) and its own password; optional in tests.
   final ControladorBoveda? boveda;
   final ControladorAccesoBoveda? accesoBoveda;
+
+  /// Customers and credit sales (Ctrl+U); optional in tests.
+  final ControladorClientes? clientes;
 
   @override
   State<PantallaInicio> createState() => _PantallaInicioState();
@@ -315,6 +320,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
       existencias: widget.controlador,
       aBolivares: widget.tasa.aBolivares,
       recibos: widget.recibos,
+      clientes: widget.clientes,
     );
   }
 

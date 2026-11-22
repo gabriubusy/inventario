@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/core/transacciones.dart';
+import 'package:inventario/features/clientes/application/controlador_clientes.dart';
 import 'package:inventario/features/movimientos/application/controlador_movimientos.dart';
 import 'package:inventario/features/movimientos/domain/movimiento.dart';
 import 'package:inventario/features/productos/application/controlador_existencias.dart';
 import 'package:inventario/features/productos/domain/datos_producto.dart';
 import 'package:inventario/features/productos/domain/producto.dart';
 import 'package:inventario/features/productos/domain/resultado_guardar_producto.dart';
+import 'package:inventario/features/salidas/domain/credito_venta.dart';
 import 'package:inventario/features/salidas/domain/devolucion_cliente.dart';
 import 'package:inventario/features/salidas/domain/devolver_venta.dart';
 import 'package:inventario/features/salidas/domain/mas_vendidos.dart';
@@ -38,6 +40,7 @@ class ControladorSalidas extends ChangeNotifier {
     this._movimientos,
     this._ventas,
     this._tasaDeHoy,
+    this._clientes,
     this._transacciones = const SinTransaccion(),
   });
 
@@ -51,6 +54,9 @@ class ControladorSalidas extends ChangeNotifier {
 
   /// Where paid tickets and their payments are kept; optional in tests.
   final RepositorioVentas? _ventas;
+
+  /// Who owes the unpaid part of a credit sale; credit needs it.
+  final ControladorClientes? _clientes;
 
   /// Today's Bs per dollar, null while missing; each sale keeps the one it
   /// used. Without it (tests) sales go through with no rate.
@@ -136,7 +142,11 @@ class ControladorSalidas extends ChangeNotifier {
   }
 
   /// Sells every line of [ticket] and keeps how it was paid, all at once.
-  Future<ResultadoCobro> cobrar(Ticket ticket, List<PagoVenta> pagos) async {
+  Future<ResultadoCobro> cobrar(
+    Ticket ticket,
+    List<PagoVenta> pagos, {
+    CreditoVenta? credito,
+  }) async {
     final tasa = _tasaDeHoy?.call();
     final enBolivares = pagos.any((p) => p.medio.moneda == Moneda.bolivares);
     if ((_tasaDeHoy != null || enBolivares) && tasa == null) {
@@ -147,7 +157,13 @@ class ControladorSalidas extends ChangeNotifier {
       pagos: pagos,
       tasa: tasa ?? 0,
     );
-    if (ticket.vacio || !cobro.puedeRegistrarse) return const CobroIncompleto();
+    // On credit the unpaid part is the debt, so something must be left.
+    final alcanza = credito == null
+        ? cobro.puedeRegistrarse
+        : cobro.falta > 0 &&
+              !cobro.vueltoSinEfectivo &&
+              _clientes?.buscar(credito.clienteId) != null;
+    if (ticket.vacio || !alcanza) return const CobroIncompleto();
     final (:cambios, :sinExistencias) = venderTicket(ticket, _buscar);
     if (sinExistencias != null) return CobroSinExistencias(sinExistencias);
     final hecho = await _transacciones.enUna(() async {
@@ -157,6 +173,9 @@ class ControladorSalidas extends ChangeNotifier {
         tasa: tasa,
         pagos: pagos,
         lista: ticket.lista,
+        clienteId: credito?.clienteId,
+        vence: credito?.vence,
+        credito: credito == null ? 0 : cobro.falta,
       );
       final venta = await _ventas?.registrar(datos) ?? datos;
       for (final cambio in cambios) {
@@ -172,7 +191,8 @@ class ControladorSalidas extends ChangeNotifier {
       _recordarModo(linea.productoId, linea.salida);
     }
     ticketEnCurso = const Ticket();
-    ultimoMedio = pagos.last.medio;
+    if (pagos.isNotEmpty) ultimoMedio = pagos.last.medio;
+    _clientes?.ventaACredito(hecho.venta);
     _ultima = (
       cambios: [
         for (final c in cambios)
@@ -198,6 +218,11 @@ class ControladorSalidas extends ChangeNotifier {
     // A return already hangs from it: undoing would leave it orphaned.
     final historial = _movimientos?.todos ?? const <Movimiento>[];
     if (ultima.anotados.any((m) => yaDevuelto(m, historial) > 0)) return false;
+    // A customer already paid on this credit sale: it can't vanish.
+    if (ultima.venta case final venta?
+        when (_clientes?.abonosDeVenta(venta.id).isNotEmpty ?? false)) {
+      return false;
+    }
     return _transacciones.enUna(() async {
       var bien = true;
       for (final cambio in ultima.cambios) {
@@ -212,6 +237,7 @@ class ControladorSalidas extends ChangeNotifier {
       }
       if (ultima.venta case final venta? when venta.id.isNotEmpty) {
         await _ventas?.quitar(venta.id);
+        _clientes?.ventaQuitada(venta.id);
       }
       return bien;
     });
@@ -223,6 +249,11 @@ class ControladorSalidas extends ChangeNotifier {
     if (venta.anulada) return const YaAnulada();
     if (yaDevuelto(venta, _movimientos?.todos ?? const []) > 0) {
       return const AnulacionConDevolucion();
+    }
+    if (_clientes case final clientes?
+        when venta.ventaId != null &&
+            clientes.abonosDeVenta(venta.ventaId!).isNotEmpty) {
+      return const AnulacionConAbonos();
     }
     final producto = _buscar(venta.productoId);
     if (producto == null) return const AnulacionSinProducto();

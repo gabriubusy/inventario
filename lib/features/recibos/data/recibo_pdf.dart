@@ -110,6 +110,10 @@ List<pw.Widget> _contenido(Recibo r, EstiloReciboPdf e) {
       fila('Pagó en ${pago.medio.etiqueta}', pago.textoMonto),
       if (pago.referencia.isNotEmpty) texto('Ref. ${pago.referencia}'),
     ],
+    if (r.esACredito) ...[
+      if (r.cliente.isNotEmpty) texto('Cliente: ${r.cliente}'),
+      fila('A crédito · debe', formatearDolares(r.credito), negrita: true),
+    ],
     if (r.tieneVuelto)
       fila(
         'Vuelto',

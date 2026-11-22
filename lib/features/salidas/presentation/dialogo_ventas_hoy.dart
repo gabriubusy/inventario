@@ -197,6 +197,8 @@ class _DialogoVentasHoyState extends State<DialogoVentasHoy> {
                   'resto con Alt+D',
             AnulacionSinProducto() =>
               'No se pudo anular: el producto ya no existe',
+            AnulacionConAbonos() =>
+              'No se puede anular: el cliente ya abonó a esta venta a crédito',
           }),
         ),
       );
