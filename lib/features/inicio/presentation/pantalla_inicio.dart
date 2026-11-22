@@ -525,11 +525,6 @@ class _PantallaInicioState extends State<PantallaInicio> {
     (texto: 'Reportes', atajo: 'F12', onPressed: _abrirReportes),
     if (widget.negocio != null)
       (texto: 'Configuración', atajo: 'Ctrl+,', onPressed: _abrirConfiguracion),
-    (
-      texto: 'Cambiar PIN',
-      atajo: 'Ctrl+Shift+L',
-      onPressed: widget.onCambiarPin,
-    ),
     (texto: 'Bloquear', atajo: 'Ctrl+L', onPressed: widget.onBloquear),
   ];
 

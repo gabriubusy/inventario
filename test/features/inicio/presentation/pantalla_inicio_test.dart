@@ -313,18 +313,19 @@ void main() {
     tester,
   ) async {
     await mostrar(tester, ventana: const Size(920, 760));
-    expect(find.text('Cambiar PIN'), findsNothing);
     await tester.tap(find.byTooltip('Menú'));
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsOneWidget);
     // A short window scrolls the menu to its last entries.
     await tester.drag(find.byType(Drawer), const Offset(0, -240));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Cambiar PIN'));
+    // Changing the PIN lives in Configuración, not in the menu.
+    expect(find.text('Cambiar PIN'), findsNothing);
+    await tester.ensureVisible(find.text('Bloquear'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cambiar PIN'));
+    await tester.tap(find.text('Bloquear'));
     await tester.pumpAndSettle();
-    expect(cambiosPin, 1);
+    expect(bloqueos, 1);
     expect(find.byType(Drawer), findsNothing);
   });
 
