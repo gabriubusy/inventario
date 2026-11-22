@@ -13,11 +13,15 @@ import 'package:inventario/features/compras/domain/compra.dart';
 import 'package:inventario/features/compras/domain/linea_compra.dart';
 import 'package:inventario/features/compras/domain/resultados_compra.dart';
 import 'package:inventario/features/compras/presentation/aviso_compra.dart';
+import 'package:inventario/features/compras/presentation/aviso_precios_subidos.dart';
 import 'package:inventario/features/compras/presentation/editor_linea_compra.dart';
 import 'package:inventario/features/compras/presentation/seccion_pago_compra.dart';
 import 'package:inventario/features/compras/presentation/tabla_lineas_compra.dart';
 import 'package:inventario/features/compras/presentation/total_compra.dart';
+import 'package:inventario/features/productos/application/cambio_de_precio.dart';
 import 'package:inventario/features/productos/application/controlador_existencias.dart';
+import 'package:inventario/features/productos/domain/lote_marca.dart';
+import 'package:inventario/features/productos/domain/producto.dart';
 import 'package:inventario/features/productos/presentation/campo_proveedor.dart';
 import 'package:inventario/features/productos/presentation/con_etiqueta.dart';
 
@@ -87,6 +91,9 @@ class _DialogoCompraState extends State<DialogoCompra> {
 
   var _registrada = false;
 
+  late final _precios = CambiadorDePrecio(widget.existencias);
+  final _preciosPedidos = <(String, String, String), PrecioPendiente>{};
+
   @override
   void initState() {
     super.initState();
@@ -154,6 +161,26 @@ class _DialogoCompraState extends State<DialogoCompra> {
     _editor.currentState?.cargar(linea);
   }
 
+  // Alt+U asks to raise a price; it is applied when the order is registered.
+  void _pedirSubirPrecio(Producto producto, LoteMarca lote, int precio) {
+    _preciosPedidos[(producto.id, lote.marca, lote.proveedor)] = (
+      productoId: producto.id,
+      producto: producto.nombre,
+      marca: lote.marca,
+      proveedor: lote.proveedor,
+      precio: precio,
+    );
+  }
+
+  // Only for the lines still in the order.
+  List<PrecioPendiente> _preciosDeLasLineas() => [
+    for (final p in _preciosPedidos.values)
+      if (_lineas.any(
+        (l) => l.productoId == p.productoId && l.marca == p.marca,
+      ))
+        p,
+  ];
+
   Future<void> _registrar() async {
     final proveedor = _proveedor.text.trim();
     final vence = _vence;
@@ -167,6 +194,7 @@ class _DialogoCompraState extends State<DialogoCompra> {
     setState(() => _error = error);
     if (error != null || _guardando) return;
     setState(() => _guardando = true);
+    final preciosASubir = _preciosDeLasLineas();
     final mensajero = ScaffoldMessenger.of(context);
     final navegador = Navigator.of(context);
     final resultado = await widget.compras.registrar(
@@ -186,6 +214,7 @@ class _DialogoCompraState extends State<DialogoCompra> {
         _registrada = true;
         widget.compras.borrador = null;
         mostrarCompraRegistrada(mensajero, widget.compras, compra);
+        unawaited(aplicarPreciosSubidos(mensajero, _precios, preciosASubir));
         navegador.pop();
       case CompraSinProducto(:final producto):
         setState(() => _error = '$producto ya no existe; quítalo de la lista');
@@ -204,6 +233,8 @@ class _DialogoCompraState extends State<DialogoCompra> {
           _editor.currentState?.elegirMarca(i),
     const SingleActivator(LogicalKeyboardKey.enter, control: true): () =>
         _editor.currentState?.agregar(),
+    const SingleActivator(LogicalKeyboardKey.keyU, alt: true): () =>
+        _editor.currentState?.subirPrecio(),
     const SingleActivator(LogicalKeyboardKey.keyS, control: true): () =>
         unawaited(_registrar()),
     const SingleActivator(LogicalKeyboardKey.keyQ, alt: true): () =>
@@ -271,6 +302,7 @@ class _DialogoCompraState extends State<DialogoCompra> {
                     productos: widget.existencias.productos,
                     proveedor: _proveedor.text,
                     onAgregar: _agregar,
+                    onSubirPrecio: _pedirSubirPrecio,
                   ),
                 ),
                 TablaLineasCompra(
@@ -314,7 +346,7 @@ class _DialogoCompraState extends State<DialogoCompra> {
                 Text(
                   'Enter siguiente campo · Enter en el costo añade el '
                   'producto · Alt+1… marca · Alt+Q contado · Alt+W crédito '
-                  '· Alt+A–G cómo se pagó · Esc cierra',
+                  '· Alt+A–G cómo se pagó · Alt+U sube el precio · Esc cierra',
                   textAlign: TextAlign.center,
                   style: tema.textTheme.bodySmall?.copyWith(
                     color: tema.colorScheme.onSurfaceVariant,

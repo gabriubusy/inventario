@@ -6,12 +6,14 @@ import 'package:inventario/core/dinero.dart';
 import 'package:inventario/core/numeros.dart';
 import 'package:inventario/core/texto.dart';
 import 'package:inventario/features/compras/domain/linea_compra.dart';
+import 'package:inventario/features/compras/presentation/aviso_subida_costo.dart';
 import 'package:inventario/features/compras/presentation/opciones_marca_compra.dart';
 import 'package:inventario/features/entradas/presentation/buscador_producto_entrada.dart';
 import 'package:inventario/features/entradas/presentation/campo_cantidad_recibida.dart';
 import 'package:inventario/features/entradas/presentation/controlador_cantidad.dart';
 import 'package:inventario/features/entradas/presentation/producto_elegido.dart';
 import 'package:inventario/features/productos/domain/lote_marca.dart';
+import 'package:inventario/features/productos/domain/margen_de_lote.dart';
 import 'package:inventario/features/productos/domain/producto.dart';
 import 'package:inventario/features/productos/presentation/con_etiqueta.dart';
 
@@ -24,6 +26,7 @@ class EditorLineaCompra extends StatefulWidget {
     required this.proveedor,
     required this.onAgregar,
     this.conOtraMarca = true,
+    this.onSubirPrecio,
   });
 
   final List<Producto> productos;
@@ -34,6 +37,11 @@ class EditorLineaCompra extends StatefulWidget {
   /// The invoice's supplier, whose brands are offered.
   final String proveedor;
   final ValueChanged<LineaCompra> onAgregar;
+
+  /// Asks to raise a brand's selling price (Alt+U on the cost alert); left out where
+  /// the price can't change.
+  final void Function(Producto producto, LoteMarca lote, int precio)?
+  onSubirPrecio;
 
   @override
   State<EditorLineaCompra> createState() => EditorLineaCompraState();
@@ -55,6 +63,19 @@ class EditorLineaCompraState extends State<EditorLineaCompra> {
   final _focoCantidad = FocusNode();
   Producto? _producto;
   int? _lote;
+
+  // Price raised from the alert of the brand chosen now.
+  int? _precioSubido;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_costo, _total, _cantidad]) {
+      c.addListener(_refrescar);
+    }
+  }
+
+  void _refrescar() => setState(() {});
 
   @override
   void dispose() {
@@ -108,7 +129,10 @@ class EditorLineaCompraState extends State<EditorLineaCompra> {
 
   /// Also offers the brand's last cost, so a repeat purchase is just Enter.
   void _elegirLote(int? indice) {
-    setState(() => _lote = indice);
+    setState(() {
+      _lote = indice;
+      _precioSubido = null;
+    });
     final costo = indice == null ? null : _lotes[indice].costo;
     _costo.text = costo == null
         ? ''
@@ -127,6 +151,7 @@ class EditorLineaCompraState extends State<EditorLineaCompra> {
     setState(() {
       _producto = null;
       _lote = null;
+      _precioSubido = null;
     });
     for (final c in [_busqueda, _marca, _piezas, _cantidad, _costo, _total]) {
       c.clear();
@@ -146,7 +171,10 @@ class EditorLineaCompraState extends State<EditorLineaCompra> {
           normalizarParaBusqueda(l.marca) ==
           normalizarParaBusqueda(linea.marca),
     );
-    setState(() => _lote = indice == -1 ? null : indice);
+    setState(() {
+      _lote = indice == -1 ? null : indice;
+      _precioSubido = null;
+    });
     final forma = producto.forma;
     _marca.text = indice == -1 ? linea.marca : '';
     _piezas.text = forma.cuentaPiezas
@@ -210,6 +238,50 @@ class EditorLineaCompraState extends State<EditorLineaCompra> {
     return true;
   }
 
+  /// The cost alert of the brand chosen, or null when there is none.
+  _SubidaDeCosto? get _subida {
+    final producto = _producto;
+    final indice = _lote;
+    if (producto == null || indice == null) return null;
+    final lote = _lotes[indice];
+    final anterior = lote.costo;
+    final nuevo = _costoLeido(producto);
+    if (anterior == null || nuevo == null || !alertaDeCosto(anterior, nuevo)) {
+      return null;
+    }
+    final precio = _precioSubido ?? lote.precio;
+    return _SubidaDeCosto(
+      lote: lote,
+      anterior: anterior,
+      nuevo: nuevo,
+      precio: precio,
+      sugerido: lote.precio == null
+          ? null
+          : precioSugerido(
+              precio: lote.precio!,
+              costoAnterior: anterior,
+              costoNuevo: nuevo,
+            ),
+    );
+  }
+
+  /// Alt+U: asks to sell the brand at the price that keeps its old margin.
+  void subirPrecio() {
+    final producto = _producto;
+    final subida = _subida;
+    final sugerido = subida?.sugerido;
+    final subir = widget.onSubirPrecio;
+    if (producto == null ||
+        subida == null ||
+        sugerido == null ||
+        subir == null ||
+        _precioSubido != null) {
+      return;
+    }
+    subir(producto, subida.lote, sugerido);
+    setState(() => _precioSubido = sugerido);
+  }
+
   void _enterEnCosto() {
     if (HardwareKeyboard.instance.isControlPressed) return;
     agregar();
@@ -220,6 +292,7 @@ class EditorLineaCompraState extends State<EditorLineaCompra> {
     final tema = Theme.of(context);
     final colores = tema.colorScheme;
     final espaciado = context.espaciado;
+    final subida = _subida;
     final producto = _producto;
     return Form(
       key: _formulario,
@@ -364,9 +437,38 @@ class EditorLineaCompraState extends State<EditorLineaCompra> {
                 ),
               ],
             ),
+            if (subida != null)
+              AvisoSubidaCosto(
+                subida: subidaDeCosto(subida.anterior, subida.nuevo)!,
+                anterior: subida.anterior,
+                nuevo: subida.nuevo,
+                precio: subida.precio,
+                sugerido: subida.sugerido,
+                precioSubido: _precioSubido != null,
+                onSubirPrecio: widget.onSubirPrecio == null
+                    ? null
+                    : subirPrecio,
+              ),
           ],
         ],
       ),
     );
   }
+}
+
+/// What the cost alert needs once the typed cost is above the last one.
+class _SubidaDeCosto {
+  const _SubidaDeCosto({
+    required this.lote,
+    required this.anterior,
+    required this.nuevo,
+    required this.precio,
+    required this.sugerido,
+  });
+
+  final LoteMarca lote;
+  final int anterior;
+  final int nuevo;
+  final int? precio;
+  final int? sugerido;
 }

@@ -39,6 +39,22 @@ void main() {
           ],
         ),
         Producto(
+          id: 'd',
+          nombre: 'Mortadela',
+          categoria: Categoria.embutidos,
+          forma: FormaConteo.porKilo,
+          minimo: 8000,
+          lotes: [
+            LoteMarca(
+              marca: 'Don Amando',
+              proveedor: 'Frigorífico 1',
+              cantidad: 10000,
+              precio: 580,
+              costo: 450,
+            ),
+          ],
+        ),
+        Producto(
           id: 'q',
           nombre: 'Queso blanco duro',
           categoria: Categoria.quesos,
@@ -209,5 +225,107 @@ void main() {
       findsOneWidget,
     );
     expect(compras.compras, isEmpty);
+  });
+
+  Future<void> altU(WidgetTester tester) async {
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyU);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a cost over 10 % higher warns with the new margin', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await elegir(tester, 'mortadela', 'Mortadela');
+    await tester.enterText(campo('Costo /kg'), '5,30');
+    await tester.pump();
+    expect(find.textContaining('Subió 18 %: antes \$ 4,50'), findsOneWidget);
+    expect(find.textContaining('El margen queda en 9 %'), findsOneWidget);
+    expect(find.text('Subir precio a \$ 6,83'), findsOneWidget);
+  });
+
+  testWidgets('a rise of exactly 10 % or less does not warn', (tester) async {
+    await abrir(tester);
+    await elegir(tester, 'mortadela', 'Mortadela');
+    await tester.enterText(campo('Costo /kg'), '4,95');
+    await tester.pump();
+    expect(find.textContaining('Subió'), findsNothing);
+  });
+
+  testWidgets('a brand without an earlier cost never warns', (tester) async {
+    await abrir(tester);
+    await elegir(tester, 'queso', 'Queso blanco duro');
+    await tester.enterText(campo('Marca'), 'Marca A');
+    await tester.enterText(campo('Costo /kg'), '9');
+    await tester.pump();
+    expect(find.textContaining('Subió'), findsNothing);
+  });
+
+  testWidgets('without a price the warning has no price button', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await elegir(tester, 'molida', 'Carne molida');
+    await tester.enterText(campo('Costo /kg'), '5,30');
+    await tester.pump();
+    expect(find.textContaining('Subió 18 %'), findsOneWidget);
+    expect(find.textContaining('Subir precio'), findsNothing);
+  });
+
+  testWidgets('Alt+U raises the brand price when the order is registered', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await elegir(tester, 'mortadela', 'Mortadela');
+    await tester.enterText(campo('Cantidad'), '10');
+    await tester.enterText(campo('Costo /kg'), '5,30');
+    await tester.pump();
+    await altU(tester);
+    Producto mortadela() =>
+        existencias.productos.firstWhere((p) => p.id == 'd');
+    expect(find.textContaining(r'Precio a $ 6,83 al guardar'), findsOneWidget);
+    expect(mortadela().lotes.single.precio, 580);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Añadir'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(mortadela().lotes.single.precio, 683);
+    expect(compras.compras, hasLength(1));
+  });
+
+  testWidgets('without Alt+U the price stays as it was', (tester) async {
+    await abrir(tester);
+    await elegir(tester, 'mortadela', 'Mortadela');
+    await tester.enterText(campo('Cantidad'), '10');
+    await tester.enterText(campo('Costo /kg'), '5,30');
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Añadir'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(compras.compras, hasLength(1));
+    final p = existencias.productos.firstWhere((p) => p.id == 'd');
+    expect(p.lotes.single.precio, 580);
+  });
+
+  testWidgets('the order can still be added with the warning showing', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await elegir(tester, 'mortadela', 'Mortadela');
+    await tester.enterText(campo('Cantidad'), '10');
+    await tester.enterText(campo('Costo /kg'), '5,30');
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Añadir'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 producto · Total'), findsOneWidget);
+    expect(find.textContaining('Subió'), findsNothing);
   });
 }
