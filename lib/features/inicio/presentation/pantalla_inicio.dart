@@ -16,7 +16,7 @@ import 'package:inventario/features/caja/presentation/aviso_caja.dart';
 import 'package:inventario/features/caja/presentation/pantalla_caja.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/compras/presentation/aviso_pedidos.dart';
-import 'package:inventario/features/compras/presentation/dialogo_compra.dart';
+import 'package:inventario/features/compras/presentation/mostrar_pedido.dart';
 import 'package:inventario/features/compras/presentation/pantalla_cuentas.dart';
 import 'package:inventario/features/compras/presentation/pantalla_pedidos.dart';
 import 'package:inventario/features/configuracion/application/controlador_negocio.dart';
@@ -185,7 +185,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
   }
 
   void _registrarEntrada() => unawaited(
-    mostrarDialogoCompra(
+    mostrarPedido(
       context,
       compras: widget.compras,
       existencias: widget.controlador,
@@ -594,6 +594,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
                                     existencias: widget.controlador,
                                     tasa: widget.tasa,
                                     onVerVentas: _verVentasDeHoy,
+                                    onArmarPedido: _registrarEntrada,
                                   ),
                                 ],
                               ),

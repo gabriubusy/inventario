@@ -16,6 +16,7 @@ class PanelDelDia extends StatelessWidget {
     required this.existencias,
     required this.tasa,
     required this.onVerVentas,
+    required this.onArmarPedido,
   });
 
   /// Below this the restock list goes under the sales, so neither is cut.
@@ -25,6 +26,7 @@ class PanelDelDia extends StatelessWidget {
   final ControladorExistencias existencias;
   final ControladorTasa tasa;
   final VoidCallback onVerVentas;
+  final VoidCallback onArmarPedido;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +52,10 @@ class PanelDelDia extends StatelessWidget {
                   ventas: movimientos.ultimasVentas(),
                   onVerTodas: onVerVentas,
                 );
-                final hayQueReponer = HayQueReponer(productos: reponer);
+                final hayQueReponer = HayQueReponer(
+                  productos: reponer,
+                  onArmar: onArmarPedido,
+                );
                 if (limites.maxWidth < _anchoDosColumnas) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

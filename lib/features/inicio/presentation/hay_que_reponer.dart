@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/tecla_atajo.dart';
+import 'package:inventario/features/compras/domain/pedido_sugerido.dart';
 import 'package:inventario/features/productos/domain/por_reponer.dart';
 import 'package:inventario/features/productos/domain/producto.dart';
 import 'package:inventario/features/productos/presentation/etiqueta_estado.dart';
@@ -8,9 +9,27 @@ import 'package:inventario/features/productos/presentation/textos_producto.dart'
 
 /// Sold-out and low products with who brings them, to order or receive.
 class HayQueReponer extends StatelessWidget {
-  const HayQueReponer({super.key, required this.productos});
+  const HayQueReponer({
+    super.key,
+    required this.productos,
+    required this.onArmar,
+  });
 
   final List<Producto> productos;
+
+  /// Opens the order built from these products (F2).
+  final VoidCallback onArmar;
+
+  /// "4 productos · 2 proveedores".
+  String get _resumen {
+    final proveedores = sugerirPedido(productos).grupos.length;
+    final cuantos = productos.length == 1
+        ? '1 producto'
+        : '${productos.length} productos';
+    return proveedores == 0
+        ? cuantos
+        : '$cuantos · ${proveedores == 1 ? '1 proveedor' : '$proveedores proveedores'}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,20 +51,33 @@ class HayQueReponer extends StatelessWidget {
               spacing: espaciado.sm,
               children: [
                 Expanded(
-                  child: Text(
-                    'Hay que reponer',
-                    style: tema.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hay que reponer',
+                        style: tema.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (productos.isNotEmpty) Text(_resumen, style: suave),
+                    ],
+                  ),
+                ),
+                if (productos.isNotEmpty)
+                  FilledButton(
+                    onPressed: onArmar,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    child: Row(
+                      spacing: espaciado.sm,
+                      children: [
+                        const Text('Armar pedido'),
+                        TeclaAtajo('F2', color: colores.onPrimary),
+                      ],
                     ),
                   ),
-                ),
-                Text(
-                  'Pedir',
-                  style: tema.textTheme.bodyMedium?.copyWith(
-                    color: colores.onSurfaceVariant,
-                  ),
-                ),
-                TeclaAtajo('F2', color: colores.onSurfaceVariant),
               ],
             ),
           ),

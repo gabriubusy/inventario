@@ -8,6 +8,7 @@ import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/data/repositorio_cajas_en_memoria.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
 import 'package:inventario/features/compras/data/repositorio_compras_en_memoria.dart';
+import 'package:inventario/features/compras/presentation/dialogo_pedido_sugerido.dart';
 import 'package:inventario/features/conteo/application/controlador_conteo.dart';
 import 'package:inventario/features/conteo/presentation/pantalla_conteo.dart';
 import 'package:inventario/features/entradas/application/controlador_entradas.dart';
@@ -429,6 +430,21 @@ void main() {
     await pulsarConControl(tester, LogicalKeyboardKey.keyN);
     await tester.pumpAndSettle();
     expect(find.byType(DialogoNuevoProducto), findsOneWidget);
+  });
+
+  testWidgets('F2 and Armar pedido open the restock order already built', (
+    tester,
+  ) async {
+    await mostrar(tester);
+    expect(controlador.porReponer, isNotEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f2);
+    await tester.pumpAndSettle();
+    expect(find.byType(DialogoPedidoSugerido), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Armar pedido'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DialogoPedidoSugerido), findsOneWidget);
   });
 
   testWidgets('home shortcuts stay quiet while the window is open', (
