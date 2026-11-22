@@ -15,7 +15,7 @@ List<Producto> filtrarProductos(
   final resultado = [
     for (final producto in productos)
       if ((categoria == null || producto.categoria == categoria) &&
-          filtro.admite(producto.estado) &&
+          filtro.admite(producto) &&
           _coincide(producto, buscado))
         producto,
   ];

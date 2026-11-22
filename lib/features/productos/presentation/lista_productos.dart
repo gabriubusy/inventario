@@ -72,6 +72,12 @@ class ListaProductos extends StatelessWidget {
                 ExcludeFocus(
                   child: SegmentedButton<FiltroEstado>(
                     showSelectedIcon: false,
+                    style: const ButtonStyle(
+                      visualDensity: VisualDensity.compact,
+                      padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                    ),
                     segments: [
                       for (final filtro in FiltroEstado.values)
                         ButtonSegment(
@@ -82,6 +88,17 @@ class ListaProductos extends StatelessWidget {
                     selected: {controlador.filtro},
                     onSelectionChanged: (elegidos) =>
                         controlador.filtrar(elegidos.first),
+                  ),
+                ),
+                Tooltip(
+                  message:
+                      'Margen bajo = menos de 15 % sobre el precio de venta.\n'
+                      'Se calcula con el costo y el precio de cada marca; '
+                      'sin costo no hay margen.',
+                  child: Icon(
+                    Icons.help_outline,
+                    size: 16,
+                    color: colores.onSurfaceVariant,
                   ),
                 ),
                 if (onAjustarPrecios != null)
@@ -177,6 +194,7 @@ class _Cabecera extends StatelessWidget {
           Expanded(child: Text('PRODUCTO', style: estilo)),
           columna('EXISTENCIA', ColumnasProducto.existencia),
           columna('PRECIO', ColumnasProducto.precio),
+          columna('MARGEN', ColumnasProducto.margen),
           columna('MÍNIMO', ColumnasProducto.minimo),
           columna('ESTADO', ColumnasProducto.estado),
         ],

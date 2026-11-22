@@ -11,6 +11,8 @@ import 'package:inventario/features/productos/application/gestor_fotos.dart';
 import 'package:inventario/features/productos/data/almacen_imagenes_en_memoria.dart';
 import 'package:inventario/features/productos/data/repositorio_productos_en_memoria.dart';
 import 'package:inventario/features/productos/domain/categoria.dart';
+import 'package:inventario/features/productos/domain/datos_producto.dart';
+import 'package:inventario/features/productos/domain/filtro_estado.dart';
 import 'package:inventario/features/productos/domain/forma_conteo.dart';
 import 'package:inventario/features/productos/domain/lote_marca.dart';
 import 'package:inventario/features/productos/domain/producto.dart';
@@ -272,5 +274,65 @@ void main() {
       LogicalKeyboardKey.keyN,
     );
     expect(find.byType(DialogoNuevoProducto), findsOneWidget);
+  });
+
+  Finder etiquetasEnLista() => find.descendant(
+    of: find.byType(ListView),
+    matching: find.text('Margen bajo'),
+  );
+
+  Future<void> crearConMargen(String nombre, {int? costo}) async {
+    await existencias.crearProducto(
+      DatosProducto(
+        nombre: nombre,
+        categoria: Categoria.embutidos,
+        forma: FormaConteo.porKilo,
+        minimo: 1000,
+        lotes: [
+          LoteMarca(
+            marca: 'Don Amando',
+            cantidad: 5000,
+            precio: 580,
+            costo: costo,
+          ),
+        ],
+      ),
+    );
+  }
+
+  testWidgets('shows the margin and flags a low one', (tester) async {
+    await crearConMargen('Mortadela', costo: 530);
+    await crearConMargen('Salchicha', costo: 380);
+    await abrir(tester);
+    expect(find.text('9 %'), findsOneWidget);
+    expect(find.text('34 %'), findsOneWidget);
+    expect(etiquetasEnLista(), findsOneWidget);
+  });
+
+  testWidgets('a product without cost shows no margin and no flag', (
+    tester,
+  ) async {
+    await crearConMargen('Mortadela');
+    await abrir(tester);
+    expect(etiquetasEnLista(), findsNothing);
+    expect(find.text('—'), findsWidgets);
+  });
+
+  testWidgets('the Margen bajo filter keeps only the flagged products', (
+    tester,
+  ) async {
+    await crearConMargen('Mortadela', costo: 530);
+    await crearConMargen('Salchicha', costo: 380);
+    await abrir(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<FiltroEstado>),
+        matching: find.text('Margen bajo'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mortadela'), findsOneWidget);
+    expect(find.text('Salchicha'), findsNothing);
+    expect(find.text('Jamón de pierna'), findsNothing);
   });
 }

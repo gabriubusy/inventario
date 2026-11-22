@@ -3,8 +3,10 @@ import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/seguir_elegido.dart';
 import 'package:inventario/features/productos/application/gestor_fotos.dart';
 import 'package:inventario/features/productos/domain/estado_stock.dart';
+import 'package:inventario/features/productos/domain/margen_de_lote.dart';
 import 'package:inventario/features/productos/domain/producto.dart';
 import 'package:inventario/features/productos/presentation/etiqueta_estado.dart';
+import 'package:inventario/features/productos/presentation/etiqueta_margen_bajo.dart';
 import 'package:inventario/features/productos/presentation/foto_producto.dart';
 import 'package:inventario/features/productos/presentation/textos_producto.dart';
 
@@ -13,6 +15,7 @@ abstract final class ColumnasProducto {
   static const foto = 40.0;
   static const existencia = 110.0;
   static const precio = 130.0;
+  static const margen = 104.0;
   static const minimo = 84.0;
   static const estado = 88.0;
 }
@@ -112,6 +115,10 @@ class FilaProducto extends StatelessWidget {
                       ),
                     ),
                     SizedBox(
+                      width: ColumnasProducto.margen,
+                      child: _CeldaMargen(margen: margenMasBajo(producto)),
+                    ),
+                    SizedBox(
                       width: ColumnasProducto.minimo,
                       child: Text(
                         textoCantidadMinima(producto),
@@ -172,6 +179,38 @@ class _Celda extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: estiloAbajo,
           ),
+      ],
+    );
+  }
+}
+
+/// The lowest margin of the product, flagged when it is low; "—" without one.
+class _CeldaMargen extends StatelessWidget {
+  const _CeldaMargen({required this.margen});
+
+  final int? margen;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final margen = this.margen;
+    final secundario = tema.textTheme.bodySmall?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+    if (margen == null) {
+      return Text('—', textAlign: TextAlign.right, style: secundario);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          textoPorcentaje(margen),
+          style: tema.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        if (esMargenBajo(margen)) const EtiquetaMargenBajo(),
       ],
     );
   }
