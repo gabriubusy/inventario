@@ -66,6 +66,7 @@ import 'package:inventario/features/tasa/presentation/aviso_tasa.dart';
 import 'package:inventario/features/tasa/presentation/dialogo_calculadora_tasa.dart';
 import 'package:inventario/features/tasa/presentation/dialogo_tasa.dart';
 import 'package:inventario/features/tasa/presentation/pedir_tasa_si_falta.dart';
+import 'package:inventario/features/vencimientos/presentation/aviso_vencimientos.dart';
 
 /// Counter home: quick actions, the day at a glance, then live stock.
 class PantallaInicio extends StatefulWidget {
@@ -559,6 +560,10 @@ class _PantallaInicioState extends State<PantallaInicio> {
               AvisoStock(
                 existencias: widget.controlador,
                 onPedido: () => _ejecutar(AccionRapida.entrada),
+              ),
+              AvisoVencimientos(
+                existencias: widget.controlador,
+                onVer: _abrirProductos,
               ),
               Expanded(
                 child: LayoutBuilder(

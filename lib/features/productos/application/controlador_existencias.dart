@@ -9,6 +9,9 @@ import 'package:inventario/features/productos/domain/por_reponer.dart'
 import 'package:inventario/features/productos/domain/producto.dart';
 import 'package:inventario/features/productos/domain/repositorio_productos.dart';
 import 'package:inventario/features/productos/domain/resultado_guardar_producto.dart';
+import 'package:inventario/features/vencimientos/domain/lote_que_vence.dart';
+import 'package:inventario/features/vencimientos/domain/por_vencer.dart'
+    as vencimientos;
 
 class ControladorExistencias extends ChangeNotifier {
   ControladorExistencias(this._repositorio);
@@ -37,6 +40,18 @@ class ControladorExistencias extends ChangeNotifier {
   List<Producto> get porReponer =>
       _porReponer ??= dominio.porReponer(productos);
 
+  List<LoteQueVence>? _porVencer;
+  DateTime? _porVencerDe;
+
+  /// Lots expiring soon or already expired, soonest first. Cached until
+  /// the stock changes or the day does, like [porReponer].
+  List<LoteQueVence> porVencer(DateTime hoy) {
+    final dia = DateTime(hoy.year, hoy.month, hoy.day);
+    if (_porVencerDe != dia) _porVencer = null;
+    _porVencerDe = dia;
+    return _porVencer ??= vencimientos.porVencer(productos, dia);
+  }
+
   List<Producto> get visibles => switch (_estado) {
     CargandoExistencias() => const [],
     ExistenciasCargadas(:final productos) => filtrarProductos(
@@ -55,6 +70,7 @@ class ControladorExistencias extends ChangeNotifier {
   void _ponerProductos(List<Producto> productos) {
     _estado = ExistenciasCargadas(productos);
     _porReponer = null;
+    _porVencer = null;
   }
 
   /// Adds the product to the list as soon as the repository accepts it.

@@ -6,6 +6,7 @@ import 'package:inventario/features/inicio/presentation/ultimas_ventas.dart';
 import 'package:inventario/features/movimientos/application/controlador_movimientos.dart';
 import 'package:inventario/features/productos/application/controlador_existencias.dart';
 import 'package:inventario/features/tasa/application/controlador_tasa.dart';
+import 'package:inventario/features/vencimientos/presentation/lista_por_vencer.dart';
 
 /// The day at a glance: figures, latest sales and what to restock.
 class PanelDelDia extends StatelessWidget {
@@ -32,6 +33,8 @@ class PanelDelDia extends StatelessWidget {
       listenable: Listenable.merge([movimientos, existencias, tasa]),
       builder: (context, _) {
         final reponer = existencias.porReponer;
+        final hoy = DateTime.now();
+        final vencen = existencias.porVencer(hoy);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: espaciado.lg,
@@ -65,6 +68,7 @@ class PanelDelDia extends StatelessWidget {
                 );
               },
             ),
+            if (vencen.isNotEmpty) ListaPorVencer(lotes: vencen, hoy: hoy),
           ],
         );
       },
