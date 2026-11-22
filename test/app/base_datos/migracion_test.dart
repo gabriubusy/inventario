@@ -41,6 +41,7 @@ void main() {
         'ALTER TABLE lineas_compra DROP COLUMN $columna',
       );
     }
+    await nueva.customStatement('ALTER TABLE lotes_marca DROP COLUMN vence');
     await nueva.customStatement('PRAGMA user_version = 2');
     await nueva.close();
 
@@ -52,6 +53,7 @@ void main() {
     await vieja
         .customSelect('SELECT cantidad_recibida FROM lineas_compra')
         .get();
+    await vieja.customSelect('SELECT vence FROM lotes_marca').get();
     final indices = await vieja
         .customSelect(
           "SELECT name FROM sqlite_master WHERE name = 'ventas_fecha'",

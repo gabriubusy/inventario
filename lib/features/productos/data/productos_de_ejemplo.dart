@@ -143,3 +143,27 @@ const List<Producto> productosDeEjemplo = [
     minimo: 3,
   ),
 ];
+
+/// The sample stock with a few expiry dates counted from [hoy], so the
+/// home warning has something to show.
+List<Producto> productosDeEjemploConVencimientos(DateTime hoy) {
+  DateTime en(int dias) => DateTime(hoy.year, hoy.month, hoy.day + dias);
+  const dias = {
+    '2': [2],
+    '7': [3],
+    '8': [6, 18],
+  };
+  return [
+    for (final p in productosDeEjemplo)
+      dias.containsKey(p.id)
+          ? p.copyWith(
+              lotes: [
+                for (final (i, l) in p.lotes.indexed)
+                  i < dias[p.id]!.length
+                      ? l.copyWith(vence: en(dias[p.id]![i]))
+                      : l,
+              ],
+            )
+          : p,
+  ];
+}

@@ -137,6 +137,7 @@ class RepositorioProductosDrift implements RepositorioProductos {
             cantidad: l.cantidad,
             precio: Value(l.precio),
             costo: Value(l.costo),
+            vence: Value(l.vence),
           ),
       ]);
       lote.insertAll(_db.presentaciones, [
@@ -212,6 +213,7 @@ class RepositorioProductosDrift implements RepositorioProductos {
           cantidad: l.cantidad,
           precio: l.precio,
           costo: l.costo,
+          vence: l.vence,
         ),
     ]),
     presentaciones: List.unmodifiable([

@@ -92,14 +92,23 @@ int? costoDeSalida(Producto producto, LoteMarca lote, int cantidad) {
   );
 }
 
-/// The lot offered first: an open piece for sales by weight, else the one
-/// holding the most. Null when no brand has stock.
+/// The lot offered first: the one that expires first when any has a date,
+/// then an open piece for sales by weight, else the one holding the most.
+/// Null when no brand has stock.
 int? loteSugerido(Producto producto, ModoVenta? modo) {
-  final candidatos = [
+  var candidatos = [
     for (final (i, lote) in producto.lotes.indexed)
       if (disponibleParaVender(lote, modo) > 0) i,
   ];
   if (candidatos.isEmpty) return null;
+  final primero = loteQueVenceAntes(producto, modo);
+  if (primero != null) {
+    final fecha = producto.lotes[primero].vence;
+    candidatos = [
+      for (final i in candidatos)
+        if (producto.lotes[i].vence == fecha) i,
+    ];
+  }
   return candidatos.reduce((a, b) {
     final loteA = producto.lotes[a];
     final loteB = producto.lotes[b];
@@ -108,4 +117,17 @@ int? loteSugerido(Producto producto, ModoVenta? modo) {
     }
     return loteB.cantidad > loteA.cantidad ? b : a;
   });
+}
+
+/// The lot that expires first among those sellable in [modo]; null when
+/// none has a date.
+int? loteQueVenceAntes(Producto producto, ModoVenta? modo) {
+  int? mejor;
+  for (final (i, lote) in producto.lotes.indexed) {
+    final vence = lote.vence;
+    if (vence == null || disponibleParaVender(lote, modo) <= 0) continue;
+    final actual = mejor == null ? null : producto.lotes[mejor].vence;
+    if (actual == null || vence.isBefore(actual)) mejor = i;
+  }
+  return mejor;
 }

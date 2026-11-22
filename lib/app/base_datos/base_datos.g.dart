@@ -575,6 +575,15 @@ class $LotesMarcaTable extends LotesMarca
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _venceMeta = const VerificationMeta('vence');
+  @override
+  late final GeneratedColumn<DateTime> vence = GeneratedColumn<DateTime>(
+    'vence',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     productoId,
@@ -586,6 +595,7 @@ class $LotesMarcaTable extends LotesMarca
     cantidad,
     precio,
     costo,
+    vence,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -670,6 +680,12 @@ class $LotesMarcaTable extends LotesMarca
         costo.isAcceptableOrUnknown(data['costo']!, _costoMeta),
       );
     }
+    if (data.containsKey('vence')) {
+      context.handle(
+        _venceMeta,
+        vence.isAcceptableOrUnknown(data['vence']!, _venceMeta),
+      );
+    }
     return context;
   }
 
@@ -715,6 +731,10 @@ class $LotesMarcaTable extends LotesMarca
         DriftSqlType.int,
         data['${effectivePrefix}costo'],
       ),
+      vence: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}vence'],
+      ),
     );
   }
 
@@ -736,6 +756,9 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
   final int cantidad;
   final int? precio;
   final int? costo;
+
+  /// Expiry day (schema 12); null when the goods do not expire.
+  final DateTime? vence;
   const FilaLoteMarca({
     required this.productoId,
     required this.orden,
@@ -746,6 +769,7 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
     required this.cantidad,
     this.precio,
     this.costo,
+    this.vence,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -762,6 +786,9 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
     }
     if (!nullToAbsent || costo != null) {
       map['costo'] = Variable<int>(costo);
+    }
+    if (!nullToAbsent || vence != null) {
+      map['vence'] = Variable<DateTime>(vence);
     }
     return map;
   }
@@ -781,6 +808,9 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
       costo: costo == null && nullToAbsent
           ? const Value.absent()
           : Value(costo),
+      vence: vence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vence),
     );
   }
 
@@ -799,6 +829,7 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
       cantidad: serializer.fromJson<int>(json['cantidad']),
       precio: serializer.fromJson<int?>(json['precio']),
       costo: serializer.fromJson<int?>(json['costo']),
+      vence: serializer.fromJson<DateTime?>(json['vence']),
     );
   }
   @override
@@ -814,6 +845,7 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
       'cantidad': serializer.toJson<int>(cantidad),
       'precio': serializer.toJson<int?>(precio),
       'costo': serializer.toJson<int?>(costo),
+      'vence': serializer.toJson<DateTime?>(vence),
     };
   }
 
@@ -827,6 +859,7 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
     int? cantidad,
     Value<int?> precio = const Value.absent(),
     Value<int?> costo = const Value.absent(),
+    Value<DateTime?> vence = const Value.absent(),
   }) => FilaLoteMarca(
     productoId: productoId ?? this.productoId,
     orden: orden ?? this.orden,
@@ -837,6 +870,7 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
     cantidad: cantidad ?? this.cantidad,
     precio: precio.present ? precio.value : this.precio,
     costo: costo.present ? costo.value : this.costo,
+    vence: vence.present ? vence.value : this.vence,
   );
   FilaLoteMarca copyWithCompanion(LotesMarcaCompanion data) {
     return FilaLoteMarca(
@@ -853,6 +887,7 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
       cantidad: data.cantidad.present ? data.cantidad.value : this.cantidad,
       precio: data.precio.present ? data.precio.value : this.precio,
       costo: data.costo.present ? data.costo.value : this.costo,
+      vence: data.vence.present ? data.vence.value : this.vence,
     );
   }
 
@@ -867,7 +902,8 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
           ..write('piezaAbierta: $piezaAbierta, ')
           ..write('cantidad: $cantidad, ')
           ..write('precio: $precio, ')
-          ..write('costo: $costo')
+          ..write('costo: $costo, ')
+          ..write('vence: $vence')
           ..write(')'))
         .toString();
   }
@@ -883,6 +919,7 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
     cantidad,
     precio,
     costo,
+    vence,
   );
   @override
   bool operator ==(Object other) =>
@@ -896,7 +933,8 @@ class FilaLoteMarca extends DataClass implements Insertable<FilaLoteMarca> {
           other.piezaAbierta == this.piezaAbierta &&
           other.cantidad == this.cantidad &&
           other.precio == this.precio &&
-          other.costo == this.costo);
+          other.costo == this.costo &&
+          other.vence == this.vence);
 }
 
 class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
@@ -909,6 +947,7 @@ class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
   final Value<int> cantidad;
   final Value<int?> precio;
   final Value<int?> costo;
+  final Value<DateTime?> vence;
   final Value<int> rowid;
   const LotesMarcaCompanion({
     this.productoId = const Value.absent(),
@@ -920,6 +959,7 @@ class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
     this.cantidad = const Value.absent(),
     this.precio = const Value.absent(),
     this.costo = const Value.absent(),
+    this.vence = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LotesMarcaCompanion.insert({
@@ -932,6 +972,7 @@ class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
     required int cantidad,
     this.precio = const Value.absent(),
     this.costo = const Value.absent(),
+    this.vence = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : productoId = Value(productoId),
        orden = Value(orden),
@@ -950,6 +991,7 @@ class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
     Expression<int>? cantidad,
     Expression<int>? precio,
     Expression<int>? costo,
+    Expression<DateTime>? vence,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -962,6 +1004,7 @@ class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
       if (cantidad != null) 'cantidad': cantidad,
       if (precio != null) 'precio': precio,
       if (costo != null) 'costo': costo,
+      if (vence != null) 'vence': vence,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -976,6 +1019,7 @@ class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
     Value<int>? cantidad,
     Value<int?>? precio,
     Value<int?>? costo,
+    Value<DateTime?>? vence,
     Value<int>? rowid,
   }) {
     return LotesMarcaCompanion(
@@ -988,6 +1032,7 @@ class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
       cantidad: cantidad ?? this.cantidad,
       precio: precio ?? this.precio,
       costo: costo ?? this.costo,
+      vence: vence ?? this.vence,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1022,6 +1067,9 @@ class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
     if (costo.present) {
       map['costo'] = Variable<int>(costo.value);
     }
+    if (vence.present) {
+      map['vence'] = Variable<DateTime>(vence.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1040,6 +1088,7 @@ class LotesMarcaCompanion extends UpdateCompanion<FilaLoteMarca> {
           ..write('cantidad: $cantidad, ')
           ..write('precio: $precio, ')
           ..write('costo: $costo, ')
+          ..write('vence: $vence, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10809,6 +10858,7 @@ typedef $$LotesMarcaTableCreateCompanionBuilder = LotesMarcaCompanion Function({
   required int cantidad,
   Value<int?> precio,
   Value<int?> costo,
+  Value<DateTime?> vence,
   Value<int> rowid,
 });
 typedef $$LotesMarcaTableUpdateCompanionBuilder = LotesMarcaCompanion Function({
@@ -10821,6 +10871,7 @@ typedef $$LotesMarcaTableUpdateCompanionBuilder = LotesMarcaCompanion Function({
   Value<int> cantidad,
   Value<int?> precio,
   Value<int?> costo,
+  Value<DateTime?> vence,
   Value<int> rowid,
 });
 
@@ -10892,6 +10943,11 @@ class $$LotesMarcaTableFilterComposer
 
   ColumnFilters<int> get costo => $composableBuilder(
     column: $table.costo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get vence => $composableBuilder(
+    column: $table.vence,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10968,6 +11024,11 @@ class $$LotesMarcaTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get vence => $composableBuilder(
+    column: $table.vence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProductosTableOrderingComposer get productoId {
     final $$ProductosTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -11026,6 +11087,9 @@ class $$LotesMarcaTableAnnotationComposer
 
   GeneratedColumn<int> get costo =>
       $composableBuilder(column: $table.costo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get vence =>
+      $composableBuilder(column: $table.vence, builder: (column) => column);
 
   $$ProductosTableAnnotationComposer get productoId {
     final $$ProductosTableAnnotationComposer composer = $composerBuilder(
@@ -11088,6 +11152,7 @@ class $$LotesMarcaTableTableManager
                 Value<int> cantidad = const Value.absent(),
                 Value<int?> precio = const Value.absent(),
                 Value<int?> costo = const Value.absent(),
+                Value<DateTime?> vence = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LotesMarcaCompanion(
                 productoId: productoId,
@@ -11099,6 +11164,7 @@ class $$LotesMarcaTableTableManager
                 cantidad: cantidad,
                 precio: precio,
                 costo: costo,
+                vence: vence,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11112,6 +11178,7 @@ class $$LotesMarcaTableTableManager
                 required int cantidad,
                 Value<int?> precio = const Value.absent(),
                 Value<int?> costo = const Value.absent(),
+                Value<DateTime?> vence = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LotesMarcaCompanion.insert(
                 productoId: productoId,
@@ -11123,6 +11190,7 @@ class $$LotesMarcaTableTableManager
                 cantidad: cantidad,
                 precio: precio,
                 costo: costo,
+                vence: vence,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

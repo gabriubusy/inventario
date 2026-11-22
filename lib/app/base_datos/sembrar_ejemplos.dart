@@ -21,7 +21,7 @@ Future<void> sembrarEjemplos({
   const ejemplos = kDebugMode || bool.fromEnvironment('EJEMPLOS');
   if (!ejemplos || (await productos.obtenerTodos()).isNotEmpty) return;
   final hoy = DateTime.now();
-  await productos.sembrar(productosDeEjemplo);
+  await productos.sembrar(productosDeEjemploConVencimientos(hoy));
   await proveedores.sembrar(proveedoresDeEjemplo);
   await incidencias.sembrar(incidenciasDeEjemplo(hoy));
   await movimientos.sembrar(movimientosDeEjemplo(hoy));

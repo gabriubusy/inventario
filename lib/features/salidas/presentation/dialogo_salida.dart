@@ -465,6 +465,7 @@ class _DialogoSalidaState extends State<DialogoSalida> {
                       presentacion: _conPresentaciones ? _presentacion : null,
                       lote: _lote,
                       modo: _modoActual,
+                      hoy: DateTime.now(),
                       teclasMarca: [
                         for (final (_, etiqueta) in _teclasMarca) etiqueta,
                       ],

@@ -12,6 +12,7 @@ import 'package:inventario/features/salidas/presentation/opciones_marca_salida.d
 import 'package:inventario/features/salidas/presentation/opciones_presentacion_salida.dart';
 import 'package:inventario/features/salidas/presentation/seccion_cantidad_salida.dart';
 import 'package:inventario/features/salidas/presentation/selector_modo_venta.dart';
+import 'package:inventario/features/vencimientos/presentation/pista_vencimiento_venta.dart';
 
 /// Pack, brand and way of selling of the chosen product.
 class DetalleSalida extends StatelessWidget {
@@ -22,6 +23,7 @@ class DetalleSalida extends StatelessWidget {
     required this.lote,
     required this.modo,
     required this.teclasMarca,
+    required this.hoy,
     required this.onPresentacion,
     required this.onLote,
     required this.onModo,
@@ -36,6 +38,9 @@ class DetalleSalida extends StatelessWidget {
   final int? lote;
   final ModoVenta? modo;
   final List<String> teclasMarca;
+
+  /// Today, to count the days left of each brand lot.
+  final DateTime hoy;
   final ValueChanged<Presentacion> onPresentacion;
   final ValueChanged<int> onLote;
   final ValueChanged<ModoVenta> onModo;
@@ -44,6 +49,7 @@ class DetalleSalida extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final modo = this.modo;
+    final lote = this.lote;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.espaciado.lg,
@@ -73,12 +79,24 @@ class DetalleSalida extends StatelessWidget {
           ConEtiqueta(
             etiqueta: 'Marca',
             ayuda: ayudaMarcas(producto, teclasMarca),
-            child: ExcludeFocus(
-              child: OpcionesMarcaSalida(
-                producto: producto,
-                elegido: lote,
-                onElegir: onLote,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: context.espaciado.sm,
+              children: [
+                ExcludeFocus(
+                  child: OpcionesMarcaSalida(
+                    producto: producto,
+                    elegido: lote,
+                    onElegir: onLote,
+                  ),
+                ),
+                PistaVencimientoVenta(
+                  producto: producto,
+                  lote: lote,
+                  modo: modo,
+                  hoy: hoy,
+                ),
+              ],
             ),
           ),
         if (modo != null)

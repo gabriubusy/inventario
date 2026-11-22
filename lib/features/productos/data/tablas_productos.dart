@@ -34,6 +34,9 @@ class LotesMarca extends Table {
   IntColumn get precio => integer().nullable()();
   IntColumn get costo => integer().nullable()();
 
+  /// Expiry day (schema 12); null when the goods do not expire.
+  DateTimeColumn get vence => dateTime().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {productoId, orden};
 }

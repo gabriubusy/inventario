@@ -98,4 +98,24 @@ void main() {
       ),
     );
   });
+
+  test('an entry keeps the expiry date of the lot it joins', () {
+    final vence = DateTime(2026, 11, 28);
+    final conFecha = queso.copyWith(
+      lotes: [
+        queso.lotes.first.copyWith(vence: vence),
+        queso.lotes.last,
+      ],
+    );
+    final despues = sumarEntrada(
+      conFecha,
+      const Entrada(
+        marca: 'Marca A',
+        proveedor: 'Distribuidora 1',
+        piezas: 1,
+        cantidad: 800,
+      ),
+    );
+    expect(despues.lotes.first.vence, vence);
+  });
 }

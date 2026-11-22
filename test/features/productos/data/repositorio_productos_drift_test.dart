@@ -94,6 +94,25 @@ void main() {
     expect(creado.presentaciones.last.predeterminada, isTrue);
   });
 
+  test('the expiry date of a brand is kept as a plain day', () async {
+    final vence = DateTime(2026, 11, 28);
+    final creado = await crear(
+      DatosProducto(
+        nombre: 'Queso',
+        categoria: Categoria.quesos,
+        forma: FormaConteo.porKilo,
+        minimo: 1000,
+        lotes: [
+          LoteMarca(marca: 'A', cantidad: 5000, vence: vence),
+          const LoteMarca(marca: 'B', cantidad: 3000),
+        ],
+      ),
+    );
+    expect(creado.lotes.map((l) => l.vence), [vence, null]);
+    final guardado = (await repositorio.obtenerTodos()).single;
+    expect(guardado.lotes.map((l) => l.vence), [vence, null]);
+  });
+
   test('refuses a name already used, ignoring case and accents', () async {
     await crear(alimento);
     final otro = await repositorio.crear(

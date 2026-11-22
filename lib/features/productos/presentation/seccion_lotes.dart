@@ -6,6 +6,7 @@ import 'package:inventario/features/productos/presentation/fila_lote.dart';
 import 'package:inventario/features/productos/presentation/lote_editable.dart';
 import 'package:inventario/features/productos/presentation/textos_producto.dart';
 import 'package:inventario/features/productos/presentation/total_lotes.dart';
+import 'package:inventario/features/vencimientos/presentation/campo_vence.dart';
 
 /// One row per brand and supplier, with its price, plus the total.
 class SeccionLotes extends StatelessWidget {
@@ -82,15 +83,22 @@ class SeccionLotes extends StatelessWidget {
               ),
             ),
             for (final (i, lote) in lotes.indexed)
-              FilaLote(
+              Column(
                 key: ObjectKey(lote),
-                lote: lote,
-                forma: forma,
-                proveedores: proveedores,
-                esRepetido: () => esRepetido(lote),
-                existenciaFija: _existenciaFija(lote),
-                aBolivares: aBolivares,
-                onQuitar: _quitable(i, lote) ? () => onQuitar(lote) : null,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: espaciado.sm,
+                children: [
+                  FilaLote(
+                    lote: lote,
+                    forma: forma,
+                    proveedores: proveedores,
+                    esRepetido: () => esRepetido(lote),
+                    existenciaFija: _existenciaFija(lote),
+                    aBolivares: aBolivares,
+                    onQuitar: _quitable(i, lote) ? () => onQuitar(lote) : null,
+                  ),
+                  CampoVence(controller: lote.vence, enUso: () => !lote.vacio),
+                ],
               ),
             Row(
               children: [

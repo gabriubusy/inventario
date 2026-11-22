@@ -161,6 +161,8 @@ void main() {
     await escribirYEnter(tester, '3,8');
     await escribirYEnter(tester, '4,10');
     await escribirYEnter(tester, '6,20');
+    // The expiry date is optional: Enter on it leaves it empty.
+    await escribirYEnter(tester, '');
     await escribirYEnter(tester, '8');
 
     final producto = creado('Carne molida');

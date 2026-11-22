@@ -8,6 +8,7 @@ class LoteMarca {
     required this.cantidad,
     this.precio,
     this.costo,
+    this.vence,
   });
 
   final String marca;
@@ -30,6 +31,9 @@ class LoteMarca {
   /// know the profit of a sale.
   final int? costo;
 
+  /// Day the goods expire (a date, no time); null when they do not.
+  final DateTime? vence;
+
   bool get tieneExistencia => piezas > 0 || piezaAbierta || cantidad > 0;
 
   LoteMarca copyWith({
@@ -40,6 +44,7 @@ class LoteMarca {
     int? cantidad,
     int? precio,
     int? costo,
+    DateTime? vence,
   }) {
     return LoteMarca(
       marca: marca ?? this.marca,
@@ -49,6 +54,7 @@ class LoteMarca {
       cantidad: cantidad ?? this.cantidad,
       precio: precio ?? this.precio,
       costo: costo ?? this.costo,
+      vence: vence ?? this.vence,
     );
   }
 
@@ -61,7 +67,8 @@ class LoteMarca {
       other.piezaAbierta == piezaAbierta &&
       other.cantidad == cantidad &&
       other.precio == precio &&
-      other.costo == costo;
+      other.costo == costo &&
+      other.vence == vence;
 
   @override
   int get hashCode => Object.hash(
@@ -72,5 +79,6 @@ class LoteMarca {
     cantidad,
     precio,
     costo,
+    vence,
   );
 }

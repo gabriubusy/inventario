@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:inventario/core/dinero.dart';
+import 'package:inventario/core/fecha_numerica.dart';
 import 'package:inventario/core/numeros.dart';
 import 'package:inventario/core/texto.dart';
 import 'package:inventario/features/productos/domain/forma_conteo.dart';
@@ -23,6 +24,8 @@ class LoteEditable {
     );
     precio.text = _dinero(lote.precio);
     costo.text = _dinero(lote.costo);
+    final vence = lote.vence;
+    if (vence != null) this.vence.text = formatearFechaNumerica(vence);
   }
 
   static String _dinero(int? valor) => valor == null
@@ -42,6 +45,7 @@ class LoteEditable {
   final cantidad = TextEditingController();
   final precio = TextEditingController();
   final costo = TextEditingController();
+  final vence = TextEditingController();
   final focoMarca = FocusNode();
   final focoProveedor = FocusNode();
 
@@ -52,6 +56,7 @@ class LoteEditable {
     cantidad,
     precio,
     costo,
+    vence,
   ];
 
   Listenable get cambios => Listenable.merge(_campos);
@@ -76,6 +81,9 @@ class LoteEditable {
 
   int? leerCosto() => _leerDinero(costo);
 
+  /// Null when empty or not a real date; the form validates it first.
+  DateTime? leerVence() => leerFechaNumerica(vence.text);
+
   static int? _leerDinero(TextEditingController campo) =>
       campo.text.trim().isEmpty
       ? null
@@ -89,6 +97,7 @@ class LoteEditable {
     cantidad: leerCantidad(forma),
     precio: leerPrecio(),
     costo: leerCosto(),
+    vence: leerVence(),
   );
 
   void limpiar() {

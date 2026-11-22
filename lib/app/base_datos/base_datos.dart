@@ -54,7 +54,7 @@ class BaseDatos extends _$BaseDatos {
   BaseDatos(super.ejecutor);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -121,6 +121,10 @@ class BaseDatos extends _$BaseDatos {
       if (desde < 11) {
         await m.createTable(periodosBoveda);
         await m.createTable(registrosBoveda);
+      }
+      // 12: expiry date of each brand lot.
+      if (desde < 12) {
+        await m.addColumn(lotesMarca, lotesMarca.vence);
       }
     },
     beforeOpen: (_) async {
