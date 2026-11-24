@@ -16,7 +16,7 @@ class EstiloReciboPdf {
     // Monospaced and small, like a till roll.
     FormatoRecibo.termico80 => EstiloReciboPdf._(
       cuerpo: 8,
-      logo: 22,
+      logo: 44,
       aire: 4,
       margen: const pw.EdgeInsets.all(12),
       normal: pw.Font.courier(),
@@ -24,7 +24,7 @@ class EstiloReciboPdf {
     ),
     FormatoRecibo.a5 => EstiloReciboPdf._(
       cuerpo: 11,
-      logo: 36,
+      logo: 60,
       aire: 8,
       margen: const pw.EdgeInsets.symmetric(horizontal: 36, vertical: 32),
       normal: pw.Font.helvetica(),

@@ -14,10 +14,10 @@ import 'package:pdf/widgets.dart' as pw;
 
 /// The receipt as PDF bytes: a 80 mm roll as tall as its content, or an A5
 /// sheet.
-Future<Uint8List> reciboPdf(Recibo recibo, FormatoRecibo formato) {
+Future<Uint8List> reciboPdf(Recibo recibo, FormatoRecibo formato) async {
   final estilo = EstiloReciboPdf.de(formato);
   final doc = pw.Document(title: 'Recibo ${recibo.numero}');
-  final contenido = _contenido(recibo, estilo);
+  final contenido = _contenido(recibo, estilo, await logoPdf(estilo.logo));
   switch (formato) {
     case FormatoRecibo.termico80:
       doc.addPage(
@@ -47,7 +47,7 @@ String _fecha(DateTime f) {
   return '${dos(f.day)}/${dos(f.month)}/${f.year} ${dos(f.hour)}:${dos(f.minute)}';
 }
 
-List<pw.Widget> _contenido(Recibo r, EstiloReciboPdf e) {
+List<pw.Widget> _contenido(Recibo r, EstiloReciboPdf e, pw.Widget logo) {
   pw.Widget texto(String t, {bool negrita = false, double? tamano}) => pw.Text(
     textoLatin(t),
     style: e.estilo(negrita: negrita, tamano: tamano),
@@ -74,7 +74,7 @@ List<pw.Widget> _contenido(Recibo r, EstiloReciboPdf e) {
   );
   final negocio = r.negocio;
   return [
-    pw.Center(child: logoPdf(e.logo)),
+    pw.Center(child: logo),
     pw.SizedBox(height: e.aire),
     if (negocio.nombre.isNotEmpty)
       pw.Center(

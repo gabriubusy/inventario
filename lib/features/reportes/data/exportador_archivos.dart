@@ -14,7 +14,7 @@ import 'package:printing/printing.dart';
 class ExportadorArchivos implements ExportadorReportes {
   const ExportadorArchivos({this.encabezado});
 
-  static const _ladoLogo = 24.0;
+  static const _altoLogo = 36.0;
 
   // The print dialog can hand over a format without margins, and then the
   // text sits on the very edge of the sheet.
@@ -61,6 +61,7 @@ class ExportadorArchivos implements ExportadorReportes {
   ) async {
     final doc = pw.Document(title: reporte.titulo);
     final negocio = encabezado?.call() ?? '';
+    final logo = await logoPdf(_altoLogo);
     doc.addPage(
       pw.MultiPage(
         pageFormat: formato,
@@ -73,7 +74,7 @@ class ExportadorArchivos implements ExportadorReportes {
             ),
           pw.Row(
             children: [
-              logoPdf(_ladoLogo),
+              logo,
               pw.SizedBox(width: 8),
               pw.Text(
                 textoLatin(reporte.titulo),

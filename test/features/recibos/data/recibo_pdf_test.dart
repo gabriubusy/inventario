@@ -11,6 +11,7 @@ import 'package:inventario/features/recibos/domain/pago_recibo.dart';
 import 'package:inventario/features/recibos/domain/recibo.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final recibo = Recibo(
     negocio: const DatosNegocio(
       nombre: 'Charcutería La Granja',

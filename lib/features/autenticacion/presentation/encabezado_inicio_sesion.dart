@@ -13,7 +13,7 @@ class EncabezadoInicioSesion extends StatelessWidget {
     final espaciado = context.espaciado;
     return Column(
       children: [
-        LogoInventario(tamano: espaciado.xxl * 2),
+        LogoInventario(tamano: espaciado.xxl * 4),
         SizedBox(height: espaciado.lg),
         Text(
           'Introduce tu PIN',
