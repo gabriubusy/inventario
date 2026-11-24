@@ -7,6 +7,7 @@ import 'package:inventario/features/caja/data/tabla_cajas.dart';
 import 'package:inventario/features/clientes/data/tablas_clientes.dart';
 import 'package:inventario/features/compras/data/tabla_compras.dart';
 import 'package:inventario/features/configuracion/data/tabla_negocio.dart';
+import 'package:inventario/features/configuracion/domain/datos_negocio.dart';
 import 'package:inventario/features/devoluciones_proveedor/data/tablas_devoluciones_proveedor.dart';
 import 'package:inventario/features/devoluciones_proveedor/domain/compensacion.dart';
 import 'package:inventario/features/devoluciones_proveedor/domain/motivo_devolucion.dart';
@@ -141,10 +142,24 @@ class BaseDatos extends _$BaseDatos {
         await m.createTable(abonosCliente);
       }
     },
-    beforeOpen: (_) async {
+    beforeOpen: (detalles) async {
       await customStatement('PRAGMA foreign_keys = ON');
       // WAL survives a crash mid-write better; the browser build can't use it.
       if (!kIsWeb) await customStatement('PRAGMA journal_mode = WAL');
+      // A new or upgraded install starts with the shop's own details; a row
+      // that already exists (even emptied on purpose) is never touched.
+      if (detalles.wasCreated || detalles.hadUpgrade) {
+        await into(negocio).insert(
+          NegocioCompanion.insert(
+            id: const Value(1),
+            nombre: DatosNegocio.inicial.nombre,
+            rif: DatosNegocio.inicial.rif,
+            direccion: DatosNegocio.inicial.direccion,
+            telefono: DatosNegocio.inicial.telefono,
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
     },
   );
 }

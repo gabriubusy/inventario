@@ -7,6 +7,12 @@ class DatosNegocio {
     this.telefono = '',
   });
 
+  /// What a new install starts with: this shop's name and RIF.
+  static const inicial = DatosNegocio(
+    nombre: "Carnicería Cheche's",
+    rif: 'V-27782015-0',
+  );
+
   final String nombre;
   final String rif;
   final String direccion;
