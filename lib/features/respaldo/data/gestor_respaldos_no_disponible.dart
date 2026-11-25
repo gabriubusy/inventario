@@ -14,10 +14,14 @@ class GestorRespaldosNoDisponible implements GestorRespaldos {
     String carpeta, {
     required DateTime fecha,
     String prefijo = 'inventario',
+    String? contrasena,
   }) async => const RespaldoNoDisponibleAqui();
 
   @override
   Future<List<ArchivoRespaldo>> enCarpeta(String carpeta) async => const [];
+
+  @override
+  Future<bool> estaProtegido(String archivo) async => false;
 
   @override
   Future<bool> copiarA(String ruta, String carpeta) async => false;
@@ -36,6 +40,8 @@ class GestorRespaldosNoDisponible implements GestorRespaldos {
   Future<ResultadoRespaldo> prepararRestauracion(
     String archivo, {
     required DateTime fecha,
+    String? contrasena,
+    String? contrasenaCopia,
   }) async => const RespaldoNoDisponibleAqui();
 
   @override

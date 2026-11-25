@@ -33,3 +33,14 @@ class RestauracionPreparada extends ResultadoRespaldo {
 class RespaldoNoDisponibleAqui extends ResultadoRespaldo {
   const RespaldoNoDisponibleAqui();
 }
+
+/// A protected backup is involved and no password was given: the one for
+/// the file to restore, or the one the new backups need.
+class RespaldoPideContrasena extends ResultadoRespaldo {
+  const RespaldoPideContrasena();
+}
+
+/// The password given does not open the backup (or the file was altered).
+class ContrasenaIncorrecta extends ResultadoRespaldo {
+  const ContrasenaIncorrecta();
+}

@@ -6,6 +6,7 @@ import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/features/respaldo/application/controlador_respaldo.dart';
 import 'package:inventario/features/respaldo/presentation/acciones_respaldo.dart';
+import 'package:inventario/features/respaldo/presentation/seccion_proteccion_respaldo.dart';
 
 /// Configuración's backup block: when the last one was, the folder, how
 /// often to remind, "Respaldar ahora" and "Restaurar un respaldo…".
@@ -219,6 +220,8 @@ class SeccionRespaldo extends StatelessWidget {
                 ),
               ),
             ),
+            const Divider(),
+            SeccionProteccionRespaldo(respaldo: respaldo),
             const Divider(),
             Row(
               children: [

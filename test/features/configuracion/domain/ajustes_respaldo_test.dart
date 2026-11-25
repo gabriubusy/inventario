@@ -53,4 +53,12 @@ void main() {
     expect(datos.encabezado, 'La Esquina · 0414-1234567');
     expect(const DatosNegocio().vacio, isTrue);
   });
+
+  test('protection is on while there is a print, and can be removed', () {
+    const protegido = AjustesRespaldo(huellaContrasena: 'huella');
+    expect(const AjustesRespaldo().protegido, isFalse);
+    expect(protegido.protegido, isTrue);
+    expect(protegido.copyWith(automatico: false).protegido, isTrue);
+    expect(protegido.copyWith(sinContrasena: true).protegido, isFalse);
+  });
 }

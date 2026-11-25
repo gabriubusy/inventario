@@ -7,11 +7,13 @@ abstract interface class GestorRespaldos {
   /// False in the browser build, which has no file system.
   bool get disponible;
 
-  /// Writes a `.inventario` file into [carpeta], named after [fecha].
+  /// Writes a `.inventario` file into [carpeta], named after [fecha];
+  /// protected with [contrasena] when given.
   Future<ResultadoRespaldo> respaldar(
     String carpeta, {
     required DateTime fecha,
     String prefijo = 'inventario',
+    String? contrasena,
   });
 
   /// The backups in [carpeta], newest first.
@@ -33,11 +35,17 @@ abstract interface class GestorRespaldos {
     required int conservar,
   });
 
-  /// Saves a copy of what there is now next to [archivo], then leaves
-  /// [archivo] ready to replace everything on the next start.
+  /// Whether [archivo] is protected with a password.
+  Future<bool> estaProtegido(String archivo);
+
+  /// Saves a copy of what there is now next to [archivo] (protected with
+  /// [contrasenaCopia] if given), then leaves it ready to replace everything
+  /// on the next start; [contrasena] opens a protected [archivo].
   Future<ResultadoRespaldo> prepararRestauracion(
     String archivo, {
     required DateTime fecha,
+    String? contrasena,
+    String? contrasenaCopia,
   });
 
   /// Closes the app so the restore can finish when it opens again.

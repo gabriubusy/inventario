@@ -6,6 +6,7 @@ import 'package:archive/archive.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inventario/app/base_datos/base_datos.dart';
+import 'package:inventario/core/cifrado_respaldo.dart';
 import 'package:inventario/features/configuracion/data/repositorio_negocio_drift.dart';
 import 'package:inventario/features/configuracion/domain/datos_negocio.dart';
 import 'package:inventario/features/respaldo/data/gestor_respaldos_archivos.dart';
@@ -240,6 +241,103 @@ void main() {
       }
     },
   );
+
+  group('protected backups', () {
+    const clave = 'clave-segura-1';
+
+    Future<String> respaldarConClave(BaseDatos db, {String? contrasena}) async {
+      final guardado = await GestorRespaldosArchivos(db, soporte).respaldar(
+        pendrive.path,
+        fecha: DateTime(2026, 10, 20, 18, 5),
+        contrasena: contrasena,
+      );
+      return (guardado as RespaldoGuardado).ruta;
+    }
+
+    test('the file is encrypted and listed as protected', () async {
+      final (ruta, lista) = await conBase((db) async {
+        final ruta = await respaldarConClave(db, contrasena: clave);
+        return (
+          ruta,
+          await GestorRespaldosArchivos(db, soporte).enCarpeta(pendrive.path),
+        );
+      });
+      expect(CifradoRespaldo.esCifrado(File(ruta).readAsBytesSync()), isTrue);
+      expect(lista.single.protegido, isTrue);
+      expect(
+        await conBase(
+          (db) => GestorRespaldosArchivos(db, soporte).estaProtegido(ruta),
+        ),
+        isTrue,
+      );
+    });
+
+    test('an unprotected one is not listed as protected', () async {
+      final lista = await conBase((db) async {
+        await respaldarConClave(db);
+        return GestorRespaldosArchivos(db, soporte).enCarpeta(pendrive.path);
+      });
+      expect(lista.single.protegido, isFalse);
+    });
+
+    test('restoring asks for the password and rejects a wrong one', () async {
+      await conBase((db) async {
+        final ruta = await respaldarConClave(db, contrasena: clave);
+        final gestor = GestorRespaldosArchivos(db, soporte);
+        final fecha = DateTime(2026, 10, 29, 15, 12);
+        expect(
+          await gestor.prepararRestauracion(ruta, fecha: fecha),
+          isA<RespaldoPideContrasena>(),
+        );
+        expect(
+          await gestor.prepararRestauracion(
+            ruta,
+            fecha: fecha,
+            contrasena: 'equivocada-1',
+          ),
+          isA<ContrasenaIncorrecta>(),
+        );
+        // Nothing was prepared or copied by the failed tries.
+        expect(
+          File('${soporte.path}/restaurar.inventario').existsSync(),
+          isFalse,
+        );
+        expect(pendrive.listSync().length, 1);
+      });
+    });
+
+    test('with the password it restores like a plain one', () async {
+      const antes = DatosNegocio(nombre: 'La Esquina');
+      final ruta = await conBase((db) async {
+        await RepositorioNegocioDrift(db).guardar(antes);
+        return respaldarConClave(db, contrasena: clave);
+      });
+      final preparada = await conBase((db) async {
+        await RepositorioNegocioDrift(db)
+            .guardar(const DatosNegocio(nombre: 'Otro nombre'));
+        return GestorRespaldosArchivos(db, soporte).prepararRestauracion(
+          ruta,
+          fecha: DateTime(2026, 10, 29, 15, 12),
+          contrasena: clave,
+          contrasenaCopia: clave,
+        );
+      });
+      expect(preparada, isA<RestauracionPreparada>());
+      // The copy of what there was is protected too.
+      final copia = File((preparada as RestauracionPreparada).copiaDeAntes);
+      expect(CifradoRespaldo.esCifrado(copia.readAsBytesSync()), isTrue);
+      expect(
+        await GestorRespaldosArchivos.aplicarRestauracionPendiente(soporte),
+        isTrue,
+      );
+      expect(await conBase((db) => RepositorioNegocioDrift(db).leer()), antes);
+      // The decrypted file does not stay around.
+      expect(
+        File('${soporte.path}/restaurar.inventario').existsSync(),
+        isFalse,
+      );
+    });
+  });
 
   test('a file that is not a backup is refused', () async {
     final otro = File('${pendrive.path}/notas.inventario')

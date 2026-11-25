@@ -9,6 +9,7 @@ class AjustesRespaldo {
     this.pospuestoHasta,
     this.automatico = true,
     this.carpetaExtra,
+    this.huellaContrasena,
   });
 
   /// Null until the user picks one (the first Ctrl+B asks).
@@ -27,6 +28,12 @@ class AjustesRespaldo {
   /// A second folder every backup is also copied to, e.g. one a cloud
   /// service keeps in sync; null when there is none.
   final String? carpetaExtra;
+
+  /// PBKDF2 print of the password that protects new backups; the password
+  /// itself is never kept. Null when backups are not protected.
+  final String? huellaContrasena;
+
+  bool get protegido => huellaContrasena != null;
 
   /// Days since the last backup; null when there was never one.
   int? diasSinRespaldo(DateTime hoy) {
@@ -57,6 +64,8 @@ class AjustesRespaldo {
     bool? automatico,
     String? carpetaExtra,
     bool sinCarpetaExtra = false,
+    String? huellaContrasena,
+    bool sinContrasena = false,
   }) => AjustesRespaldo(
     carpeta: carpeta ?? this.carpeta,
     diasRecordatorio: diasRecordatorio ?? this.diasRecordatorio,
@@ -64,6 +73,9 @@ class AjustesRespaldo {
     pospuestoHasta: pospuestoHasta ?? this.pospuestoHasta,
     automatico: automatico ?? this.automatico,
     carpetaExtra: sinCarpetaExtra ? null : carpetaExtra ?? this.carpetaExtra,
+    huellaContrasena: sinContrasena
+        ? null
+        : huellaContrasena ?? this.huellaContrasena,
   );
 
   @override
@@ -74,7 +86,8 @@ class AjustesRespaldo {
       other.ultimo == ultimo &&
       other.pospuestoHasta == pospuestoHasta &&
       other.automatico == automatico &&
-      other.carpetaExtra == carpetaExtra;
+      other.carpetaExtra == carpetaExtra &&
+      other.huellaContrasena == huellaContrasena;
 
   @override
   int get hashCode => Object.hash(
@@ -84,5 +97,6 @@ class AjustesRespaldo {
     pospuestoHasta,
     automatico,
     carpetaExtra,
+    huellaContrasena,
   );
 }

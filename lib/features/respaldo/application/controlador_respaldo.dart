@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:inventario/core/huella_clave.dart';
 import 'package:inventario/features/configuracion/domain/ajustes_respaldo.dart';
 import 'package:inventario/features/configuracion/domain/almacen_ajustes_respaldo.dart';
 import 'package:inventario/features/respaldo/domain/archivo_respaldo.dart';
@@ -23,6 +24,9 @@ class ControladorRespaldo extends ChangeNotifier {
   /// How many automatic backups are kept; the oldest go first.
   static const copiasAutomaticas = 10;
 
+  /// Shorter than this is too easy to guess for a file that can be copied.
+  static const largoMinimoContrasena = 8;
+
   final GestorRespaldos _gestor;
   final AlmacenAjustesRespaldo _almacen;
   final DateTime Function() _ahora;
@@ -33,6 +37,9 @@ class ControladorRespaldo extends ChangeNotifier {
   var _cargado = false;
   var _respaldando = false;
 
+  /// Only ever in memory: after a restart it has to be typed again.
+  String? _contrasena;
+
   /// The last automatic backup found no folder to write to.
   var _fallo = false;
 
@@ -40,6 +47,16 @@ class ControladorRespaldo extends ChangeNotifier {
   var _falloExtra = false;
 
   bool get falloCopiaExtra => _falloExtra;
+
+  bool get protegido => _ajustes.protegido;
+
+  /// Backups are protected but this session does not know the password yet,
+  /// so none can be made.
+  bool get faltaContrasena => protegido && _contrasena == null;
+
+  /// The home notice asks for the password so automatic backups go on.
+  bool get hayQuePedirContrasena =>
+      _cargado && disponible && _ajustes.automatico && faltaContrasena;
 
   AjustesRespaldo get ajustes => _ajustes;
   bool get disponible => _gestor.disponible;
@@ -79,6 +96,7 @@ class ControladorRespaldo extends ChangeNotifier {
         !disponible ||
         _respaldando ||
         !_ajustes.automatico ||
+        faltaContrasena ||
         !_ajustes.hayQueRespaldar(_ahora())) {
       return null;
     }
@@ -91,6 +109,7 @@ class ControladorRespaldo extends ChangeNotifier {
           destino,
           fecha: _ahora(),
           prefijo: prefijoAutomatico,
+          contrasena: _contrasena,
         );
         ultimo = resultado;
         if (resultado is! RespaldoGuardado) continue;
@@ -121,7 +140,12 @@ class ControladorRespaldo extends ChangeNotifier {
   Future<ResultadoRespaldo> respaldar({String? carpeta}) async {
     final destino = carpeta ?? _ajustes.carpeta ?? _predeterminada;
     if (destino == null) return const CarpetaNoDisponible('');
-    final resultado = await _gestor.respaldar(destino, fecha: _ahora());
+    if (faltaContrasena) return const RespaldoPideContrasena();
+    final resultado = await _gestor.respaldar(
+      destino,
+      fecha: _ahora(),
+      contrasena: _contrasena,
+    );
     if (resultado is RespaldoGuardado) {
       _fallo = false;
       await _guardar(_ajustes.copyWith(carpeta: destino, ultimo: _ahora()));
@@ -151,6 +175,34 @@ class ControladorRespaldo extends ChangeNotifier {
     if (activado) unawaited(respaldarSiToca());
   }
 
+  /// Protects the next backups; only the print is kept, the password stays in
+  /// memory for this session.
+  Future<void> activarProteccion(String contrasena) async {
+    final huella = await HuellaClave.crear(contrasena);
+    await _guardar(_ajustes.copyWith(huellaContrasena: huella));
+    _contrasena = contrasena;
+    notifyListeners();
+    unawaited(respaldarSiToca());
+  }
+
+  Future<void> quitarProteccion() async {
+    _contrasena = null;
+    await _guardar(_ajustes.copyWith(sinContrasena: true));
+  }
+
+  /// After a restart: checks the password against the print and, if right,
+  /// keeps it for this session.
+  Future<bool> introducirContrasena(String contrasena) async {
+    final huella = _ajustes.huellaContrasena;
+    if (huella == null || !await HuellaClave.coincide(contrasena, huella)) {
+      return false;
+    }
+    _contrasena = contrasena;
+    notifyListeners();
+    unawaited(respaldarSiToca());
+    return true;
+  }
+
   /// "Mañana": hides the reminder for the rest of today.
   Future<void> posponer() {
     final hoy = _ahora();
@@ -164,8 +216,24 @@ class ControladorRespaldo extends ChangeNotifier {
     return carpeta == null ? const [] : _gestor.enCarpeta(carpeta);
   }
 
-  Future<ResultadoRespaldo> prepararRestauracion(String archivo) =>
-      _gestor.prepararRestauracion(archivo, fecha: _ahora());
+  Future<bool> estaProtegido(String archivo) => _gestor.estaProtegido(archivo);
+
+  /// [contrasena] opens a protected [archivo]; the copy of what there is now
+  /// is protected with the backups' own password.
+  Future<ResultadoRespaldo> prepararRestauracion(
+    String archivo, {
+    String? contrasena,
+  }) {
+    if (faltaContrasena) {
+      return Future.value(const RespaldoPideContrasena());
+    }
+    return _gestor.prepararRestauracion(
+      archivo,
+      fecha: _ahora(),
+      contrasena: contrasena,
+      contrasenaCopia: _contrasena,
+    );
+  }
 
   void cerrarApp() => _gestor.cerrarApp();
 

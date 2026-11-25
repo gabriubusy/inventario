@@ -10,6 +10,9 @@ class _GestorFalso implements GestorRespaldos {
   final copias = <String>[];
   final carpetas = <String>[];
   final prefijos = <String>[];
+  final contrasenas = <String?>[];
+  final protegidos = <String, String>{};
+  final copiasDeAntes = <String?>[];
   final podados = <(String, String, int)>[];
   String? predeterminada = 'C:/Documentos/Respaldos Inventario';
 
@@ -21,15 +24,21 @@ class _GestorFalso implements GestorRespaldos {
     String carpeta, {
     required DateTime fecha,
     String prefijo = 'inventario',
+    String? contrasena,
   }) async {
     if (carpeta == 'E:') return CarpetaNoDisponible(carpeta);
     carpetas.add(carpeta);
     prefijos.add(prefijo);
+    contrasenas.add(contrasena);
     return RespaldoGuardado(ruta: '$carpeta/x.inventario', bytes: 10);
   }
 
   @override
   Future<List<ArchivoRespaldo>> enCarpeta(String carpeta) async => const [];
+
+  @override
+  Future<bool> estaProtegido(String archivo) async =>
+      protegidos.containsKey(archivo);
 
   @override
   Future<bool> copiarA(String ruta, String carpeta) async {
@@ -52,7 +61,18 @@ class _GestorFalso implements GestorRespaldos {
   Future<ResultadoRespaldo> prepararRestauracion(
     String archivo, {
     required DateTime fecha,
-  }) async => const RestauracionPreparada(copiaDeAntes: 'antes');
+    String? contrasena,
+    String? contrasenaCopia,
+  }) async {
+    copiasDeAntes.add(contrasenaCopia);
+    final clave = protegidos[archivo];
+    if (clave == null) {
+      return const RestauracionPreparada(copiaDeAntes: 'antes');
+    }
+    if (contrasena == null) return const RespaldoPideContrasena();
+    if (contrasena != clave) return const ContrasenaIncorrecta();
+    return const RestauracionPreparada(copiaDeAntes: 'antes');
+  }
 
   @override
   void cerrarApp() {}
@@ -197,6 +217,85 @@ void main() {
       await respaldo.cambiarAutomatico(activado: true);
       await Future<void>.delayed(Duration.zero);
       expect(gestor.carpetas, ['C:/Documentos/Respaldos Inventario']);
+    });
+  });
+
+  group('password protection', () {
+    const clave = 'clave-segura-1';
+
+    test('activating keeps only the print and protects new backups', () async {
+      await respaldo.activarProteccion(clave);
+      expect(respaldo.protegido, isTrue);
+      expect(respaldo.faltaContrasena, isFalse);
+      final guardado = (await almacen.leer()).huellaContrasena;
+      expect(guardado, isNot(contains(clave)));
+      await respaldo.respaldar(carpeta: 'D:/Mano');
+      expect(gestor.contrasenas.last, clave);
+    });
+
+    test('without protection nothing is encrypted', () async {
+      await respaldo.respaldar(carpeta: 'D:/Mano');
+      expect(gestor.contrasenas, [null]);
+    });
+
+    test('after a restart a manual backup asks for the password', () async {
+      await respaldo.activarProteccion(clave);
+      final huella = (await almacen.leer()).huellaContrasena;
+      await abrir(AjustesRespaldo(automatico: false, huellaContrasena: huella));
+      expect(respaldo.faltaContrasena, isTrue);
+      final resultado = await respaldo.respaldar(carpeta: 'D:/Mano');
+      expect(resultado, isA<RespaldoPideContrasena>());
+      expect(gestor.contrasenas, isEmpty);
+    });
+
+    test('after a restart the automatic one waits for the password', () async {
+      await respaldo.activarProteccion(clave);
+      final huella = (await almacen.leer()).huellaContrasena;
+      await abrir(AjustesRespaldo(huellaContrasena: huella));
+      expect(await respaldo.respaldarSiToca(), isNull);
+      expect(gestor.carpetas, isEmpty);
+      expect(respaldo.hayQuePedirContrasena, isTrue);
+      expect(await respaldo.introducirContrasena('otra-cosa-1'), isFalse);
+      expect(respaldo.faltaContrasena, isTrue);
+      expect(await respaldo.introducirContrasena(clave), isTrue);
+      expect(respaldo.hayQuePedirContrasena, isFalse);
+      await Future<void>.delayed(Duration.zero);
+      expect(gestor.contrasenas, [clave]);
+    });
+
+    test('removing protection forgets the password and the print', () async {
+      await respaldo.activarProteccion(clave);
+      await respaldo.quitarProteccion();
+      expect(respaldo.protegido, isFalse);
+      expect((await almacen.leer()).huellaContrasena, isNull);
+      await respaldo.respaldar(carpeta: 'D:/Mano');
+      expect(gestor.contrasenas.last, isNull);
+    });
+
+    test('restoring a protected file needs its own password', () async {
+      gestor.protegidos['a.inventario'] = 'la-del-archivo';
+      expect(await respaldo.estaProtegido('a.inventario'), isTrue);
+      expect(
+        await respaldo.prepararRestauracion('a.inventario'),
+        isA<RespaldoPideContrasena>(),
+      );
+      expect(
+        await respaldo.prepararRestauracion('a.inventario', contrasena: 'no'),
+        isA<ContrasenaIncorrecta>(),
+      );
+      expect(
+        await respaldo.prepararRestauracion(
+          'a.inventario',
+          contrasena: 'la-del-archivo',
+        ),
+        isA<RestauracionPreparada>(),
+      );
+    });
+
+    test('the copy made before restoring uses the backups password', () async {
+      await respaldo.activarProteccion(clave);
+      await respaldo.prepararRestauracion('b.inventario');
+      expect(gestor.copiasDeAntes, [clave]);
     });
   });
 }

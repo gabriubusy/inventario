@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:inventario/app/base_datos/base_datos.dart';
+import 'package:inventario/core/cifrado_respaldo.dart';
 import 'package:inventario/features/respaldo/domain/archivo_respaldo.dart';
 import 'package:inventario/features/respaldo/domain/gestor_respaldos.dart';
 import 'package:inventario/features/respaldo/domain/resultado_respaldo.dart';
@@ -31,11 +33,12 @@ class GestorRespaldosArchivos implements GestorRespaldos {
     String carpeta, {
     required DateTime fecha,
     String prefijo = 'inventario',
+    String? contrasena,
   }) async {
     final destino = Directory(carpeta);
     if (!destino.existsSync()) return CarpetaNoDisponible(carpeta);
     try {
-      return await _escribir(destino, fecha, prefijo);
+      return await _escribir(destino, fecha, prefijo, contrasena);
       // A full disk or a folder without permission: nothing was saved.
     } on FileSystemException {
       return CarpetaNoDisponible(carpeta);
@@ -46,6 +49,7 @@ class GestorRespaldosArchivos implements GestorRespaldos {
     Directory destino,
     DateTime fecha,
     String prefijo,
+    String? contrasena,
   ) async {
     final copia = File('${_soporte.path}${Platform.pathSeparator}respaldo.tmp');
     if (copia.existsSync()) await copia.delete();
@@ -77,7 +81,10 @@ class GestorRespaldosArchivos implements GestorRespaldos {
         );
       }
     }
-    final bytes = ZipEncoder().encode(zip);
+    final plano = ZipEncoder().encode(zip);
+    final bytes = contrasena == null
+        ? plano
+        : await CifradoRespaldo.cifrar(Uint8List.fromList(plano), contrasena);
     // Never over another backup, even two in the same second.
     var nombre = nombreRespaldo(fecha, prefijo: prefijo);
     for (var n = 2; File(_ruta(destino, nombre)).existsSync(); n++) {
@@ -152,6 +159,7 @@ class GestorRespaldosArchivos implements GestorRespaldos {
           nombre: entrada.uri.pathSegments.last,
           fecha: datos.modified,
           bytes: datos.size,
+          protegido: await _estaProtegido(entrada),
         ),
       );
     }
@@ -159,21 +167,47 @@ class GestorRespaldosArchivos implements GestorRespaldos {
   }
 
   @override
+  Future<bool> estaProtegido(String archivo) => _estaProtegido(File(archivo));
+
+  /// Reads only the start of the file, enough to tell the header.
+  static Future<bool> _estaProtegido(File archivo) async {
+    final lector = await archivo.open();
+    try {
+      final inicio = await lector.read(CifradoRespaldo.bytesDeMagia);
+      return CifradoRespaldo.empiezaComoCifrado(inicio);
+    } finally {
+      await lector.close();
+    }
+  }
+
+  @override
   Future<ResultadoRespaldo> prepararRestauracion(
     String archivo, {
     required DateTime fecha,
+    String? contrasena,
+    String? contrasenaCopia,
   }) async {
     final elegido = File(archivo);
-    if (!elegido.existsSync() || !_esRespaldo(await elegido.readAsBytes())) {
-      return const RespaldoNoValido();
+    if (!elegido.existsSync()) return const RespaldoNoValido();
+    var contenido = await elegido.readAsBytes();
+    if (CifradoRespaldo.esCifrado(contenido)) {
+      if (contrasena == null) return const RespaldoPideContrasena();
+      final abierto = await CifradoRespaldo.descifrar(contenido, contrasena);
+      if (abierto == null) return const ContrasenaIncorrecta();
+      contenido = abierto;
     }
+    if (!_esRespaldo(contenido)) return const RespaldoNoValido();
     final copia = await respaldar(
       elegido.parent.path,
       fecha: fecha,
       prefijo: 'antes de restaurar',
+      contrasena: contrasenaCopia,
     );
     if (copia is! RespaldoGuardado) return copia;
-    await elegido.copy('${_soporte.path}${Platform.pathSeparator}$_pendiente');
+    // Left without a password on purpose: the next start applies it with no
+    // screen to ask. It is deleted as soon as it is applied (or set aside).
+    await File('${_soporte.path}${Platform.pathSeparator}$_pendiente')
+        .writeAsBytes(contenido, flush: true);
     return RestauracionPreparada(copiaDeAntes: copia.ruta);
   }
 

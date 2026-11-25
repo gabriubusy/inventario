@@ -5,6 +5,7 @@ import 'package:inventario/app/colores_estado.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/features/respaldo/application/controlador_respaldo.dart';
+import 'package:inventario/features/respaldo/presentation/acciones_respaldo.dart';
 
 /// "Hace 9 días que no respaldas" under the header, with Respaldar ahora
 /// (Ctrl+B) and Mañana. Hidden while there is nothing to remind.
@@ -29,7 +30,10 @@ class AvisoRespaldo extends StatelessWidget {
     return ListenableBuilder(
       listenable: respaldo,
       builder: (context, _) {
-        if (!respaldo.hayQueRecordar) return const SizedBox.shrink();
+        final pideClave = respaldo.hayQuePedirContrasena;
+        if (!pideClave && !respaldo.hayQueRecordar) {
+          return const SizedBox.shrink();
+        }
         final alertas = context.coloresEstado;
         final espaciado = context.espaciado;
         return Semantics(
@@ -47,30 +51,41 @@ class AvisoRespaldo extends StatelessWidget {
                   Icon(Icons.save_alt_outlined, color: alertas.textoBajo),
                   Expanded(
                     child: Text(
-                      '$_texto Si se daña la computadora se pierde todo.',
+                      pideClave
+                          ? 'Escribe la contraseña de los respaldos para que '
+                                'sigan haciéndose solos.'
+                          : '$_texto Si se daña la computadora se pierde todo.',
                       style: TextStyle(color: alertas.textoBajo),
                     ),
                   ),
                   TextButton(
-                    onPressed: onRespaldar,
+                    onPressed: pideClave
+                        ? () => unawaited(
+                            pedirContrasenaDeRespaldos(context, respaldo),
+                          )
+                        : onRespaldar,
                     style: TextButton.styleFrom(
                       foregroundColor: alertas.textoBajo,
                     ),
                     child: Row(
                       spacing: espaciado.sm,
                       children: [
-                        const Text('Respaldar ahora'),
-                        TeclaAtajo('Ctrl+B', color: alertas.textoBajo),
+                        Text(
+                          pideClave ? 'Escribir contraseña' : 'Respaldar ahora',
+                        ),
+                        if (!pideClave)
+                          TeclaAtajo('Ctrl+B', color: alertas.textoBajo),
                       ],
                     ),
                   ),
-                  TextButton(
-                    onPressed: () => unawaited(respaldo.posponer()),
-                    style: TextButton.styleFrom(
-                      foregroundColor: alertas.textoBajo,
+                  if (!pideClave)
+                    TextButton(
+                      onPressed: () => unawaited(respaldo.posponer()),
+                      style: TextButton.styleFrom(
+                        foregroundColor: alertas.textoBajo,
+                      ),
+                      child: const Text('Mañana'),
                     ),
-                    child: const Text('Mañana'),
-                  ),
                 ],
               ),
             ),

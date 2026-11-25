@@ -5,6 +5,7 @@ class ArchivoRespaldo {
     required this.nombre,
     required this.fecha,
     required this.bytes,
+    this.protegido = false,
   });
 
   final String ruta;
@@ -14,16 +15,20 @@ class ArchivoRespaldo {
   final DateTime fecha;
   final int bytes;
 
+  /// Encrypted with a password; known only by the file header.
+  final bool protegido;
+
   @override
   bool operator ==(Object other) =>
       other is ArchivoRespaldo &&
       other.ruta == ruta &&
       other.nombre == nombre &&
       other.fecha == fecha &&
-      other.bytes == bytes;
+      other.bytes == bytes &&
+      other.protegido == protegido;
 
   @override
-  int get hashCode => Object.hash(ruta, nombre, fecha, bytes);
+  int get hashCode => Object.hash(ruta, nombre, fecha, bytes, protegido);
 }
 
 /// "inventario 2026-10-29 151207.inventario": sorts by date by name alone.

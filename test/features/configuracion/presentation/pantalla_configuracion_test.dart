@@ -23,6 +23,7 @@ class _GestorFalso implements GestorRespaldos {
     String carpeta, {
     required DateTime fecha,
     String prefijo = 'inventario',
+    String? contrasena,
   }) async {
     carpetas.add(carpeta);
     return RespaldoGuardado(ruta: '$carpeta/x.inventario', bytes: 4404019);
@@ -30,6 +31,9 @@ class _GestorFalso implements GestorRespaldos {
 
   @override
   Future<List<ArchivoRespaldo>> enCarpeta(String carpeta) async => const [];
+
+  @override
+  Future<bool> estaProtegido(String archivo) async => false;
 
   @override
   Future<bool> copiarA(String ruta, String carpeta) async {
@@ -52,6 +56,8 @@ class _GestorFalso implements GestorRespaldos {
   Future<ResultadoRespaldo> prepararRestauracion(
     String archivo, {
     required DateTime fecha,
+    String? contrasena,
+    String? contrasenaCopia,
   }) async => const RestauracionPreparada(copiaDeAntes: 'antes');
 
   @override

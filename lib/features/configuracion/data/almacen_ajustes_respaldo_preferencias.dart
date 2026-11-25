@@ -14,6 +14,7 @@ class AlmacenAjustesRespaldoPreferencias implements AlmacenAjustesRespaldo {
   static const _clavePospuesto = 'respaldo.pospuestoHasta';
   static const _claveAutomatico = 'respaldo.automatico';
   static const _claveExtra = 'respaldo.carpetaExtra';
+  static const _claveHuella = 'respaldo.huellaContrasena';
 
   final SharedPreferencesAsync _preferencias;
 
@@ -29,6 +30,7 @@ class AlmacenAjustesRespaldoPreferencias implements AlmacenAjustesRespaldo {
     ),
     automatico: await _preferencias.getBool(_claveAutomatico) ?? true,
     carpetaExtra: await _preferencias.getString(_claveExtra),
+    huellaContrasena: await _preferencias.getString(_claveHuella),
   );
 
   @override
@@ -39,6 +41,7 @@ class AlmacenAjustesRespaldoPreferencias implements AlmacenAjustesRespaldo {
     await _texto(_clavePospuesto, ajustes.pospuestoHasta?.toIso8601String());
     await _preferencias.setBool(_claveAutomatico, ajustes.automatico);
     await _texto(_claveExtra, ajustes.carpetaExtra);
+    await _texto(_claveHuella, ajustes.huellaContrasena);
   }
 
   Future<void> _texto(String clave, String? valor) => valor == null
