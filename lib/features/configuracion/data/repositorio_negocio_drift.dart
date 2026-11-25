@@ -21,6 +21,7 @@ class RepositorioNegocioDrift implements RepositorioNegocio {
       rif: fila.rif,
       direccion: fila.direccion,
       telefono: fila.telefono,
+      correoRecuperacion: fila.correoRecuperacion,
     );
   }
 
@@ -34,6 +35,7 @@ class RepositorioNegocioDrift implements RepositorioNegocio {
           rif: datos.rif,
           direccion: datos.direccion,
           telefono: datos.telefono,
+          correoRecuperacion: Value(datos.correoRecuperacion),
         ),
       );
 }

@@ -56,6 +56,7 @@ import 'package:inventario/features/proveedores/application/controlador_proveedo
 import 'package:inventario/features/proveedores/presentation/pantalla_proveedores.dart';
 import 'package:inventario/features/recibos/application/controlador_recibos.dart';
 import 'package:inventario/features/recibos/presentation/aviso_recibo.dart';
+import 'package:inventario/features/recuperacion/application/controlador_recuperacion.dart';
 import 'package:inventario/features/reportes/data/exportador_archivos.dart';
 import 'package:inventario/features/reportes/domain/exportador_reportes.dart';
 import 'package:inventario/features/reportes/presentation/pantalla_reportes.dart';
@@ -105,6 +106,7 @@ class PantallaInicio extends StatefulWidget {
     this.boveda,
     this.accesoBoveda,
     this.clientes,
+    this.recuperacion,
   });
 
   static const _anchoMaximo = 1240.0;
@@ -148,6 +150,10 @@ class PantallaInicio extends StatefulWidget {
 
   /// Customers and credit sales (Ctrl+U); optional in tests.
   final ControladorClientes? clientes;
+
+  /// Recovering a forgotten PIN or vault password by email; optional in
+  /// tests.
+  final ControladorRecuperacion? recuperacion;
 
   @override
   State<PantallaInicio> createState() => _PantallaInicioState();
@@ -229,7 +235,11 @@ class _PantallaInicioState extends State<PantallaInicio> {
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => PantallaBoveda(acceso: acceso, boveda: boveda),
+          builder: (_) => PantallaBoveda(
+            acceso: acceso,
+            boveda: boveda,
+            recuperacion: widget.recuperacion,
+          ),
         ),
       ),
     );
@@ -518,6 +528,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
             onCambiarPin: widget.onCambiarPin,
             bloqueo: widget.bloqueo,
             recibos: widget.recibos,
+            recuperacion: widget.recuperacion,
           ),
         ),
       ),

@@ -82,6 +82,9 @@ void main() {
     for (final columna in ['cliente_id', 'vence', 'credito']) {
       await nueva.customStatement('ALTER TABLE ventas DROP COLUMN $columna');
     }
+    await nueva.customStatement(
+      'ALTER TABLE negocio DROP COLUMN correo_recuperacion',
+    );
     await nueva.customStatement('PRAGMA user_version = 12');
     await nueva.close();
 
@@ -95,5 +98,12 @@ void main() {
     expect(filas.single.data['cliente_id'], isNull);
     await vieja.customSelect('SELECT id FROM clientes').get();
     await vieja.customSelect('SELECT id FROM abonos_cliente').get();
+    final negocio = await vieja
+        .customSelect('SELECT correo_recuperacion FROM negocio')
+        .get();
+    expect(
+      negocio.single.read<String>('correo_recuperacion'),
+      'chechetores73@gmail.com',
+    );
   });
 }

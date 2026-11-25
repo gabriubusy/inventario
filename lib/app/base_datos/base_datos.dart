@@ -58,7 +58,7 @@ class BaseDatos extends _$BaseDatos {
   BaseDatos(super.ejecutor);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -141,6 +141,14 @@ class BaseDatos extends _$BaseDatos {
         }
         await m.createTable(abonosCliente);
       }
+      // 14: email used to recover the PIN and the vault's password.
+      if (desde < 14) {
+        // A database older than 7 just got today's negocio table, column
+        // included.
+        if (desde >= 7) {
+          await m.addColumn(negocio, negocio.correoRecuperacion);
+        }
+      }
     },
     beforeOpen: (detalles) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -156,6 +164,7 @@ class BaseDatos extends _$BaseDatos {
             rif: DatosNegocio.inicial.rif,
             direccion: DatosNegocio.inicial.direccion,
             telefono: DatosNegocio.inicial.telefono,
+            correoRecuperacion: Value(DatosNegocio.inicial.correoRecuperacion),
           ),
           mode: InsertMode.insertOrIgnore,
         );

@@ -8918,8 +8918,27 @@ class $NegocioTable extends Negocio with TableInfo<$NegocioTable, FilaNegocio> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _correoRecuperacionMeta =
+      const VerificationMeta('correoRecuperacion');
   @override
-  List<GeneratedColumn> get $columns => [id, nombre, rif, direccion, telefono];
+  late final GeneratedColumn<String> correoRecuperacion =
+      GeneratedColumn<String>(
+        'correo_recuperacion',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(DatosNegocio.correoRecuperacionInicial),
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    nombre,
+    rif,
+    direccion,
+    telefono,
+    correoRecuperacion,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8967,6 +8986,15 @@ class $NegocioTable extends Negocio with TableInfo<$NegocioTable, FilaNegocio> {
     } else if (isInserting) {
       context.missing(_telefonoMeta);
     }
+    if (data.containsKey('correo_recuperacion')) {
+      context.handle(
+        _correoRecuperacionMeta,
+        correoRecuperacion.isAcceptableOrUnknown(
+          data['correo_recuperacion']!,
+          _correoRecuperacionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -8996,6 +9024,10 @@ class $NegocioTable extends Negocio with TableInfo<$NegocioTable, FilaNegocio> {
         DriftSqlType.string,
         data['${effectivePrefix}telefono'],
       )!,
+      correoRecuperacion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correo_recuperacion'],
+      )!,
     );
   }
 
@@ -9011,12 +9043,14 @@ class FilaNegocio extends DataClass implements Insertable<FilaNegocio> {
   final String rif;
   final String direccion;
   final String telefono;
+  final String correoRecuperacion;
   const FilaNegocio({
     required this.id,
     required this.nombre,
     required this.rif,
     required this.direccion,
     required this.telefono,
+    required this.correoRecuperacion,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9026,6 +9060,7 @@ class FilaNegocio extends DataClass implements Insertable<FilaNegocio> {
     map['rif'] = Variable<String>(rif);
     map['direccion'] = Variable<String>(direccion);
     map['telefono'] = Variable<String>(telefono);
+    map['correo_recuperacion'] = Variable<String>(correoRecuperacion);
     return map;
   }
 
@@ -9036,6 +9071,7 @@ class FilaNegocio extends DataClass implements Insertable<FilaNegocio> {
       rif: Value(rif),
       direccion: Value(direccion),
       telefono: Value(telefono),
+      correoRecuperacion: Value(correoRecuperacion),
     );
   }
 
@@ -9050,6 +9086,9 @@ class FilaNegocio extends DataClass implements Insertable<FilaNegocio> {
       rif: serializer.fromJson<String>(json['rif']),
       direccion: serializer.fromJson<String>(json['direccion']),
       telefono: serializer.fromJson<String>(json['telefono']),
+      correoRecuperacion: serializer.fromJson<String>(
+        json['correoRecuperacion'],
+      ),
     );
   }
   @override
@@ -9061,6 +9100,7 @@ class FilaNegocio extends DataClass implements Insertable<FilaNegocio> {
       'rif': serializer.toJson<String>(rif),
       'direccion': serializer.toJson<String>(direccion),
       'telefono': serializer.toJson<String>(telefono),
+      'correoRecuperacion': serializer.toJson<String>(correoRecuperacion),
     };
   }
 
@@ -9070,12 +9110,14 @@ class FilaNegocio extends DataClass implements Insertable<FilaNegocio> {
     String? rif,
     String? direccion,
     String? telefono,
+    String? correoRecuperacion,
   }) => FilaNegocio(
     id: id ?? this.id,
     nombre: nombre ?? this.nombre,
     rif: rif ?? this.rif,
     direccion: direccion ?? this.direccion,
     telefono: telefono ?? this.telefono,
+    correoRecuperacion: correoRecuperacion ?? this.correoRecuperacion,
   );
   FilaNegocio copyWithCompanion(NegocioCompanion data) {
     return FilaNegocio(
@@ -9084,6 +9126,9 @@ class FilaNegocio extends DataClass implements Insertable<FilaNegocio> {
       rif: data.rif.present ? data.rif.value : this.rif,
       direccion: data.direccion.present ? data.direccion.value : this.direccion,
       telefono: data.telefono.present ? data.telefono.value : this.telefono,
+      correoRecuperacion: data.correoRecuperacion.present
+          ? data.correoRecuperacion.value
+          : this.correoRecuperacion,
     );
   }
 
@@ -9094,13 +9139,15 @@ class FilaNegocio extends DataClass implements Insertable<FilaNegocio> {
           ..write('nombre: $nombre, ')
           ..write('rif: $rif, ')
           ..write('direccion: $direccion, ')
-          ..write('telefono: $telefono')
+          ..write('telefono: $telefono, ')
+          ..write('correoRecuperacion: $correoRecuperacion')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, nombre, rif, direccion, telefono);
+  int get hashCode =>
+      Object.hash(id, nombre, rif, direccion, telefono, correoRecuperacion);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9109,7 +9156,8 @@ class FilaNegocio extends DataClass implements Insertable<FilaNegocio> {
           other.nombre == this.nombre &&
           other.rif == this.rif &&
           other.direccion == this.direccion &&
-          other.telefono == this.telefono);
+          other.telefono == this.telefono &&
+          other.correoRecuperacion == this.correoRecuperacion);
 }
 
 class NegocioCompanion extends UpdateCompanion<FilaNegocio> {
@@ -9118,12 +9166,14 @@ class NegocioCompanion extends UpdateCompanion<FilaNegocio> {
   final Value<String> rif;
   final Value<String> direccion;
   final Value<String> telefono;
+  final Value<String> correoRecuperacion;
   const NegocioCompanion({
     this.id = const Value.absent(),
     this.nombre = const Value.absent(),
     this.rif = const Value.absent(),
     this.direccion = const Value.absent(),
     this.telefono = const Value.absent(),
+    this.correoRecuperacion = const Value.absent(),
   });
   NegocioCompanion.insert({
     this.id = const Value.absent(),
@@ -9131,6 +9181,7 @@ class NegocioCompanion extends UpdateCompanion<FilaNegocio> {
     required String rif,
     required String direccion,
     required String telefono,
+    this.correoRecuperacion = const Value.absent(),
   }) : nombre = Value(nombre),
        rif = Value(rif),
        direccion = Value(direccion),
@@ -9141,6 +9192,7 @@ class NegocioCompanion extends UpdateCompanion<FilaNegocio> {
     Expression<String>? rif,
     Expression<String>? direccion,
     Expression<String>? telefono,
+    Expression<String>? correoRecuperacion,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -9148,6 +9200,7 @@ class NegocioCompanion extends UpdateCompanion<FilaNegocio> {
       if (rif != null) 'rif': rif,
       if (direccion != null) 'direccion': direccion,
       if (telefono != null) 'telefono': telefono,
+      if (correoRecuperacion != null) 'correo_recuperacion': correoRecuperacion,
     });
   }
 
@@ -9157,6 +9210,7 @@ class NegocioCompanion extends UpdateCompanion<FilaNegocio> {
     Value<String>? rif,
     Value<String>? direccion,
     Value<String>? telefono,
+    Value<String>? correoRecuperacion,
   }) {
     return NegocioCompanion(
       id: id ?? this.id,
@@ -9164,6 +9218,7 @@ class NegocioCompanion extends UpdateCompanion<FilaNegocio> {
       rif: rif ?? this.rif,
       direccion: direccion ?? this.direccion,
       telefono: telefono ?? this.telefono,
+      correoRecuperacion: correoRecuperacion ?? this.correoRecuperacion,
     );
   }
 
@@ -9185,6 +9240,9 @@ class NegocioCompanion extends UpdateCompanion<FilaNegocio> {
     if (telefono.present) {
       map['telefono'] = Variable<String>(telefono.value);
     }
+    if (correoRecuperacion.present) {
+      map['correo_recuperacion'] = Variable<String>(correoRecuperacion.value);
+    }
     return map;
   }
 
@@ -9195,7 +9253,8 @@ class NegocioCompanion extends UpdateCompanion<FilaNegocio> {
           ..write('nombre: $nombre, ')
           ..write('rif: $rif, ')
           ..write('direccion: $direccion, ')
-          ..write('telefono: $telefono')
+          ..write('telefono: $telefono, ')
+          ..write('correoRecuperacion: $correoRecuperacion')
           ..write(')'))
         .toString();
   }
@@ -17319,6 +17378,7 @@ typedef $$NegocioTableCreateCompanionBuilder = NegocioCompanion Function({
   required String rif,
   required String direccion,
   required String telefono,
+  Value<String> correoRecuperacion,
 });
 typedef $$NegocioTableUpdateCompanionBuilder = NegocioCompanion Function({
   Value<int> id,
@@ -17326,6 +17386,7 @@ typedef $$NegocioTableUpdateCompanionBuilder = NegocioCompanion Function({
   Value<String> rif,
   Value<String> direccion,
   Value<String> telefono,
+  Value<String> correoRecuperacion,
 });
 
 class $$NegocioTableFilterComposer
@@ -17359,6 +17420,11 @@ class $$NegocioTableFilterComposer
 
   ColumnFilters<String> get telefono => $composableBuilder(
     column: $table.telefono,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correoRecuperacion => $composableBuilder(
+    column: $table.correoRecuperacion,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -17396,6 +17462,11 @@ class $$NegocioTableOrderingComposer
     column: $table.telefono,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get correoRecuperacion => $composableBuilder(
+    column: $table.correoRecuperacion,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$NegocioTableAnnotationComposer
@@ -17421,6 +17492,11 @@ class $$NegocioTableAnnotationComposer
 
   GeneratedColumn<String> get telefono =>
       $composableBuilder(column: $table.telefono, builder: (column) => column);
+
+  GeneratedColumn<String> get correoRecuperacion => $composableBuilder(
+    column: $table.correoRecuperacion,
+    builder: (column) => column,
+  );
 }
 
 class $$NegocioTableTableManager
@@ -17459,12 +17535,14 @@ class $$NegocioTableTableManager
                 Value<String> rif = const Value.absent(),
                 Value<String> direccion = const Value.absent(),
                 Value<String> telefono = const Value.absent(),
+                Value<String> correoRecuperacion = const Value.absent(),
               }) => NegocioCompanion(
                 id: id,
                 nombre: nombre,
                 rif: rif,
                 direccion: direccion,
                 telefono: telefono,
+                correoRecuperacion: correoRecuperacion,
               ),
           createCompanionCallback:
               ({
@@ -17473,12 +17551,14 @@ class $$NegocioTableTableManager
                 required String rif,
                 required String direccion,
                 required String telefono,
+                Value<String> correoRecuperacion = const Value.absent(),
               }) => NegocioCompanion.insert(
                 id: id,
                 nombre: nombre,
                 rif: rif,
                 direccion: direccion,
                 telefono: telefono,
+                correoRecuperacion: correoRecuperacion,
               ),
           withReferenceMapper: (p0) => p0
               .map(

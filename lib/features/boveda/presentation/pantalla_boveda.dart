@@ -15,16 +15,25 @@ import 'package:inventario/features/boveda/presentation/contenido_boveda.dart';
 import 'package:inventario/features/boveda/presentation/dialogo_cerrar_boveda.dart';
 import 'package:inventario/features/boveda/presentation/dialogo_movimiento_boveda.dart';
 import 'package:inventario/features/boveda/presentation/panel_clave_boveda.dart';
+import 'package:inventario/features/recuperacion/application/controlador_recuperacion.dart';
 
 /// The vault: every movement of money apart from sales, behind its own
 /// password. It locks again as soon as the screen is left.
 class PantallaBoveda extends StatefulWidget {
-  const PantallaBoveda({super.key, required this.acceso, required this.boveda});
+  const PantallaBoveda({
+    super.key,
+    required this.acceso,
+    required this.boveda,
+    this.recuperacion,
+  });
 
   static const _anchoMaximo = 1240.0;
 
   final ControladorAccesoBoveda acceso;
   final ControladorBoveda boveda;
+
+  /// Recovering a forgotten vault password by email; optional in tests.
+  final ControladorRecuperacion? recuperacion;
 
   @override
   State<PantallaBoveda> createState() => _PantallaBovedaState();
@@ -133,8 +142,14 @@ class _PantallaBovedaState extends State<PantallaBoveda> {
               AccesoBovedaSinLeer() => const Center(
                 child: CircularProgressIndicator(),
               ),
-              BovedaSinClave() || BovedaBloqueada() || BovedaVerificando() =>
-                Center(child: PanelClaveBoveda(acceso: widget.acceso)),
+              BovedaSinClave() ||
+              BovedaBloqueada() ||
+              BovedaVerificando() => Center(
+                child: PanelClaveBoveda(
+                  acceso: widget.acceso,
+                  recuperacion: widget.recuperacion,
+                ),
+              ),
               BovedaDesbloqueada() => Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(

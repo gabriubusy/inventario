@@ -19,6 +19,7 @@ void main() {
     final datos = await repositorio.leer();
     expect(datos, DatosNegocio.inicial);
     expect(datos.encabezado, "Carnicería Cheche's · RIF V-27782015-0");
+    expect(datos.correoRecuperacion, 'chechetores73@gmail.com');
   });
 
   test('what the user saves replaces them, even if left empty', () async {
