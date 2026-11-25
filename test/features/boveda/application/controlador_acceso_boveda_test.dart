@@ -73,4 +73,20 @@ void main() {
     await acceso.entrar(clave('123456'));
     expect(acceso.estado, isA<BovedaDesbloqueada>());
   });
+
+  test(
+    'recovering by email overwrites the password and unlocks at once',
+    () async {
+      await acceso.crearClave(clave('123456'));
+      acceso.bloquear();
+      await acceso.fijarClaveSinActual(clave('654321'));
+      expect(acceso.estado, isA<BovedaDesbloqueada>());
+      acceso.bloquear();
+      await acceso.entrar(clave('123456'));
+      expect(acceso.estado, isA<BovedaBloqueada>());
+      acceso.bloquear();
+      await acceso.entrar(clave('654321'));
+      expect(acceso.estado, isA<BovedaDesbloqueada>());
+    },
+  );
 }

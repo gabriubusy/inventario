@@ -47,6 +47,8 @@ import 'package:inventario/features/proveedores/data/repositorio_proveedores_dri
 import 'package:inventario/features/recibos/application/controlador_recibos.dart';
 import 'package:inventario/features/recibos/data/almacen_formato_recibo_preferencias.dart';
 import 'package:inventario/features/recibos/data/impresor_recibos_pdf.dart';
+import 'package:inventario/features/recuperacion/application/controlador_recuperacion.dart';
+import 'package:inventario/features/recuperacion/data/enviador_correo_mailer.dart';
 import 'package:inventario/features/respaldo/application/controlador_respaldo.dart';
 import 'package:inventario/features/respaldo/data/gestor_respaldos_local.dart';
 import 'package:inventario/features/salidas/application/controlador_devoluciones.dart';
@@ -158,6 +160,10 @@ Future<void> main() async {
   final controladorNegocio = ControladorNegocio(
     RepositorioNegocioDrift(baseDatos),
   );
+  final controladorRecuperacion = ControladorRecuperacion(
+    const EnviadorCorreoMailer(),
+    controladorNegocio,
+  );
   final controladorSalidas = ControladorSalidas(
     controladorExistencias,
     movimientos: controladorMovimientos,
@@ -252,6 +258,7 @@ Future<void> main() async {
       controladorRecibos: controladorRecibos,
       controladorBoveda: controladorBoveda,
       controladorAccesoBoveda: controladorAccesoBoveda,
+      controladorRecuperacion: controladorRecuperacion,
     ),
   );
 }

@@ -10,15 +10,21 @@ import 'package:inventario/features/autenticacion/presentation/teclas_pin.dart';
 import 'package:inventario/features/boveda/application/controlador_acceso_boveda.dart';
 import 'package:inventario/features/boveda/application/estado_acceso_boveda.dart';
 import 'package:inventario/features/boveda/domain/clave_boveda.dart';
+import 'package:inventario/features/recuperacion/application/controlador_recuperacion.dart';
+import 'package:inventario/features/recuperacion/presentation/dialogo_recuperacion.dart';
 
 /// Asks for the vault's password, or makes it the first time (typed twice).
 /// Takes digits from the keyboard as well as from the pad.
 class PanelClaveBoveda extends StatefulWidget {
-  const PanelClaveBoveda({super.key, required this.acceso});
+  const PanelClaveBoveda({super.key, required this.acceso, this.recuperacion});
 
   static const _ancho = 320.0;
 
   final ControladorAccesoBoveda acceso;
+
+  /// Recovering a forgotten vault password by email; the link is hidden
+  /// without it.
+  final ControladorRecuperacion? recuperacion;
 
   @override
   State<PanelClaveBoveda> createState() => _PanelClaveBovedaState();
@@ -77,6 +83,27 @@ class _PanelClaveBovedaState extends State<PanelClaveBoveda> {
   void _borrar() {
     if (_verificando || _digitos.isEmpty) return;
     setState(() => _digitos = _digitos.substring(0, _digitos.length - 1));
+  }
+
+  void _olvideClave() {
+    final recuperacion = widget.recuperacion;
+    if (recuperacion == null) return;
+    unawaited(
+      mostrarDialogoRecuperacion(
+        context,
+        recuperacion: recuperacion,
+        longitudNuevo: ClaveBoveda.longitud,
+        tituloDialogo: '¿Olvidaste la contraseña?',
+        tituloNuevo: 'Escribe la nueva contraseña',
+        tituloRepetir: 'Repite la nueva contraseña',
+        noCoincide: 'No coinciden: escribe otra vez la contraseña nueva.',
+        mensajeExito: 'Contraseña cambiada',
+        onFijar: (digitos) async {
+          final nueva = ClaveBoveda.tryParse(digitos);
+          if (nueva != null) await widget.acceso.fijarClaveSinActual(nueva);
+        },
+      ),
+    );
   }
 
   Future<void> _enviar() async {
@@ -196,15 +223,19 @@ class _PanelClaveBovedaState extends State<PanelClaveBoveda> {
                   ),
                 ),
                 Text(
-                  _creando
-                      ? 'Es distinta del PIN de la app. Guárdala: si la '
-                            'olvidas no se puede recuperar todavía.'
-                      : 'Es distinta del PIN de la app.',
+                  'Es distinta del PIN de la app.',
                   textAlign: TextAlign.center,
                   style: tema.textTheme.bodySmall?.copyWith(
                     color: tema.colorScheme.onSurfaceVariant,
                   ),
                 ),
+                if (!_creando && widget.recuperacion != null)
+                  Align(
+                    child: TextButton(
+                      onPressed: _olvideClave,
+                      child: const Text('¿Olvidaste la contraseña?'),
+                    ),
+                  ),
               ],
             ),
           );

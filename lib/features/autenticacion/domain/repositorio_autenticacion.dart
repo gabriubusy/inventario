@@ -11,4 +11,8 @@ abstract interface class RepositorioAutenticacion {
     required Pin actual,
     required Pin nuevo,
   });
+
+  /// Sets a new PIN with no current one to check: only for the email
+  /// recovery flow, which already proved who is asking with the code.
+  Future<void> fijarPin(Pin nuevo);
 }

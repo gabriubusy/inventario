@@ -77,6 +77,20 @@ class ControladorSesion extends ChangeNotifier {
     required Pin nuevo,
   }) => _repositorio.cambiarPin(actual: actual, nuevo: nuevo);
 
+  /// Sets a new PIN from the email-recovery flow (the code already proved
+  /// who is asking, so the current PIN is never needed) and logs in with
+  /// it at once, one less step after typing it twice.
+  Future<void> fijarPinSinActual(Pin nuevo) async {
+    await _repositorio.fijarPin(nuevo);
+    final resultado = await _repositorio.iniciarSesion(pin: nuevo);
+    if (resultado case InicioSesionCorrecto(:final usuario)) {
+      _fallos = 0;
+      _esperaHasta = null;
+      await _almacen.guardar(usuario);
+      _cambiar(SesionAbierta(usuario));
+    }
+  }
+
   /// Locks at once; the saved session is wiped in the background.
   void cerrarSesion() {
     _cambiar(const SesionCerrada());

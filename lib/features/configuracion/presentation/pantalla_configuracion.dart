@@ -13,6 +13,8 @@ import 'package:inventario/features/configuracion/presentation/bloque_configurac
 import 'package:inventario/features/configuracion/presentation/campos_negocio.dart';
 import 'package:inventario/features/recibos/application/controlador_recibos.dart';
 import 'package:inventario/features/recibos/presentation/seccion_recibo.dart';
+import 'package:inventario/features/recuperacion/application/controlador_recuperacion.dart';
+import 'package:inventario/features/recuperacion/presentation/seccion_correo_recuperacion.dart';
 import 'package:inventario/features/respaldo/application/controlador_respaldo.dart';
 import 'package:inventario/features/respaldo/presentation/acciones_respaldo.dart';
 import 'package:inventario/features/respaldo/presentation/seccion_respaldo.dart';
@@ -27,6 +29,7 @@ class PantallaConfiguracion extends StatefulWidget {
     required this.onCambiarPin,
     this.bloqueo,
     this.recibos,
+    this.recuperacion,
     this.elegirCarpeta = elegirCarpetaDelEquipo,
     this.elegirArchivo = elegirRespaldoDelEquipo,
   });
@@ -42,6 +45,10 @@ class PantallaConfiguracion extends StatefulWidget {
 
   /// Paper of the sale receipt; optional in tests.
   final ControladorRecibos? recibos;
+
+  /// Recovering a forgotten PIN or vault password by email; optional in
+  /// tests.
+  final ControladorRecuperacion? recuperacion;
   final ElegirCarpeta elegirCarpeta;
   final ElegirArchivoRespaldo elegirArchivo;
 
@@ -58,10 +65,19 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
   late final _telefono = TextEditingController(
     text: widget.negocio.datos.telefono,
   );
+  late final _correoRecuperacion = TextEditingController(
+    text: widget.negocio.datos.correoRecuperacion,
+  );
 
   @override
   void dispose() {
-    for (final c in [_nombre, _rif, _direccion, _telefono]) {
+    for (final c in [
+      _nombre,
+      _rif,
+      _direccion,
+      _telefono,
+      _correoRecuperacion,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -75,6 +91,7 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
     rif: _rif.text.trim(),
     direccion: _direccion.text.trim(),
     telefono: _telefono.text.trim(),
+    correoRecuperacion: _correoRecuperacion.text.trim(),
   );
 
   /// Leaving keeps what was typed: it saves on the way out, no question.
@@ -181,6 +198,15 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
                       BloqueConfiguracion(
                         titulo: 'Recibo de venta',
                         child: SeccionRecibo(recibos: recibos),
+                      ),
+                    if (widget.recuperacion case final recuperacion?)
+                      BloqueConfiguracion(
+                        titulo: 'Recuperación por correo',
+                        child: SeccionCorreoRecuperacion(
+                          correo: _correoRecuperacion,
+                          recuperacion: recuperacion,
+                          onGuardar: () => unawaited(_guardar()),
+                        ),
                       ),
                     BloqueConfiguracion(
                       titulo: 'PIN de acceso',

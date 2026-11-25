@@ -27,6 +27,7 @@ import 'package:inventario/features/productos/application/controlador_lista_prod
 import 'package:inventario/features/productos/application/gestor_fotos.dart';
 import 'package:inventario/features/proveedores/application/controlador_proveedores.dart';
 import 'package:inventario/features/recibos/application/controlador_recibos.dart';
+import 'package:inventario/features/recuperacion/application/controlador_recuperacion.dart';
 import 'package:inventario/features/reportes/data/exportador_archivos.dart';
 import 'package:inventario/features/respaldo/application/controlador_respaldo.dart';
 import 'package:inventario/features/salidas/application/controlador_devoluciones.dart';
@@ -62,6 +63,7 @@ class PuertaSesion extends StatelessWidget {
     this.controladorBloqueo,
     this.controladorRecibos,
     this.controladorClientes,
+    this.controladorRecuperacion,
   });
 
   final ControladorSesion controladorSesion;
@@ -91,6 +93,10 @@ class PuertaSesion extends StatelessWidget {
   final ControladorClientes? controladorClientes;
   final ControladorBoveda? controladorBoveda;
   final ControladorAccesoBoveda? controladorAccesoBoveda;
+
+  /// Recovering a forgotten PIN or vault password by email; optional in
+  /// tests.
+  final ControladorRecuperacion? controladorRecuperacion;
 
   /// Nothing watches the idle time until there is a setting for it.
   Widget _vigilado(Widget pantalla) {
@@ -137,6 +143,7 @@ class PuertaSesion extends StatelessWidget {
             clientes: controladorClientes,
             boveda: controladorBoveda,
             accesoBoveda: controladorAccesoBoveda,
+            recuperacion: controladorRecuperacion,
             exportador: ExportadorArchivos(
               encabezado: () => controladorNegocio?.datos.encabezado ?? '',
             ),
@@ -144,6 +151,7 @@ class PuertaSesion extends StatelessWidget {
         ),
         SesionCerrada() || IniciandoSesion() => PantallaInicioSesion(
           controlador: controladorSesion,
+          recuperacion: controladorRecuperacion,
         ),
       },
     );

@@ -3,13 +3,21 @@ import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/features/autenticacion/application/controlador_sesion.dart';
 import 'package:inventario/features/autenticacion/presentation/encabezado_inicio_sesion.dart';
 import 'package:inventario/features/autenticacion/presentation/entrada_pin.dart';
+import 'package:inventario/features/recuperacion/application/controlador_recuperacion.dart';
 
 class PantallaInicioSesion extends StatelessWidget {
-  const PantallaInicioSesion({super.key, required this.controlador});
+  const PantallaInicioSesion({
+    super.key,
+    required this.controlador,
+    this.recuperacion,
+  });
 
   static const _anchoMaximo = 360.0;
 
   final ControladorSesion controlador;
+
+  /// Recovering a forgotten PIN by email; optional in tests.
+  final ControladorRecuperacion? recuperacion;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +39,10 @@ class PantallaInicioSesion extends StatelessWidget {
                   children: [
                     const EncabezadoInicioSesion(),
                     SizedBox(height: espaciado.xl),
-                    EntradaPin(controlador: controlador),
+                    EntradaPin(
+                      controlador: controlador,
+                      recuperacion: recuperacion,
+                    ),
                   ],
                 ),
               ),

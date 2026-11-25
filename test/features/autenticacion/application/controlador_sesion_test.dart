@@ -16,6 +16,7 @@ class _RepositorioFalso implements RepositorioAutenticacion {
   int llamadas = 0;
 
   ({Pin actual, Pin nuevo})? cambio;
+  Pin? fijado;
 
   @override
   Future<ResultadoInicioSesion> iniciarSesion({required Pin pin}) {
@@ -31,6 +32,9 @@ class _RepositorioFalso implements RepositorioAutenticacion {
     cambio = (actual: actual, nuevo: nuevo);
     return const PinCambiado();
   }
+
+  @override
+  Future<void> fijarPin(Pin nuevo) async => fijado = nuevo;
 }
 
 void main() {
@@ -205,5 +209,14 @@ void main() {
     );
     expect(resultado, isA<PinCambiado>());
     expect(repositorio.cambio?.nuevo, Pin.tryParse('4826'));
+  });
+
+  test('recovering the PIN sets it with no current one and logs in', () async {
+    repositorio.respuesta.complete(const InicioSesionCorrecto(ana));
+    await controlador.fijarPinSinActual(Pin.tryParse('4826')!);
+    expect(repositorio.fijado, Pin.tryParse('4826'));
+    final estado = controlador.estado;
+    expect(estado, isA<SesionAbierta>());
+    expect((estado as SesionAbierta).usuario, ana);
   });
 }

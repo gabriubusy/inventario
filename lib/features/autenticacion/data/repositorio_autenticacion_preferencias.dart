@@ -58,4 +58,7 @@ class RepositorioAutenticacionPreferencias implements RepositorioAutenticacion {
     await _guardar(nuevo);
     return const PinCambiado();
   }
+
+  @override
+  Future<void> fijarPin(Pin nuevo) => _guardar(nuevo);
 }

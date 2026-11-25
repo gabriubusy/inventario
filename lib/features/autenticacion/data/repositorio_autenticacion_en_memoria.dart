@@ -30,4 +30,7 @@ class RepositorioAutenticacionEnMemoria implements RepositorioAutenticacion {
     _pin = nuevo;
     return const PinCambiado();
   }
+
+  @override
+  Future<void> fijarPin(Pin nuevo) async => _pin = nuevo;
 }

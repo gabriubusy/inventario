@@ -10,12 +10,17 @@ import 'package:inventario/features/autenticacion/presentation/aviso_error.dart'
 import 'package:inventario/features/autenticacion/presentation/indicador_pin.dart';
 import 'package:inventario/features/autenticacion/presentation/teclado_pin.dart';
 import 'package:inventario/features/autenticacion/presentation/teclas_pin.dart';
+import 'package:inventario/features/recuperacion/application/controlador_recuperacion.dart';
+import 'package:inventario/features/recuperacion/presentation/dialogo_recuperacion.dart';
 
 /// PIN pad that also accepts digits, Backspace and Enter from the keyboard.
 class EntradaPin extends StatefulWidget {
-  const EntradaPin({super.key, required this.controlador});
+  const EntradaPin({super.key, required this.controlador, this.recuperacion});
 
   final ControladorSesion controlador;
+
+  /// Recovering a forgotten PIN by email; the link is hidden without it.
+  final ControladorRecuperacion? recuperacion;
 
   @override
   State<EntradaPin> createState() => _EntradaPinState();
@@ -77,6 +82,27 @@ class _EntradaPinState extends State<EntradaPin> {
     setState(() => _digitos = '');
   }
 
+  void _olvidePin() {
+    final recuperacion = widget.recuperacion;
+    if (recuperacion == null) return;
+    unawaited(
+      mostrarDialogoRecuperacion(
+        context,
+        recuperacion: recuperacion,
+        longitudNuevo: Pin.longitud,
+        tituloDialogo: '¿Olvidaste tu PIN?',
+        tituloNuevo: 'Escribe el nuevo PIN',
+        tituloRepetir: 'Repite el nuevo PIN',
+        noCoincide: 'No coinciden: escribe otra vez el PIN nuevo.',
+        mensajeExito: 'PIN cambiado',
+        onFijar: (digitos) async {
+          final nuevo = Pin.tryParse(digitos);
+          if (nuevo != null) await widget.controlador.fijarPinSinActual(nuevo);
+        },
+      ),
+    );
+  }
+
   KeyEventResult _alPulsarTecla(FocusNode _, KeyEvent evento) {
     if (evento is! KeyDownEvent && evento is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
@@ -135,6 +161,15 @@ class _EntradaPinState extends State<EntradaPin> {
                   onEntrar: () => unawaited(_enviar()),
                 ),
               ),
+              if (widget.recuperacion != null) ...[
+                SizedBox(height: espaciado.lg),
+                Align(
+                  child: TextButton(
+                    onPressed: _olvidePin,
+                    child: const Text('¿Olvidaste tu PIN?'),
+                  ),
+                ),
+              ],
             ],
           );
         },

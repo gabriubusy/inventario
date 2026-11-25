@@ -75,6 +75,18 @@ class ControladorAccesoBoveda extends ChangeNotifier {
     _cambiar(BovedaBloqueada(incorrecta: true, esperaHasta: _esperaHasta));
   }
 
+  /// Sets a new password from the email-recovery flow, overwriting
+  /// whatever huella existed (the code already proved who is asking), and
+  /// unlocks at once like the first time.
+  Future<void> fijarClaveSinActual(ClaveBoveda clave) async {
+    final huella = await HuellaClave.crear(clave.digitos);
+    await _almacen.guardarHuella(huella);
+    _huella = huella;
+    _fallos = 0;
+    _esperaHasta = null;
+    _cambiar(const BovedaDesbloqueada());
+  }
+
   /// Locks again; the next visit asks for the password.
   void bloquear() {
     if (_huella == null) return;
