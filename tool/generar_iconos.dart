@@ -66,6 +66,48 @@ Uint8List _ico(List<int> lados) {
   ]);
 }
 
+/// A classic 24-bit BI_RGB bitmap (40-byte BITMAPINFOHEADER, no colour
+/// masks): the `image` package's own `encodeBmp` writes a 124-byte
+/// BITMAPV5HEADER with BI_BITFIELDS, which Inno Setup's wizard loader
+/// refuses with "Bitmap image is not valid".
+Uint8List _bmp24(Image imagen) {
+  final ancho = imagen.width;
+  final alto = imagen.height;
+  final relleno = (4 - (ancho * 3) % 4) % 4;
+  final filaBytes = ancho * 3 + relleno;
+  const datosOffset = 54;
+  final tamanoDatos = filaBytes * alto;
+  final bytes = ByteData(datosOffset + tamanoDatos);
+
+  bytes
+    ..setUint8(0, 0x42) // 'B'
+    ..setUint8(1, 0x4D) // 'M'
+    ..setUint32(2, datosOffset + tamanoDatos, Endian.little)
+    ..setUint32(10, datosOffset, Endian.little)
+    ..setUint32(14, 40, Endian.little) // BITMAPINFOHEADER size
+    ..setInt32(18, ancho, Endian.little)
+    ..setInt32(22, alto, Endian.little) // positive: bottom-up rows
+    ..setUint16(26, 1, Endian.little) // planes
+    ..setUint16(28, 24, Endian.little) // bits per pixel
+    ..setUint32(30, 0, Endian.little) // BI_RGB, no compression
+    ..setUint32(34, tamanoDatos, Endian.little);
+
+  // Bottom-up: the image's last row is written first.
+  for (var y = 0; y < alto; y++) {
+    final filaOrigen = alto - 1 - y;
+    final base = datosOffset + y * filaBytes;
+    for (var x = 0; x < ancho; x++) {
+      final pixel = imagen.getPixel(x, filaOrigen);
+      final p = base + x * 3;
+      bytes
+        ..setUint8(p, pixel.b.round())
+        ..setUint8(p + 1, pixel.g.round())
+        ..setUint8(p + 2, pixel.r.round());
+    }
+  }
+  return bytes.buffer.asUint8List();
+}
+
 void _guardar(String ruta, List<int> bytes) {
   File(ruta)
     ..parent.createSync(recursive: true)
@@ -101,11 +143,11 @@ void main() {
   for (final (factor, sufijo) in [(1, ''), (2, '@2x')]) {
     _guardar(
       'installer/asistente_pequeno$sufijo.bmp',
-      encodeBmp(_panel(55 * factor, 58 * factor, 0.92)),
+      _bmp24(_panel(55 * factor, 58 * factor, 0.92)),
     );
     _guardar(
       'installer/asistente_grande$sufijo.bmp',
-      encodeBmp(_panel(164 * factor, 314 * factor, 0.85)),
+      _bmp24(_panel(164 * factor, 314 * factor, 0.85)),
     );
   }
 }
