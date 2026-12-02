@@ -142,6 +142,17 @@ void main() {
     expect(e.clientes.abonos, isEmpty);
   });
 
+  testWidgets('the customer card has its own Cobrar abono button', (
+    tester,
+  ) async {
+    await mostrar(tester);
+    // One in the header, one right next to how much this customer owes.
+    expect(find.text('Cobrar abono'), findsNWidgets(2));
+    await tester.tap(find.widgetWithText(FilledButton, 'Cobrar abono').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Abono de Abasto La Esquina'), findsOneWidget);
+  });
+
   testWidgets('Ctrl+N creates a customer that then shows under Todos', (
     tester,
   ) async {

@@ -19,6 +19,7 @@ class FichaCliente extends StatelessWidget {
     required this.hoy,
     required this.numeroDe,
     required this.onEditar,
+    this.onAbonar,
     this.aBolivares,
   });
 
@@ -32,6 +33,9 @@ class FichaCliente extends StatelessWidget {
   final DateTime hoy;
   final String Function(CuentaPorCobrar) numeroDe;
   final VoidCallback onEditar;
+
+  /// Null while this customer owes nothing to collect.
+  final VoidCallback? onAbonar;
   final int? Function(int)? aBolivares;
 
   @override
@@ -91,18 +95,43 @@ class FichaCliente extends StatelessWidget {
                 ),
               ],
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: espaciado.md,
               children: [
-                Text('Debe', style: suave),
-                Text(
-                  formatearDolares(debe),
-                  style: tema.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Debe', style: suave),
+                      Text(
+                        formatearDolares(debe),
+                        style: tema.textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      if (enBs != null)
+                        Text(formatearBolivares(enBs), style: suave),
+                    ],
                   ),
                 ),
-                if (enBs != null) Text(formatearBolivares(enBs), style: suave),
+                if (onAbonar != null)
+                  FilledButton.icon(
+                    onPressed: onAbonar,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    icon: const Icon(Icons.payments_outlined),
+                    label: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: espaciado.sm,
+                      children: [
+                        const Text('Cobrar abono'),
+                        TeclaAtajo('Alt+P', color: colores.onPrimary),
+                      ],
+                    ),
+                  ),
               ],
             ),
             Column(

@@ -210,6 +210,11 @@ class _PantallaClientesState extends State<PantallaClientes> {
                                             numeroDe: (c) =>
                                                 clientes.numeroDe(c.venta),
                                             onEditar: _editar,
+                                            onAbonar:
+                                                clientes.deudaDe(elegido.id) <=
+                                                    0
+                                                ? null
+                                                : _abonar,
                                             aBolivares: widget.aBolivares,
                                           ),
                                   ),
