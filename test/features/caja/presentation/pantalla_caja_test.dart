@@ -71,6 +71,25 @@ void main() {
     expect(find.text('Abrir la caja de hoy'), findsOneWidget);
   });
 
+  testWidgets('the closing stays on screen, not just in a snackbar', (
+    tester,
+  ) async {
+    await caja.abrir(fondoDolares: 2000, fondoBolivares: 0);
+    await mostrar(tester);
+    await conControl(tester, LogicalKeyboardKey.keyS);
+    await tester.enterText(find.widgetWithText(TextField, 'Contado'), '19');
+    await conControl(tester, LogicalKeyboardKey.keyS);
+    // The snackbar itself closes on its own (persist: false); the card does
+    // not, so the cashier can still see how the till closed afterwards.
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    // Distinct from the "Caja cerrada" title and the snackbar, which closes
+    // on its own and leaves this card as the lasting record.
+    expect(find.textContaining('Caja cerrada ·'), findsOneWidget);
+    expect(find.text('Contado: \$ 19,00'), findsOneWidget);
+    expect(find.text('Faltan \$ 1,00'), findsOneWidget);
+  });
+
   testWidgets('a close can be undone from its notice', (tester) async {
     await caja.abrir(fondoDolares: 2000, fondoBolivares: 0);
     await mostrar(tester);

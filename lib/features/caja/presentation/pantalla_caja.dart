@@ -5,12 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/tecla_atajo.dart';
-import 'package:inventario/core/fechas.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/domain/movimientos_caja.dart';
 import 'package:inventario/features/caja/presentation/abrir_caja.dart';
 import 'package:inventario/features/caja/presentation/dialogo_cerrar_caja.dart';
 import 'package:inventario/features/caja/presentation/lista_movimientos_caja.dart';
+import 'package:inventario/features/caja/presentation/resumen_cierre_caja.dart';
 import 'package:inventario/features/caja/presentation/saldos_caja.dart';
 import 'package:inventario/features/movimientos/presentation/textos_movimiento.dart';
 
@@ -39,16 +39,6 @@ class _PantallaCajaState extends State<PantallaCaja> {
   void _cerrar() {
     if (widget.caja.abierta == null) return;
     unawaited(mostrarDialogoCerrarCaja(context, caja: widget.caja));
-  }
-
-  String? get _resumenAnterior {
-    final ultima = widget.caja.ultimaCerrada;
-    final cerrada = ultima?.cerrada;
-    if (ultima == null || cerrada == null) return null;
-    return 'La última se cerró el '
-        '${formatearFechaCorta(cerrada, widget.caja.hoy).toLowerCase()} '
-        'a las ${textoHora(cerrada)}'
-        '${ultima.nota.isEmpty ? '' : ' · ${ultima.nota}'}';
   }
 
   @override
@@ -102,15 +92,26 @@ class _PantallaCajaState extends State<PantallaCaja> {
                   padding: EdgeInsets.all(espaciado.xl),
                   children: [
                     if (abierta == null)
-                      AbrirCaja(
-                        resumenAnterior: _resumenAnterior,
-                        onAbrir: ({required dolares, required bolivares}) =>
-                            unawaited(
-                              widget.caja.abrir(
-                                fondoDolares: dolares,
-                                fondoBolivares: bolivares,
-                              ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: espaciado.xl,
+                        children: [
+                          if (widget.caja.ultimaCerrada case final ultima?)
+                            ResumenCierreCaja(
+                              cerrada: ultima,
+                              esperado: widget.caja.saldosDe(ultima),
+                              hoy: widget.caja.hoy,
                             ),
+                          AbrirCaja(
+                            onAbrir: ({required dolares, required bolivares}) =>
+                                unawaited(
+                                  widget.caja.abrir(
+                                    fondoDolares: dolares,
+                                    fondoBolivares: bolivares,
+                                  ),
+                                ),
+                          ),
+                        ],
                       )
                     else
                       Builder(
