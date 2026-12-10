@@ -135,6 +135,7 @@ class _DialogoAgregarMarcaState extends State<DialogoAgregarMarca> {
             child: Form(
               key: _formulario,
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: espaciado.lg,
                 children: [

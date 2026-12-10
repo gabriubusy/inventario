@@ -102,6 +102,7 @@ class _DialogoRenombrarMarcaState extends State<DialogoRenombrarMarca> {
             child: Form(
               key: _formulario,
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: espaciado.lg,
                 children: [
