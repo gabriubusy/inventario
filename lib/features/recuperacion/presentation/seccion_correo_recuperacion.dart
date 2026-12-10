@@ -51,7 +51,7 @@ class _SeccionCorreoRecuperacionState extends State<SeccionCorreoRecuperacion> {
         'Espera ${restante.inSeconds + 1} s para probar otra vez',
       EnvioNoConfigurado() =>
         'El envío de correo no está configurado en este equipo',
-      EnvioFallido() => 'El SMTP no pudo enviar el correo',
+      EnvioFallido(:final motivo) => 'No se envió: $motivo',
     };
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()

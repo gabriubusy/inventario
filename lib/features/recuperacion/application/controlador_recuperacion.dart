@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:inventario/features/configuracion/application/controlador_negocio.dart';
 import 'package:inventario/features/recuperacion/domain/enviador_correo.dart';
 import 'package:inventario/features/recuperacion/domain/generador_codigo.dart';
+import 'package:inventario/features/recuperacion/domain/resultado_envio.dart';
 import 'package:inventario/features/recuperacion/domain/resultado_pedir_codigo.dart';
 import 'package:inventario/features/recuperacion/domain/resultado_verificar_codigo.dart';
 import 'package:inventario/features/recuperacion/domain/solicitud_codigo.dart';
@@ -62,8 +63,8 @@ class ControladorRecuperacion extends ChangeNotifier {
     if (espera > Duration.zero) return EsperaParaReenviar(espera);
     if (!_enviador.configurado) return const EnvioNoConfigurado();
     final codigo = GeneradorCodigo.nuevo(azar: _azar);
-    final enviado = await _enviador.enviar(destino: correo, codigo: codigo);
-    if (!enviado) return const EnvioFallido();
+    final envio = await _enviador.enviar(destino: correo, codigo: codigo);
+    if (envio case CorreoNoEnviado(:final motivo)) return EnvioFallido(motivo);
     final ahora = _ahora();
     _solicitud = SolicitudCodigo(
       codigo: codigo,

@@ -245,9 +245,9 @@ class _DialogoRecuperacionState extends State<DialogoRecuperacion> {
           'El envío de correo no está configurado en este equipo.',
           onReintentar: _pedir,
         );
-      case EnvioFallido():
+      case EnvioFallido(:final motivo):
         return _Explicacion(
-          'No se pudo enviar el correo. Revisa la conexión e intenta otra vez.',
+          'No se pudo enviar el correo: $motivo.',
           onReintentar: _pedir,
         );
       case EsperaParaReenviar() || CodigoEnviado() || null:

@@ -1,3 +1,5 @@
+import 'package:inventario/features/recuperacion/domain/resultado_envio.dart';
+
 /// Sends the recovery code to an address; the real one goes over SMTP,
 /// tests use an in-memory fake that never reaches the network.
 abstract interface class EnviadorCorreo {
@@ -5,7 +7,10 @@ abstract interface class EnviadorCorreo {
   /// the feature stays in place, it just cannot send anything here.
   bool get configurado;
 
-  /// True once the SMTP server accepted the request to send; says nothing
-  /// about whether the message was actually read.
-  Future<bool> enviar({required String destino, required String codigo});
+  /// [CorreoEnviado] once the SMTP server accepted the request to send; it
+  /// says nothing about whether the message was actually read.
+  Future<ResultadoEnvio> enviar({
+    required String destino,
+    required String codigo,
+  });
 }

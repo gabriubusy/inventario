@@ -25,7 +25,10 @@ class EnvioNoConfigurado extends ResultadoPedirCodigo {
   const EnvioNoConfigurado();
 }
 
-/// The SMTP server refused the message or could not be reached.
+/// The SMTP server refused the message or could not be reached; [motivo]
+/// is what it said, so the screen can show where to look.
 class EnvioFallido extends ResultadoPedirCodigo {
-  const EnvioFallido();
+  const EnvioFallido(this.motivo);
+
+  final String motivo;
 }
