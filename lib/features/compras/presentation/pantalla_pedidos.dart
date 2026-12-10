@@ -90,8 +90,9 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
     ];
   }
 
-  Compra? get _elegido {
-    final visibles = _visibles;
+  Compra? get _elegido => _elegidoDe(_visibles);
+
+  Compra? _elegidoDe(List<Compra> visibles) {
     if (visibles.isEmpty) return null;
     return visibles.firstWhere(
       (c) => c.id == _elegidoId,
@@ -216,60 +217,64 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
         ),
         body: ListenableBuilder(
           listenable: widget.compras,
-          builder: (context, _) => Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: PantallaPedidos._anchoMaximo,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(espaciado.xl),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: espaciado.md,
-                  children: [
-                    _Busqueda(controller: _busqueda, foco: _focoBusqueda),
-                    _Cifras(
-                      resumen: widget.compras.resumenPedidos,
-                      hoy: widget.compras.hoy,
-                      aBolivares: widget.aBolivares,
-                    ),
-                    _Filtros(elegido: _filtro, onElegir: _filtrar),
-                    Expanded(
-                      flex: 3,
-                      child: _Tabla(
-                        visibles: _visibles,
-                        elegido: _elegido,
+          builder: (context, _) {
+            final visibles = _visibles;
+            final elegido = _elegidoDe(visibles);
+            return Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: PantallaPedidos._anchoMaximo,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(espaciado.xl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: espaciado.md,
+                    children: [
+                      _Busqueda(controller: _busqueda, foco: _focoBusqueda),
+                      _Cifras(
+                        resumen: widget.compras.resumenPedidos,
                         hoy: widget.compras.hoy,
-                        filtro: _filtro,
-                        onElegir: (compra) =>
-                            setState(() => _elegidoId = compra.id),
-                        onRecibir: _recibir,
+                        aBolivares: widget.aBolivares,
                       ),
-                    ),
-                    if (_elegido case final elegido? when _recibiendo)
+                      _Filtros(elegido: _filtro, onElegir: _filtrar),
                       Expanded(
-                        flex: 4,
-                        child: PanelRecepcion(
-                          key: _panel,
-                          compra: elegido,
-                          guardando: _guardando,
-                          onGuardar: (llegadas, nota) =>
-                              unawaited(_guardar(llegadas, nota)),
-                          onCerrar: () => setState(() => _recibiendo = false),
+                        flex: 3,
+                        child: _Tabla(
+                          visibles: visibles,
+                          elegido: elegido,
+                          hoy: widget.compras.hoy,
+                          filtro: _filtro,
+                          onElegir: (compra) =>
+                              setState(() => _elegidoId = compra.id),
+                          onRecibir: _recibir,
                         ),
-                      )
-                    else
-                      _Acciones(
-                        puedeRecibir: _elegido?.estado.esperando ?? false,
-                        onRecibir: _recibir,
-                        onCuentas: widget.onCuentas,
                       ),
-                  ],
+                      if (elegido case final elegido? when _recibiendo)
+                        Expanded(
+                          flex: 4,
+                          child: PanelRecepcion(
+                            key: _panel,
+                            compra: elegido,
+                            guardando: _guardando,
+                            onGuardar: (llegadas, nota) =>
+                                unawaited(_guardar(llegadas, nota)),
+                            onCerrar: () => setState(() => _recibiendo = false),
+                          ),
+                        )
+                      else
+                        _Acciones(
+                          puedeRecibir: elegido?.estado.esperando ?? false,
+                          onRecibir: _recibir,
+                          onCuentas: widget.onCuentas,
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
@@ -487,18 +492,19 @@ class _Tabla extends StatelessWidget {
             )
           else
             Expanded(
-              child: ListView(
+              child: ListView.builder(
                 padding: EdgeInsets.zero,
-                children: [
-                  for (final compra in visibles)
-                    FilaPedido(
-                      compra: compra,
-                      hoy: hoy,
-                      elegida: compra.id == elegido?.id,
-                      onElegir: () => onElegir(compra),
-                      onRecibir: onRecibir,
-                    ),
-                ],
+                itemCount: visibles.length,
+                itemBuilder: (context, i) {
+                  final compra = visibles[i];
+                  return FilaPedido(
+                    compra: compra,
+                    hoy: hoy,
+                    elegida: compra.id == elegido?.id,
+                    onElegir: () => onElegir(compra),
+                    onRecibir: onRecibir,
+                  );
+                },
               ),
             ),
         ],
