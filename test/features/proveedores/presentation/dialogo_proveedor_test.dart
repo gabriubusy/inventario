@@ -53,10 +53,16 @@ void main() {
 
   Finder campo(String etiqueta) => find.widgetWithText(TextFormField, etiqueta);
 
-  Future<void> crear(WidgetTester tester, String telefono) async {
+  Future<void> crear(
+    WidgetTester tester,
+    String telefono, {
+    String rif = '',
+    String nombre = 'Distribuidora 1',
+  }) async {
     await abrir(tester);
-    await tester.enterText(campo('Nombre'), 'Distribuidora 1');
+    await tester.enterText(campo('Nombre'), nombre);
     await tester.enterText(campo('Teléfono (opcional)'), telefono);
+    if (rif.isNotEmpty) await tester.enterText(campo('RIF (opcional)'), rif);
     await tester.tap(find.widgetWithText(FilledButton, 'Crear'));
     await tester.pumpAndSettle();
   }
@@ -75,5 +81,32 @@ void main() {
   testWidgets('no phone is still a supplier', (tester) async {
     await crear(tester, '');
     expect(controlador.visibles.single.nombre, 'Distribuidora 1');
+  });
+
+  testWidgets('the phone does not take more than its limit', (tester) async {
+    await crear(tester, '0414-123.45.67 ext 2');
+    expect(
+      controlador.visibles.single.telefono.length,
+      lessThanOrEqualTo(DialogoProveedor.largoTelefono),
+    );
+  });
+
+  testWidgets('an incomplete RIF is not saved', (tester) async {
+    await crear(tester, '', rif: 'J-3012345');
+    expect(find.text('Ej.: J-30123456-7'), findsOneWidget);
+    expect(controlador.visibles, isEmpty);
+  });
+
+  testWidgets('the RIF is saved with its dashes', (tester) async {
+    await crear(tester, '', rif: 'j301234567');
+    expect(controlador.visibles.single.rif, 'J-30123456-7');
+  });
+
+  testWidgets('the name does not take more than its limit', (tester) async {
+    await crear(tester, '', nombre: 'A' * 80);
+    expect(
+      controlador.visibles.single.nombre.length,
+      DialogoProveedor.largoNombre,
+    );
   });
 }

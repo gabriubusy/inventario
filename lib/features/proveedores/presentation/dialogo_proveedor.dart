@@ -6,6 +6,7 @@ import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/botones_crear.dart';
 import 'package:inventario/app/encabezado_dialogo.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/core/rif.dart';
 import 'package:inventario/core/telefono.dart';
 import 'package:inventario/features/proveedores/application/controlador_proveedores.dart';
 import 'package:inventario/features/proveedores/domain/datos_proveedor.dart';
@@ -31,6 +32,13 @@ class DialogoProveedor extends StatefulWidget {
   });
 
   static const _ancho = 560.0;
+
+  /// Caps so a slip of the keyboard does not break the lists and the PDFs.
+  static const largoNombre = 60;
+  static const largoRif = 14;
+  static const largoTelefono = 15;
+  static const largoContacto = 60;
+  static const largoNotas = 200;
 
   final ControladorProveedores controlador;
 
@@ -81,6 +89,13 @@ class _DialogoProveedorState extends State<DialogoProveedor> {
     return 'Ej.: 0414-000.00.00';
   }
 
+  /// Empty is fine; written, it has to be a whole RIF.
+  String? _validarRif(String? texto) {
+    final escrito = texto?.trim() ?? '';
+    if (escrito.isEmpty || rifValido(escrito)) return null;
+    return 'Ej.: J-30123456-7';
+  }
+
   void _nombreCambiado(String _) {
     if (!_repetido) return;
     _repetido = false;
@@ -94,7 +109,7 @@ class _DialogoProveedorState extends State<DialogoProveedor> {
     final navegador = Navigator.of(context);
     final datos = DatosProveedor(
       nombre: _nombre.text.trim(),
-      rif: _rif.text.trim(),
+      rif: formatearRif(_rif.text),
       telefono: _telefono.text.trim(),
       contacto: _contacto.text.trim(),
       notas: _notas.text.trim(),
@@ -173,6 +188,11 @@ class _DialogoProveedorState extends State<DialogoProveedor> {
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(labelText: 'Nombre'),
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(
+                        DialogoProveedor.largoNombre,
+                      ),
+                    ],
                     validator: _validarNombre,
                     onChanged: _nombreCambiado,
                   ),
@@ -183,7 +203,9 @@ class _DialogoProveedorState extends State<DialogoProveedor> {
                         child: _Campo(
                           controller: _rif,
                           etiqueta: 'RIF (opcional)',
-                          pista: 'J-00000000-0',
+                          pista: 'J-30123456-7',
+                          maximo: DialogoProveedor.largoRif,
+                          validador: _validarRif,
                         ),
                       ),
                       Expanded(
@@ -192,6 +214,7 @@ class _DialogoProveedorState extends State<DialogoProveedor> {
                           etiqueta: 'Teléfono (opcional)',
                           pista: '0414-000.00.00',
                           teclado: TextInputType.phone,
+                          maximo: DialogoProveedor.largoTelefono,
                           validador: _validarTelefono,
                         ),
                       ),
@@ -200,11 +223,13 @@ class _DialogoProveedorState extends State<DialogoProveedor> {
                   _Campo(
                     controller: _contacto,
                     etiqueta: 'Persona de contacto (opcional)',
+                    maximo: DialogoProveedor.largoContacto,
                   ),
                   _Campo(
                     controller: _notas,
                     etiqueta: 'Notas (opcional)',
                     pista: 'Días de visita, forma de pago…',
+                    maximo: DialogoProveedor.largoNotas,
                     onSubmitted: _enterEnUltimo,
                   ),
                   if (!_editando)
@@ -237,6 +262,7 @@ class _Campo extends StatelessWidget {
     required this.etiqueta,
     this.pista,
     this.teclado,
+    this.maximo,
     this.validador,
     this.onSubmitted,
   });
@@ -245,6 +271,9 @@ class _Campo extends StatelessWidget {
   final String etiqueta;
   final String? pista;
   final TextInputType? teclado;
+
+  /// Characters the field accepts; the rest is simply not typed.
+  final int? maximo;
   final FormFieldValidator<String>? validador;
 
   /// Without it, Enter just moves to the next field.
@@ -261,6 +290,9 @@ class _Campo extends StatelessWidget {
           ? TextInputAction.next
           : TextInputAction.done,
       decoration: InputDecoration(labelText: etiqueta, hintText: pista),
+      inputFormatters: [
+        if (maximo case final maximo?) LengthLimitingTextInputFormatter(maximo),
+      ],
       validator: validador,
       onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
     );
