@@ -67,9 +67,11 @@ class _EntradaMenu extends StatelessWidget {
         enlace.atajo,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
-      // Closes the menu first so the action opens over the home screen.
+      // Closes the menu and leaves the screen it was opened from, so the
+      // action always runs over the home screen instead of stacking up.
       onTap: () {
-        Navigator.of(context).pop();
+        final navegador = Navigator.of(context)..pop();
+        navegador.popUntil((ruta) => ruta.isFirst);
         enlace.onPressed();
       },
     );

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/core/texto.dart';
 import 'package:inventario/features/conteo/application/controlador_conteo.dart';
 import 'package:inventario/features/conteo/domain/aplicar_conteo.dart';
@@ -202,6 +203,7 @@ class _PantallaConteoState extends State<PantallaConteo> {
     return AtajosDeTeclado(
       atajos: _atajos,
       child: Scaffold(
+        drawer: cajonDeLaApp(context),
         body: ListenableBuilder(
           listenable: widget.existencias,
           builder: (context, _) {

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/colores_estado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/core/dinero.dart';
 import 'package:inventario/core/fechas.dart';
@@ -193,7 +194,10 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
     return AtajosDeTeclado(
       atajos: _atajos,
       child: Scaffold(
+        drawer: cajonDeLaApp(context),
         appBar: AppBar(
+          leading: const MenuYVolver(),
+          leadingWidth: MenuYVolver.ancho,
           title: const Text('Pedidos a proveedores'),
           actions: [
             if (widget.onNuevoPedido case final nuevo?)

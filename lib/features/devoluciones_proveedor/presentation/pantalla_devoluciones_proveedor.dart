@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/core/dinero.dart';
 import 'package:inventario/features/devoluciones_proveedor/application/controlador_devoluciones_proveedor.dart';
 import 'package:inventario/features/devoluciones_proveedor/domain/devolucion_proveedor.dart';
@@ -96,6 +97,7 @@ class _PantallaDevolucionesProveedorState
     return AtajosDeTeclado(
       atajos: _atajos,
       child: Scaffold(
+        drawer: cajonDeLaApp(context),
         body: Column(
           children: [
             BarraDevolucionesProveedor(onVolver: _volver, onNueva: _nueva),

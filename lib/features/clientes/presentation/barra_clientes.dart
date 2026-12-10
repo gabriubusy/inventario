@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 
 /// Header of the customers screen: back, title and the two main actions.
@@ -35,6 +36,7 @@ class BarraClientes extends StatelessWidget {
         child: Row(
           spacing: espaciado.md,
           children: [
+            const BotonMenuApp(),
             TextButton.icon(
               onPressed: onVolver,
               icon: const Icon(Icons.arrow_back),

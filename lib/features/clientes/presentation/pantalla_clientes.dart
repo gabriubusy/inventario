@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/core/texto.dart';
 import 'package:inventario/features/clientes/application/controlador_clientes.dart';
 import 'package:inventario/features/clientes/domain/cliente.dart';
@@ -150,6 +151,7 @@ class _PantallaClientesState extends State<PantallaClientes> {
           final elegido = _elegido;
           final resumen = ResumenPorCobrar.de(clientes.cuentas, clientes.hoy);
           return Scaffold(
+            drawer: cajonDeLaApp(context),
             body: Column(
               children: [
                 BarraClientes(

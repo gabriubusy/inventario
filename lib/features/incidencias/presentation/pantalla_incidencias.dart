@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/features/incidencias/application/controlador_incidencias.dart';
 import 'package:inventario/features/incidencias/domain/filtrar_incidencias.dart';
 import 'package:inventario/features/incidencias/domain/incidencia.dart';
@@ -171,6 +172,7 @@ class _PantallaIncidenciasState extends State<PantallaIncidencias> {
     return AtajosDeTeclado(
       atajos: _atajos,
       child: Scaffold(
+        drawer: cajonDeLaApp(context),
         body: Column(
           children: [
             BarraIncidencias(

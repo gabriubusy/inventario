@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/features/ajustes/application/controlador_ajustes.dart';
 import 'package:inventario/features/ajustes/presentation/dialogo_ajuste.dart';
 import 'package:inventario/features/autenticacion/application/controlador_bloqueo.dart';
@@ -183,8 +184,19 @@ class _PantallaInicioState extends State<PantallaInicio> {
     widget.salidas.addListener(_alCambiarSalidas);
   }
 
+  /// Where the other screens read the menu from; null outside the app.
+  EnlacesDeLaApp? _menu;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A closure, so the menu is always built from what the home has now.
+    (_menu = MenuApp.de(context))?.enlaces = () => _enlacesMenu;
+  }
+
   @override
   void dispose() {
+    _menu?.enlaces = null;
     widget.entradas.removeListener(_alCambiarEntradas);
     widget.salidas.removeListener(_alCambiarSalidas);
     _cierreDia.dispose();
@@ -238,6 +250,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
           builder: (_) => PantallaBoveda(
             acceso: acceso,
             boveda: boveda,
+            onPagarProveedor: _abrirCuentas,
             recuperacion: widget.recuperacion,
           ),
         ),
@@ -251,6 +264,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
         builder: (_) => PantallaCierreDia(
           cierre: _cierreDia,
           exportador: widget.exportador,
+          onCaja: _abrirCaja,
           onBoveda: widget.boveda == null || widget.accesoBoveda == null
               ? null
               : _abrirBoveda,

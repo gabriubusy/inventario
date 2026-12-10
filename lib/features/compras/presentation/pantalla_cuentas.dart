@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/colores_estado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/core/dinero.dart';
 import 'package:inventario/core/texto.dart';
@@ -115,7 +116,12 @@ class _PantallaCuentasState extends State<PantallaCuentas> {
     return AtajosDeTeclado(
       atajos: _atajos,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Cuentas por pagar')),
+        drawer: cajonDeLaApp(context),
+        appBar: AppBar(
+          leading: const MenuYVolver(),
+          leadingWidth: MenuYVolver.ancho,
+          title: const Text('Cuentas por pagar'),
+        ),
         body: ListenableBuilder(
           listenable: widget.compras,
           builder: (context, _) {

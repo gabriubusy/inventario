@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/puerta_sesion.dart';
 import 'package:inventario/app/tema.dart';
 import 'package:inventario/features/ajustes/application/controlador_ajustes.dart';
@@ -88,37 +89,40 @@ class InventarioApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Inventario',
-      debugShowCheckedModeBanner: false,
-      theme: TemaApp.claro(),
-      home: PuertaSesion(
-        controladorSesion: controladorSesion,
-        controladorExistencias: controladorExistencias,
-        controladorProveedores: controladorProveedores,
-        controladorEntradas: controladorEntradas,
-        controladorSalidas: controladorSalidas,
-        controladorIncidencias: controladorIncidencias,
-        controladorMovimientos: controladorMovimientos,
-        controladorCompras: controladorCompras,
-        controladorGastos: controladorGastos,
-        controladorCaja: controladorCaja,
-        controladorAjustes: controladorAjustes,
-        controladorConteo: controladorConteo,
-        controladorDevoluciones: controladorDevoluciones,
-        controladorDevolucionesProveedor: controladorDevolucionesProveedor,
-        controladorListaProductos: controladorListaProductos,
-        controladorTasa: controladorTasa,
-        gestorFotos: gestorFotos,
-        controladorNegocio: controladorNegocio,
-        controladorRespaldo: controladorRespaldo,
-        controladorAjustePrecios: controladorAjustePrecios,
-        controladorBloqueo: controladorBloqueo,
-        controladorRecibos: controladorRecibos,
-        controladorClientes: controladorClientes,
-        controladorBoveda: controladorBoveda,
-        controladorAccesoBoveda: controladorAccesoBoveda,
-        controladorRecuperacion: controladorRecuperacion,
+    // Above the navigator, so every pushed screen reaches the same menu.
+    return MenuApp(
+      child: MaterialApp(
+        title: 'Inventario',
+        debugShowCheckedModeBanner: false,
+        theme: TemaApp.claro(),
+        home: PuertaSesion(
+          controladorSesion: controladorSesion,
+          controladorExistencias: controladorExistencias,
+          controladorProveedores: controladorProveedores,
+          controladorEntradas: controladorEntradas,
+          controladorSalidas: controladorSalidas,
+          controladorIncidencias: controladorIncidencias,
+          controladorMovimientos: controladorMovimientos,
+          controladorCompras: controladorCompras,
+          controladorGastos: controladorGastos,
+          controladorCaja: controladorCaja,
+          controladorAjustes: controladorAjustes,
+          controladorConteo: controladorConteo,
+          controladorDevoluciones: controladorDevoluciones,
+          controladorDevolucionesProveedor: controladorDevolucionesProveedor,
+          controladorListaProductos: controladorListaProductos,
+          controladorTasa: controladorTasa,
+          gestorFotos: gestorFotos,
+          controladorNegocio: controladorNegocio,
+          controladorRespaldo: controladorRespaldo,
+          controladorAjustePrecios: controladorAjustePrecios,
+          controladorBloqueo: controladorBloqueo,
+          controladorRecibos: controladorRecibos,
+          controladorClientes: controladorClientes,
+          controladorBoveda: controladorBoveda,
+          controladorAccesoBoveda: controladorAccesoBoveda,
+          controladorRecuperacion: controladorRecuperacion,
+        ),
       ),
     );
   }

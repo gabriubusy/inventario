@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/features/tasa/application/controlador_tasa.dart';
 import 'package:inventario/features/tasa/presentation/boton_tasa.dart';
@@ -42,6 +43,7 @@ class BarraProductos extends StatelessWidget {
           builder: (context, limites) => Row(
             spacing: espaciado.md,
             children: [
+              const BotonMenuApp(),
               TextButton.icon(
                 onPressed: onVolver,
                 icon: const Icon(Icons.arrow_back),
