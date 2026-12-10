@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inventario/app/tema.dart';
+import 'package:inventario/features/kardex/domain/pagina.dart';
+import 'package:inventario/features/kardex/presentation/fila_historial.dart';
 import 'package:inventario/features/kardex/presentation/fila_kardex.dart';
 import 'package:inventario/features/kardex/presentation/pantalla_kardex.dart';
 import 'package:inventario/features/movimientos/application/controlador_movimientos.dart';
@@ -95,25 +97,70 @@ void main() {
     expect(find.byType(FilaKardex), findsOneWidget);
   });
 
-  testWidgets('without a product it starts on the search', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(1400, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: TemaApp.claro(),
-        home: PantallaKardex(
-          movimientos: movimientos,
-          existencias: existencias,
+  group('without a product', () {
+    Future<void> mostrarTodo(
+      WidgetTester tester, {
+      ControladorMovimientos? historial,
+    }) async {
+      await tester.binding.setSurfaceSize(const Size(1400, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: TemaApp.claro(),
+          home: PantallaKardex(
+            movimientos: historial ?? movimientos,
+            existencias: existencias,
+          ),
         ),
-      ),
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Producto'),
-      'molida',
-    );
-    await tester.pump();
-    await tester.tap(find.widgetWithText(ListTile, 'Carne molida'));
-    await tester.pumpAndSettle();
-    expect(find.text('Historial · Carne molida'), findsOneWidget);
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows the whole history instead of a blank screen', (
+      tester,
+    ) async {
+      await mostrarTodo(tester);
+      expect(find.text('Historial de movimientos'), findsOneWidget);
+      expect(find.byType(FilaHistorial), findsNWidgets(3));
+      expect(find.text('3 movimientos'), findsOneWidget);
+    });
+
+    testWidgets('the search filters the rows', (tester) async {
+      await mostrarTodo(tester);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Buscar producto o marca'),
+        'nada de esto',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(FilaHistorial), findsNothing);
+      expect(find.text('Sin movimientos con estos filtros'), findsOneWidget);
+    });
+
+    testWidgets('pages through a long history', (tester) async {
+      final largo = ControladorMovimientos(
+        RepositorioMovimientosEnMemoria([
+          for (var i = 0; i < Pagina.tamano + 5; i++)
+            mov(TipoMovimiento.venta, i, 100 + i, 'n$i'),
+        ]),
+        ahora: () => ahora,
+      );
+      addTearDown(largo.dispose);
+      await largo.cargar();
+      await mostrarTodo(tester, historial: largo);
+      expect(find.byType(FilaHistorial), findsNWidgets(Pagina.tamano));
+      expect(find.text('Página 1 de 2'), findsOneWidget);
+      await tester.tap(find.byTooltip('Siguiente (Alt+→)'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FilaHistorial), findsNWidgets(5));
+      expect(find.text('Página 2 de 2'), findsOneWidget);
+    });
+
+    testWidgets('a row opens that product history', (tester) async {
+      await mostrarTodo(tester);
+      await tester.tap(find.byType(FilaHistorial).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Historial · Carne molida'), findsOneWidget);
+      expect(find.byType(FilaKardex), findsWidgets);
+    });
   });
 }

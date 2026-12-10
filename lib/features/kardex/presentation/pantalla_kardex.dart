@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
-import 'package:inventario/features/entradas/presentation/buscador_producto_entrada.dart';
 import 'package:inventario/features/kardex/domain/filtro_kardex.dart';
 import 'package:inventario/features/kardex/domain/linea_kardex.dart';
 import 'package:inventario/features/kardex/domain/resumen_kardex.dart';
 import 'package:inventario/features/kardex/presentation/filtros_kardex.dart';
+import 'package:inventario/features/kardex/presentation/historial_general.dart';
 import 'package:inventario/features/kardex/presentation/resumen_kardex_tarjetas.dart';
 import 'package:inventario/features/kardex/presentation/tabla_kardex.dart';
 import 'package:inventario/features/movimientos/application/controlador_movimientos.dart';
@@ -24,8 +25,8 @@ const _teclasGrupo = [
   LogicalKeyboardKey.digit4,
 ];
 
-/// F8: every movement of one product with the balance after each.
-/// Without [productoId] it starts on the product search.
+/// F8: every movement of one product with the balance after each. Without
+/// [productoId] it shows the whole history, by pages, with its filters.
 class PantallaKardex extends StatefulWidget {
   const PantallaKardex({
     super.key,
@@ -45,19 +46,10 @@ class PantallaKardex extends StatefulWidget {
 }
 
 class _PantallaKardexState extends State<PantallaKardex> {
-  final _busqueda = TextEditingController();
-  final _focoBusqueda = FocusNode();
   late String? _productoId = widget.productoId;
   GrupoMovimiento? _grupo;
   var _periodo = PeriodoKardex.semana;
   String? _marca;
-
-  @override
-  void dispose() {
-    _busqueda.dispose();
-    _focoBusqueda.dispose();
-    super.dispose();
-  }
 
   Producto? get _producto {
     for (final p in widget.existencias.productos) {
@@ -66,34 +58,31 @@ class _PantallaKardexState extends State<PantallaKardex> {
     return null;
   }
 
-  void _elegir(Producto producto) => setState(() {
-    _productoId = producto.id;
+  void _elegir(String productoId) => setState(() {
+    _productoId = productoId;
     _marca = null;
   });
 
-  void _buscarOtro() {
-    setState(() => _productoId = null);
-    _busqueda.clear();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _focoBusqueda.requestFocus();
-    });
-  }
+  void _verTodo() => setState(() => _productoId = null);
 
   void _siguientePeriodo() => setState(() {
     const valores = PeriodoKardex.values;
     _periodo = valores[(_periodo.index + 1) % valores.length];
   });
 
+  /// With no product chosen the whole history brings its own shortcuts.
   Map<ShortcutActivator, VoidCallback> get _atajos => {
     const SingleActivator(LogicalKeyboardKey.escape): () =>
         unawaited(Navigator.of(context).maybePop()),
-    const SingleActivator(LogicalKeyboardKey.keyK, control: true): _buscarOtro,
-    const SingleActivator(LogicalKeyboardKey.keyP, alt: true):
-        _siguientePeriodo,
-    for (final (i, tecla) in _teclasGrupo.indexed)
-      SingleActivator(tecla, alt: true): () => setState(
-        () => _grupo = FiltrosKardex.etiquetasGrupo.keys.elementAt(i),
-      ),
+    if (_producto != null) ...{
+      const SingleActivator(LogicalKeyboardKey.keyK, control: true): _verTodo,
+      const SingleActivator(LogicalKeyboardKey.keyP, alt: true):
+          _siguientePeriodo,
+      for (final (i, tecla) in _teclasGrupo.indexed)
+        SingleActivator(tecla, alt: true): () => setState(
+          () => _grupo = FiltrosKardex.etiquetasGrupo.keys.elementAt(i),
+        ),
+    },
   };
 
   @override
@@ -101,25 +90,30 @@ class _PantallaKardexState extends State<PantallaKardex> {
     final tema = Theme.of(context);
     final colores = tema.colorScheme;
     final espaciado = context.espaciado;
+    final producto = _producto;
     return AtajosDeTeclado(
       atajos: _atajos,
       child: Scaffold(
+        drawer: cajonDeLaApp(context),
         appBar: AppBar(
-          title: Text(switch (_producto) {
+          leading: const MenuYVolver(),
+          leadingWidth: MenuYVolver.ancho,
+          title: Text(switch (producto) {
             final p? => 'Historial · ${p.nombre}',
-            null => 'Historial del producto',
+            null => 'Historial de movimientos',
           }),
           actions: [
-            TextButton(
-              onPressed: _buscarOtro,
-              child: Row(
-                spacing: espaciado.sm,
-                children: [
-                  const Text('Otro producto'),
-                  TeclaAtajo('Ctrl+K', color: colores.onSurfaceVariant),
-                ],
+            if (producto != null)
+              TextButton(
+                onPressed: _verTodo,
+                child: Row(
+                  spacing: espaciado.sm,
+                  children: [
+                    const Text('Todo el historial'),
+                    TeclaAtajo('Ctrl+K', color: colores.onSurfaceVariant),
+                  ],
+                ),
               ),
-            ),
             SizedBox(width: espaciado.lg),
           ],
         ),
@@ -134,7 +128,7 @@ class _PantallaKardexState extends State<PantallaKardex> {
               constraints: const BoxConstraints(
                 maxWidth: PantallaKardex._anchoMaximo,
               ),
-              child: switch (_producto) {
+              child: switch (producto) {
                 final producto? => _Kardex(
                   producto: producto,
                   movimientos: widget.movimientos,
@@ -145,15 +139,10 @@ class _PantallaKardexState extends State<PantallaKardex> {
                   onPeriodo: (p) => setState(() => _periodo = p),
                   onMarca: (m) => setState(() => _marca = m),
                 ),
-                null => Padding(
-                  padding: EdgeInsets.all(espaciado.xl),
-                  child: BuscadorProductoEntrada(
-                    productos: widget.existencias.productos,
-                    controller: _busqueda,
-                    focusNode: _focoBusqueda,
-                    onElegir: _elegir,
-                    validator: (_) => null,
-                  ),
+                null => HistorialGeneral(
+                  movimientos: widget.movimientos.todos,
+                  hoy: widget.movimientos.hoy,
+                  onProducto: _elegir,
                 ),
               },
             ),
