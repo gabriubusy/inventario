@@ -77,8 +77,30 @@ void main() {
       hoy,
     );
     expect(reporte.cifras.first.valor, r'$ 15,00');
-    expect(reporte.filas.single[1], '1');
-    expect(reporte.filas.single[2], '2');
+    expect(reporte.filas.first[1], '1');
+    expect(reporte.filas.first[2], '2');
+  });
+
+  test('each day lists the products it sold, most money first', () {
+    final reporte = construirReporte(
+      TipoReporte.ventas,
+      PeriodoReporte.hoy,
+      datos(
+        movimientos: [
+          venta('Jamón', 500, 300),
+          venta('Queso', 1000, 700),
+          venta('Queso', 200, 100, ventaId: 'v2'),
+        ],
+      ),
+      hoy,
+    );
+    expect(reporte.filas.length, 3);
+    expect(reporte.subfilas, {1, 2});
+    expect(reporte.filas[1].first, 'Queso');
+    // Two kilos of cheese over the two tickets.
+    expect(reporte.filas[1][2], '2 kg');
+    expect(reporte.filas[1][3], r'$ 12,00');
+    expect(reporte.filas[2].first, 'Jamón');
   });
 
   test('a customer return comes off the sales and the profit', () {
@@ -103,7 +125,7 @@ void main() {
       hoy,
     );
     expect(ventas.cifras.first.valor, r'$ 0,00');
-    expect(ventas.filas.single[1], '1');
+    expect(ventas.filas.first[1], '1');
     final ganancia = construirReporte(
       TipoReporte.ganancia,
       PeriodoReporte.hoy,

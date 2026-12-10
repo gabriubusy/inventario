@@ -119,8 +119,14 @@ class ExportadorArchivos implements ExportadorReportes {
           pw.TableHelper.fromTextArray(
             headers: [for (final c in reporte.columnas) textoLatin(c)],
             data: [
-              for (final fila in reporte.filas)
-                [for (final c in fila) textoLatin(c)],
+              for (final (i, fila) in reporte.filas.indexed)
+                [
+                  for (final (j, c) in fila.indexed)
+                    textoLatin(
+                      // Spaces are the only indent a table cell takes.
+                      j == 0 && reporte.subfilas.contains(i) ? '   $c' : c,
+                    ),
+                ],
             ],
             headerStyle: const pw.TextStyle(
               fontSize: 9,

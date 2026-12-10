@@ -102,6 +102,34 @@ Reporte _ventas(List<Movimiento> ventas, DateTime hoy) {
       mejor = d;
     }
   }
+  final filas = <List<String>>[];
+  final subfilas = <int>{};
+  for (final d in dias) {
+    final delDia = porDia[d]!;
+    filas.add([
+      formatearFechaLarga(d),
+      _tickets(delDia),
+      formatDecimal(_porProducto(delDia).length, decimales: 0),
+      _dinero(_suma(delDia, (m) => m.importe)),
+      formatearBolivares(_suma(delDia, _enBolivares)),
+    ]);
+    // What was sold that day, most money first.
+    final grupos = _porProducto(delDia).values.toList()
+      ..sort(
+        (a, b) =>
+            _suma(b, (m) => m.importe).compareTo(_suma(a, (m) => m.importe)),
+      );
+    for (final g in grupos) {
+      subfilas.add(filas.length);
+      filas.add([
+        g.first.producto,
+        '',
+        g.first.forma.unidad.formatear(_suma(g, (m) => m.cantidad)),
+        _dinero(_suma(g, (m) => m.importe)),
+        formatearBolivares(_suma(g, _enBolivares)),
+      ]);
+    }
+  }
   return Reporte(
     titulo: 'Ventas',
     cifras: [
@@ -123,25 +151,14 @@ Reporte _ventas(List<Movimiento> ventas, DateTime hoy) {
     ],
     columnas: const ['Día', 'Tickets', 'Productos', 'Vendido', 'En Bs'],
     numericas: const {1, 2, 3, 4},
-    filas: [
-      for (final d in dias)
-        [
-          formatearFechaLarga(d),
-          _tickets(porDia[d]!),
-          formatDecimal(porDia[d]!.where(_esVenta).length, decimales: 0),
-          _dinero(_suma(porDia[d]!, (m) => m.importe)),
-          formatearBolivares(
-            _suma(
-              porDia[d]!,
-              (m) => m.tasa == null || m.importe == null
-                  ? null
-                  : dividirRedondeando(m.importe! * m.tasa!, 100),
-            ),
-          ),
-        ],
-    ],
+    filas: filas,
+    subfilas: subfilas,
   );
 }
+
+int? _enBolivares(Movimiento m) => m.tasa == null || m.importe == null
+    ? null
+    : dividirRedondeando(m.importe! * m.tasa!, 100);
 
 Map<String, List<Movimiento>> _porProducto(List<Movimiento> lineas) {
   final grupos = <String, List<Movimiento>>{};

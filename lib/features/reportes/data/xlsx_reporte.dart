@@ -51,8 +51,12 @@ String _hoja(Reporte reporte) {
       final valor = reporte.numericas.contains(c.$1)
           ? numeroDeCelda(c.$2)
           : null;
+      // A detail row carries its indent as spaces, like in the PDF.
+      final texto = c.$1 == 0 && reporte.subfilas.contains(i)
+          ? '   ${c.$2}'
+          : c.$2;
       return valor == null
-          ? _texto(ref, c.$2)
+          ? _texto(ref, texto)
           : '<c r="$ref"><v>$valor</v></c>';
     }).join();
     filas.write('<row r="$numero">$celdas</row>');

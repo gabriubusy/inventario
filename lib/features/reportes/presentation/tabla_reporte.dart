@@ -15,10 +15,16 @@ class TablaReporte extends StatelessWidget {
     final colores = tema.colorScheme;
     final espaciado = context.espaciado;
     const cifras = [FontFeature.tabularFigures()];
-    Widget fila(List<String> celdas, {required bool encabezado}) => Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: espaciado.lg,
-        vertical: encabezado ? espaciado.md : espaciado.sm + 2,
+    Widget fila(
+      List<String> celdas, {
+      required bool encabezado,
+      bool sub = false,
+    }) => Padding(
+      padding: EdgeInsets.only(
+        left: espaciado.lg + (sub ? espaciado.lg : 0),
+        right: espaciado.lg,
+        top: encabezado ? espaciado.md : espaciado.sm + 2,
+        bottom: encabezado ? espaciado.md : espaciado.sm + 2,
       ),
       child: Row(
         spacing: espaciado.md,
@@ -39,7 +45,8 @@ class TablaReporte extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       )
                     : tema.textTheme.bodyMedium?.copyWith(
-                        fontWeight: i == 0 ? FontWeight.w600 : null,
+                        fontWeight: i == 0 && !sub ? FontWeight.w600 : null,
+                        color: sub ? colores.onSurfaceVariant : null,
                         fontFeatures: cifras,
                       ),
               ),
@@ -71,13 +78,20 @@ class TablaReporte extends StatelessWidget {
             ),
           SliverList.builder(
             itemCount: reporte.filas.length,
-            itemBuilder: (_, i) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Divider(height: 1, color: colores.outlineVariant),
-                fila(reporte.filas[i], encabezado: false),
-              ],
-            ),
+            itemBuilder: (_, i) {
+              final sub = reporte.subfilas.contains(i);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // A day and its products are one block: no line between.
+                  if (!sub)
+                    Divider(height: 1, color: colores.outlineVariant)
+                  else
+                    const SizedBox(height: 1),
+                  fila(reporte.filas[i], encabezado: false, sub: sub),
+                ],
+              );
+            },
           ),
         ],
       ),

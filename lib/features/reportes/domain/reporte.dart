@@ -48,6 +48,7 @@ class Reporte {
     required this.columnas,
     required this.filas,
     this.numericas = const {},
+    this.subfilas = const {},
   });
 
   final String titulo;
@@ -57,4 +58,8 @@ class Reporte {
 
   /// Indexes of the columns aligned to the right.
   final Set<int> numericas;
+
+  /// Indexes of the rows that break down the row above them, drawn indented
+  /// (the products of a day's sales).
+  final Set<int> subfilas;
 }

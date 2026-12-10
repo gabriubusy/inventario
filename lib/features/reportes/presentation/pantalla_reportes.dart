@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/core/fechas.dart';
 import 'package:inventario/features/clientes/application/controlador_clientes.dart';
@@ -121,7 +122,10 @@ class _PantallaReportesState extends State<PantallaReportes> {
               setState(() => _tipo = TipoReporte.values[i]),
       },
       child: Scaffold(
+        drawer: cajonDeLaApp(context),
         appBar: AppBar(
+          leading: const MenuYVolver(),
+          leadingWidth: MenuYVolver.ancho,
           title: const Text('Reportes'),
           actions: [
             DropdownButton<PeriodoReporte>(
