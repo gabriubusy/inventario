@@ -15,8 +15,12 @@ import 'package:inventario/features/incidencias/presentation/aviso_incidencia.da
 import 'package:inventario/features/incidencias/presentation/dialogo_incidencia.dart';
 import 'package:inventario/features/productos/application/controlador_existencias.dart';
 import 'package:inventario/features/proveedores/application/controlador_proveedores.dart';
+import 'package:inventario/features/proveedores/domain/resultado_agregar_marca.dart';
+import 'package:inventario/features/proveedores/domain/resultado_renombrar_marca.dart';
 import 'package:inventario/features/proveedores/presentation/barra_proveedores.dart';
+import 'package:inventario/features/proveedores/presentation/dialogo_agregar_marca.dart';
 import 'package:inventario/features/proveedores/presentation/dialogo_proveedor.dart';
+import 'package:inventario/features/proveedores/presentation/dialogo_renombrar_marca.dart';
 import 'package:inventario/features/proveedores/presentation/ficha_proveedor.dart';
 import 'package:inventario/features/proveedores/presentation/lista_proveedores.dart';
 
@@ -153,6 +157,68 @@ class _PantallaProveedoresState extends State<PantallaProveedores> {
     );
   }
 
+  Future<void> _agregarMarca() async {
+    final proveedor = widget.controlador.elegido;
+    if (proveedor == null) return;
+    final resultado = await mostrarDialogoAgregarMarca(
+      context,
+      controlador: widget.controlador,
+      proveedor: proveedor.nombre,
+      productos: widget.existencias.productos,
+    );
+    if (resultado is! MarcaAgregada || !mounted) return;
+    (ScaffoldMessenger.of(context)..hideCurrentSnackBar()).showSnackBar(
+      SnackBar(
+        content: const Text('Marca agregada'),
+        persist: false,
+        action: SnackBarAction(
+          label: 'Deshacer',
+          onPressed: () => unawaited(_deshacerAgregarMarca()),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deshacerAgregarMarca() async {
+    if (await widget.controlador.deshacerAgregarMarca() || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('No se pudo deshacer: el producto cambió después'),
+      ),
+    );
+  }
+
+  Future<void> _renombrarMarca(String marca) async {
+    final proveedor = widget.controlador.elegido;
+    if (proveedor == null) return;
+    final resultado = await mostrarDialogoRenombrarMarca(
+      context,
+      controlador: widget.controlador,
+      proveedor: proveedor.nombre,
+      marca: marca,
+    );
+    if (resultado is! MarcaRenombrada || !mounted) return;
+    (ScaffoldMessenger.of(context)..hideCurrentSnackBar()).showSnackBar(
+      SnackBar(
+        content: const Text('Marca renombrada'),
+        persist: false,
+        action: SnackBarAction(
+          label: 'Deshacer',
+          onPressed: () => unawaited(_deshacerRenombrarMarca()),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deshacerRenombrarMarca() async {
+    if (await widget.controlador.deshacerRenombrarMarca() || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('No se pudo deshacer: algún producto cambió después'),
+      ),
+    );
+  }
+
   void _responder(Incidencia incidencia, RespuestaProveedor? respuesta) =>
       unawaited(
         responderIncidencia(
@@ -177,6 +243,8 @@ class _PantallaProveedoresState extends State<PantallaProveedores> {
     const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
         widget.controlador.moverEleccion(1),
     const SingleActivator(LogicalKeyboardKey.f2): _registrarEntrada,
+    const SingleActivator(LogicalKeyboardKey.keyM, control: true): () =>
+        unawaited(_agregarMarca()),
   };
 
   @override
@@ -236,6 +304,10 @@ class _PantallaProveedoresState extends State<PantallaProveedores> {
                                           _registrarIncidencia,
                                       onResponder: _responder,
                                       onQuitarMarca: _quitarMarca,
+                                      onAgregarMarca: () =>
+                                          unawaited(_agregarMarca()),
+                                      onRenombrarMarca: (marca) =>
+                                          unawaited(_renombrarMarca(marca)),
                                       onDevolver: widget.devoluciones == null
                                           ? null
                                           : _devolver,

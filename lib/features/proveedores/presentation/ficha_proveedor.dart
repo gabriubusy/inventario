@@ -25,6 +25,8 @@ class FichaProveedor extends StatelessWidget {
     required this.onRegistrarIncidencia,
     required this.onResponder,
     this.onDevolver,
+    this.onAgregarMarca,
+    this.onRenombrarMarca,
     this.onQuitarMarca,
     this.deuda = 0,
   });
@@ -46,6 +48,13 @@ class FichaProveedor extends StatelessWidget {
   /// Takes a brand off this supplier's products; no cross is shown
   /// without it.
   final ValueChanged<String>? onQuitarMarca;
+
+  /// Ctrl+M: an empty brand lot on a product this supplier does not yet
+  /// bring it for; hidden without a handler.
+  final VoidCallback? onAgregarMarca;
+
+  /// The pencil on a brand chip; hidden without a handler.
+  final ValueChanged<String>? onRenombrarMarca;
 
   /// What is still owed to this supplier, in dollar hundredths.
   final int deuda;
@@ -189,7 +198,28 @@ class FichaProveedor extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: espaciado.sm,
               children: [
-                Text('Marcas que trae', style: subtitulo),
+                Row(
+                  spacing: espaciado.md,
+                  children: [
+                    Expanded(child: Text('Marcas que trae', style: subtitulo)),
+                    if (onAgregarMarca != null)
+                      TextButton.icon(
+                        onPressed: onAgregarMarca,
+                        icon: const Icon(Icons.add),
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: espaciado.sm,
+                          children: [
+                            const Text('Agregar marca'),
+                            TeclaAtajo(
+                              'Ctrl+M',
+                              color: colores.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
                 if (marcas.isEmpty)
                   Text(
                     'Aparecen al crear productos o registrar entradas con este proveedor.',
@@ -205,6 +235,7 @@ class FichaProveedor extends StatelessWidget {
                           nombre: marca,
                           conExistencias: _conExistencias(marca),
                           onQuitar: onQuitarMarca,
+                          onRenombrar: onRenombrarMarca,
                         ),
                     ],
                   ),
@@ -231,9 +262,10 @@ class _Marca extends StatelessWidget {
     required this.nombre,
     required this.conExistencias,
     this.onQuitar,
+    this.onRenombrar,
   });
 
-  static const _tamanoQuitar = 16.0;
+  static const _tamanoIcono = 16.0;
 
   final String nombre;
 
@@ -241,12 +273,14 @@ class _Marca extends StatelessWidget {
   final bool conExistencias;
 
   final ValueChanged<String>? onQuitar;
+  final ValueChanged<String>? onRenombrar;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final espaciado = context.espaciado;
     final onQuitar = this.onQuitar;
+    final onRenombrar = this.onRenombrar;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tema.colorScheme.surfaceContainerHighest,
@@ -262,13 +296,25 @@ class _Marca extends StatelessWidget {
           spacing: espaciado.xs,
           children: [
             Text(nombre, style: tema.textTheme.labelLarge),
-            if (onQuitar != null)
+            if (onRenombrar != null)
               // Out of the focus order: the card is walked with the arrows.
+              ExcludeFocus(
+                child: IconButton(
+                  onPressed: () => onRenombrar(nombre),
+                  icon: const Icon(Icons.edit_outlined),
+                  iconSize: _tamanoIcono,
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(),
+                  tooltip: 'Renombrar $nombre',
+                ),
+              ),
+            if (onQuitar != null)
               ExcludeFocus(
                 child: IconButton(
                   onPressed: conExistencias ? null : () => onQuitar(nombre),
                   icon: const Icon(Icons.close),
-                  iconSize: _tamanoQuitar,
+                  iconSize: _tamanoIcono,
                   padding: EdgeInsets.zero,
                   visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(),

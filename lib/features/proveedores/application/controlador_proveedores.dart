@@ -5,11 +5,15 @@ import 'package:inventario/features/productos/application/controlador_existencia
 import 'package:inventario/features/productos/domain/datos_producto.dart';
 import 'package:inventario/features/productos/domain/producto.dart';
 import 'package:inventario/features/proveedores/application/estado_proveedores.dart';
+import 'package:inventario/features/proveedores/domain/agregar_marca.dart';
 import 'package:inventario/features/proveedores/domain/datos_proveedor.dart';
 import 'package:inventario/features/proveedores/domain/proveedor.dart';
 import 'package:inventario/features/proveedores/domain/quitar_marca.dart';
+import 'package:inventario/features/proveedores/domain/renombrar_marca.dart';
 import 'package:inventario/features/proveedores/domain/repositorio_proveedores.dart';
+import 'package:inventario/features/proveedores/domain/resultado_agregar_marca.dart';
 import 'package:inventario/features/proveedores/domain/resultado_guardar_proveedor.dart';
+import 'package:inventario/features/proveedores/domain/resultado_renombrar_marca.dart';
 import 'package:inventario/features/proveedores/domain/suministro.dart';
 
 typedef RenombrarProveedor = Future<void> Function(
@@ -41,6 +45,10 @@ class ControladorProveedores extends ChangeNotifier {
 
   /// Products that lost a brand lot, kept for Deshacer.
   List<CambioMarca>? _ultimoQuitado;
+
+  /// The product and how it was before, so adding a brand can be undone.
+  ({String productoId, Producto antes})? _ultimoAgregado;
+  List<CambioMarca>? _ultimoRenombrado;
 
   EstadoProveedores get estado => _estado;
   String get busqueda => _busqueda;
@@ -185,6 +193,103 @@ class ControladorProveedores extends ChangeNotifier {
   Future<bool> deshacerQuitarMarca() async {
     final ultimo = _ultimoQuitado;
     _ultimoQuitado = null;
+    if (ultimo == null || ultimo.isEmpty) return false;
+    if (ultimo.any((c) => _producto(c.antes.id) != c.despues)) return false;
+    await _transacciones.enUna(() async {
+      for (final cambio in ultimo) {
+        await _existencias.actualizarProducto(
+          cambio.antes.id,
+          DatosProducto.desde(cambio.antes),
+        );
+      }
+    });
+    return true;
+  }
+
+  /// Adds an empty lot of [marca] from [proveedor] to [productoId]; fill
+  /// in its price, cost and stock afterwards from Productos (F4) or by
+  /// receiving a pedido (F2).
+  Future<ResultadoAgregarMarca> agregarMarca(
+    String proveedor,
+    String productoId,
+    String marca,
+  ) async {
+    final producto = _producto(productoId);
+    if (producto == null) return const MarcaYaExiste();
+    final nuevo = conMarcaAgregada(
+      producto,
+      proveedor: proveedor,
+      marca: marca,
+    );
+    if (nuevo == null) return const MarcaYaExiste();
+    await _transacciones.enUna(
+      () => _existencias.actualizarProducto(
+        productoId,
+        DatosProducto.desde(nuevo),
+      ),
+    );
+    final guardado = _producto(productoId) ?? nuevo;
+    _ultimoAgregado = (productoId: productoId, antes: producto);
+    return MarcaAgregada(guardado);
+  }
+
+  /// False when that product changed since, so the new brand stays.
+  Future<bool> deshacerAgregarMarca() async {
+    final ultimo = _ultimoAgregado;
+    _ultimoAgregado = null;
+    if (ultimo == null) return false;
+    await _transacciones.enUna(
+      () => _existencias.actualizarProducto(
+        ultimo.productoId,
+        DatosProducto.desde(ultimo.antes),
+      ),
+    );
+    return true;
+  }
+
+  /// Renames [marcaVieja] to [marcaNueva] on every product of [proveedor]
+  /// that carries it; refused if the supplier already brings a different
+  /// lot under that new name.
+  Future<ResultadoRenombrarMarca> renombrarMarca(
+    String proveedor,
+    String marcaVieja,
+    String marcaNueva,
+  ) async {
+    if (marcaNuevaChoca(
+      _existencias.productos,
+      proveedor: proveedor,
+      marcaVieja: marcaVieja,
+      marcaNueva: marcaNueva,
+    )) {
+      return const RenombreMarcaChoca();
+    }
+    final cambios = productosConMarcaRenombrada(
+      _existencias.productos,
+      proveedor: proveedor,
+      marcaVieja: marcaVieja,
+      marcaNueva: marcaNueva,
+    );
+    final guardados = await _transacciones.enUna(() async {
+      final guardados = <CambioMarca>[];
+      for (final cambio in cambios) {
+        await _existencias.actualizarProducto(
+          cambio.antes.id,
+          DatosProducto.desde(cambio.despues),
+        );
+        if (_producto(cambio.antes.id) case final actual?) {
+          guardados.add((antes: cambio.antes, despues: actual));
+        }
+      }
+      return guardados;
+    });
+    _ultimoRenombrado = guardados;
+    return MarcaRenombrada(guardados.length);
+  }
+
+  /// False when one of those products changed since, so the new name stays.
+  Future<bool> deshacerRenombrarMarca() async {
+    final ultimo = _ultimoRenombrado;
+    _ultimoRenombrado = null;
     if (ultimo == null || ultimo.isEmpty) return false;
     if (ultimo.any((c) => _producto(c.antes.id) != c.despues)) return false;
     await _transacciones.enUna(() async {
