@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inventario/app/tema.dart';
-import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/core/huella_clave.dart';
+import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/features/boveda/application/controlador_acceso_boveda.dart';
 import 'package:inventario/features/boveda/application/controlador_boveda.dart';
 import 'package:inventario/features/boveda/application/estado_acceso_boveda.dart';
@@ -29,7 +29,11 @@ void main() {
     boveda.dispose();
   });
 
-  Future<void> mostrar(WidgetTester tester, {required bool dentro}) async {
+  Future<void> mostrar(
+    WidgetTester tester, {
+    required bool dentro,
+    VoidCallback? onPagarProveedor,
+  }) async {
     await tester.runAsync(() async {
       await acceso.cargar();
       if (dentro) await acceso.entrar(ClaveBoveda.tryParse('123456')!);
@@ -44,8 +48,11 @@ void main() {
             body: TextButton(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) =>
-                      PantallaBoveda(acceso: acceso, boveda: boveda),
+                  builder: (_) => PantallaBoveda(
+                    acceso: acceso,
+                    boveda: boveda,
+                    onPagarProveedor: onPagarProveedor,
+                  ),
                 ),
               ),
               child: const Text('Ir'),
@@ -117,6 +124,29 @@ void main() {
     expect(find.textContaining('Nómina · Quincena'), findsOneWidget);
   });
 
+  testWidgets('payroll is never paid through the card terminal', (
+    tester,
+  ) async {
+    await boveda.abrir({MedioPago.efectivoDolares: 100000});
+    await mostrar(tester, dentro: true);
+    await conTecla(tester, LogicalKeyboardKey.keyN, alt: true);
+    final enDialogo = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.text('Punto de venta'),
+    );
+    expect(enDialogo, findsNothing);
+    await conTecla(tester, LogicalKeyboardKey.digit4, alt: true);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Monto total de la nómina'),
+      '480',
+    );
+    await conTecla(tester, LogicalKeyboardKey.keyS, control: true);
+    expect(
+      boveda.saldosDe(boveda.abierto!)[MedioPago.efectivoDolares],
+      100000 - 48000,
+    );
+  });
+
   testWidgets('it does not let more out than there is', (tester) async {
     await boveda.abrir({MedioPago.efectivoDolares: 1000});
     await mostrar(tester, dentro: true);
@@ -125,6 +155,15 @@ void main() {
     await conTecla(tester, LogicalKeyboardKey.keyS, control: true);
     expect(find.textContaining('solo hay'), findsOneWidget);
     expect(boveda.saldosDe(boveda.abierto!)[MedioPago.efectivoDolares], 1000);
+  });
+
+  testWidgets('Alt+P opens the supplier payments', (tester) async {
+    var abiertas = 0;
+    await boveda.abrir({MedioPago.efectivoDolares: 1000});
+    await mostrar(tester, dentro: true, onPagarProveedor: () => abiertas++);
+    expect(find.text('Pagar proveedor'), findsOneWidget);
+    await conTecla(tester, LogicalKeyboardKey.keyP, alt: true);
+    expect(abiertas, 1);
   });
 
   testWidgets('leaving the screen locks the vault again', (tester) async {

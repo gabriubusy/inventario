@@ -101,4 +101,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(caja.abierta, isNotNull);
   });
+
+  testWidgets('while closing, each amount shows where it comes from', (
+    tester,
+  ) async {
+    await caja.abrir(fondoDolares: 2000, fondoBolivares: 0);
+    await mostrar(tester);
+    await conControl(tester, LogicalKeyboardKey.keyS);
+    await tester.enterText(find.widgetWithText(TextField, 'Contado'), '19');
+    await tester.pumpAndSettle();
+    expect(find.text(r'Faltan $ 1,00'), findsOneWidget);
+    // The shortfall can be hunted without closing the window.
+    await tester.tap(find.text('Ver de dónde sale (1)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Apertura · Fondo de caja'), findsOneWidget);
+    expect(find.text(r'+$ 20,00'), findsOneWidget);
+  });
+
+  testWidgets('after closing, the difference can still be looked into', (
+    tester,
+  ) async {
+    await caja.abrir(fondoDolares: 2000, fondoBolivares: 0);
+    await mostrar(tester);
+    await conControl(tester, LogicalKeyboardKey.keyS);
+    await tester.enterText(find.widgetWithText(TextField, 'Contado'), '19');
+    await conControl(tester, LogicalKeyboardKey.keyS);
+    expect(find.text(r'Debería: $ 20,00'), findsOneWidget);
+    await tester.tap(find.text('Ver de dónde sale (1)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Apertura · Fondo de caja'), findsOneWidget);
+  });
 }

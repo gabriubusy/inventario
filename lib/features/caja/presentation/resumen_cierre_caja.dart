@@ -5,16 +5,21 @@ import 'package:inventario/core/fechas.dart';
 import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/core/textos_dinero.dart';
 import 'package:inventario/features/caja/domain/caja.dart';
+import 'package:inventario/features/caja/domain/movimiento_caja.dart';
+import 'package:inventario/features/caja/presentation/desglose_medio.dart';
 import 'package:inventario/features/movimientos/presentation/textos_movimiento.dart';
 
 /// What the last closing left: a clear confirmation, not just a snackbar
-/// that closes itself. Shown above "Abrir la caja" once the till is closed.
+/// that closes itself. Shown above "Abrir la caja" once the till is closed,
+/// with the movements behind each figure so a difference can be looked
+/// into after closing too.
 class ResumenCierreCaja extends StatelessWidget {
   const ResumenCierreCaja({
     super.key,
     required this.cerrada,
     required this.esperado,
     required this.hoy,
+    this.movimientos = const [],
   });
 
   final Caja cerrada;
@@ -22,6 +27,9 @@ class ResumenCierreCaja extends StatelessWidget {
   /// What there should have been of each way of paying, as of the close.
   final Map<MedioPago, int> esperado;
   final DateTime hoy;
+
+  /// Every money movement of that till, to unfold each expected amount.
+  final List<MovimientoCaja> movimientos;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +79,8 @@ class ResumenCierreCaja extends StatelessWidget {
                 medio: medio,
                 esperado: esperado[medio] ?? 0,
                 contado: cerrada.contado[medio] ?? 0,
+                movimientos: movimientos,
+                hoy: hoy,
               ),
             if (cerrada.nota.isNotEmpty)
               Text(
@@ -91,11 +101,15 @@ class _FilaMedio extends StatelessWidget {
     required this.medio,
     required this.esperado,
     required this.contado,
+    required this.movimientos,
+    required this.hoy,
   });
 
   final MedioPago medio;
   final int esperado;
   final int contado;
+  final List<MovimientoCaja> movimientos;
+  final DateTime hoy;
 
   @override
   Widget build(BuildContext context) {
@@ -107,38 +121,53 @@ class _FilaMedio extends StatelessWidget {
     const cifras = [FontFeature.tabularFigures()];
     return Padding(
       padding: EdgeInsets.symmetric(vertical: espaciado.xs),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            flex: 2,
-            child: Text(medio.etiqueta, style: tema.textTheme.bodyMedium),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              'Contado: ${textoEnMoneda(contado, medio.moneda)}',
-              textAlign: TextAlign.right,
-              style: tema.textTheme.bodyMedium?.copyWith(fontFeatures: cifras),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              diferencia == 0
-                  ? 'Cuadra'
-                  : diferencia < 0
-                  ? 'Faltan ${textoEnMoneda(-diferencia, medio.moneda)}'
-                  : 'Sobran ${textoEnMoneda(diferencia, medio.moneda)}',
-              textAlign: TextAlign.right,
-              style: tema.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                fontFeatures: cifras,
-                color: diferencia == 0
-                    ? colores.tertiary
-                    : alertas.textoAgotado,
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: Text(medio.etiqueta, style: tema.textTheme.bodyMedium),
               ),
-            ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'Debería: ${textoEnMoneda(esperado, medio.moneda)}',
+                  textAlign: TextAlign.right,
+                  style: tema.textTheme.bodyMedium?.copyWith(
+                    color: colores.onSurfaceVariant,
+                    fontFeatures: cifras,
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'Contado: ${textoEnMoneda(contado, medio.moneda)}',
+                  textAlign: TextAlign.right,
+                  style: tema.textTheme.bodyMedium?.copyWith(
+                    fontFeatures: cifras,
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  textoDiferencia(diferencia, medio.moneda),
+                  textAlign: TextAlign.right,
+                  style: tema.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: cifras,
+                    color: diferencia == 0
+                        ? colores.tertiary
+                        : alertas.textoAgotado,
+                  ),
+                ),
+              ),
+            ],
           ),
+          DesgloseMedio(medio: medio, movimientos: movimientos, hoy: hoy),
         ],
       ),
     );

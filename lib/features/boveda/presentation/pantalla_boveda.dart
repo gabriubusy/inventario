@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/features/boveda/application/controlador_acceso_boveda.dart';
 import 'package:inventario/features/boveda/application/controlador_boveda.dart';
@@ -24,6 +25,7 @@ class PantallaBoveda extends StatefulWidget {
     super.key,
     required this.acceso,
     required this.boveda,
+    this.onPagarProveedor,
     this.recuperacion,
   });
 
@@ -31,6 +33,9 @@ class PantallaBoveda extends StatefulWidget {
 
   final ControladorAccesoBoveda acceso;
   final ControladorBoveda boveda;
+
+  /// Opens the accounts payable; what is paid there lands in the vault.
+  final VoidCallback? onPagarProveedor;
 
   /// Recovering a forgotten vault password by email; optional in tests.
   final ControladorRecuperacion? recuperacion;
@@ -85,6 +90,8 @@ class _PantallaBovedaState extends State<PantallaBoveda> {
           _mover(TipoRegistroBoveda.quitar),
       const SingleActivator(LogicalKeyboardKey.keyN, alt: true): () =>
           _mover(TipoRegistroBoveda.nomina),
+      const SingleActivator(LogicalKeyboardKey.keyP, alt: true):
+          ?widget.onPagarProveedor,
       const SingleActivator(LogicalKeyboardKey.keyS, control: true): _cerrar,
     },
   };
@@ -101,7 +108,10 @@ class _PantallaBovedaState extends State<PantallaBoveda> {
         return AtajosDeTeclado(
           atajos: _atajos,
           child: Scaffold(
+            drawer: cajonDeLaApp(context),
             appBar: AppBar(
+              leading: const MenuYVolver(),
+              leadingWidth: MenuYVolver.ancho,
               title: const Text('Bóveda'),
               actions: [
                 if (dentro && abierto != null) ...[
@@ -123,6 +133,17 @@ class _PantallaBovedaState extends State<PantallaBoveda> {
                     ),
                   ),
                   SizedBox(width: espaciado.sm),
+                  if (widget.onPagarProveedor case final pagar?) ...[
+                    OutlinedButton(
+                      onPressed: pagar,
+                      child: _Accion(
+                        'Pagar proveedor',
+                        'Alt+P',
+                        colores.onSurfaceVariant,
+                      ),
+                    ),
+                    SizedBox(width: espaciado.sm),
+                  ],
                   FilledButton(
                     onPressed: () => _mover(TipoRegistroBoveda.agregar),
                     style: FilledButton.styleFrom(

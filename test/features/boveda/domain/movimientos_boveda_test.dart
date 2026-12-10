@@ -5,6 +5,7 @@ import 'package:inventario/features/boveda/domain/movimientos_boveda.dart';
 import 'package:inventario/features/boveda/domain/periodo_boveda.dart';
 import 'package:inventario/features/boveda/domain/registro_boveda.dart';
 import 'package:inventario/features/boveda/domain/tipo_registro_boveda.dart';
+import 'package:inventario/features/caja/domain/caja.dart';
 import 'package:inventario/features/caja/domain/movimiento_caja.dart';
 import 'package:inventario/features/caja/domain/movimientos_caja.dart';
 import 'package:inventario/features/gastos/domain/categoria_gasto.dart';
@@ -92,5 +93,78 @@ void main() {
     expect(con(FiltroBoveda.entra), [TipoMovimientoCaja.agregar]);
     expect(con(FiltroBoveda.sale), [TipoMovimientoCaja.nomina]);
     expect(con(FiltroBoveda.nomina), [TipoMovimientoCaja.nomina]);
+  });
+
+  group('the till', () {
+    final caja = Caja(
+      id: 'c1',
+      abierta: a(9),
+      fondoDolares: 20000,
+      fondoBolivares: 500000,
+    );
+
+    test('hands its closing count to the vault', () {
+      final movimientos = movimientosDeBoveda(
+        periodo: periodo,
+        cajas: [
+          caja.cerradaCon(
+            fecha: a(20),
+            contado: const {
+              MedioPago.efectivoDolares: 45000,
+              MedioPago.efectivoBolivares: 800000,
+            },
+          ),
+        ],
+      );
+      expect(movimientos.map((m) => m.tipo), [
+        TipoMovimientoCaja.cierreCaja,
+        TipoMovimientoCaja.fondoCaja,
+        TipoMovimientoCaja.apertura,
+      ]);
+      // The vault lent the drawer its cash and got back what was counted.
+      expect(saldosDeCaja(movimientos), {
+        MedioPago.efectivoDolares: 100000 - 20000 + 45000,
+        MedioPago.efectivoBolivares: -500000 + 800000,
+      });
+    });
+
+    test('while still open only its cash left the vault', () {
+      final movimientos = movimientosDeBoveda(periodo: periodo, cajas: [caja]);
+      expect(movimientos.map((m) => m.tipo), [
+        TipoMovimientoCaja.fondoCaja,
+        TipoMovimientoCaja.apertura,
+      ]);
+      expect(saldosDeCaja(movimientos)[MedioPago.efectivoDolares], 80000);
+    });
+
+    test('a closing outside the period is left out', () {
+      final movimientos = movimientosDeBoveda(
+        periodo: PeriodoBoveda(abierta: a(10)),
+        cajas: [
+          Caja(id: 'c0', abierta: a(7), fondoDolares: 1000).cerradaCon(
+            fecha: a(8),
+            contado: const {MedioPago.efectivoDolares: 3000},
+          ),
+        ],
+      );
+      expect(movimientos, isEmpty);
+    });
+
+    test('its closing counts as money coming in', () {
+      final movimientos = movimientosDeBoveda(
+        periodo: periodo,
+        cajas: [
+          Caja(id: 'c2', abierta: a(9)).cerradaCon(
+            fecha: a(20),
+            contado: const {MedioPago.efectivoDolares: 45000},
+          ),
+        ],
+      );
+      final cierre = movimientos.firstWhere(
+        (m) => m.tipo == TipoMovimientoCaja.cierreCaja,
+      );
+      expect(FiltroBoveda.entra.acepta(cierre), isTrue);
+      expect(FiltroBoveda.sale.acepta(cierre), isFalse);
+    });
   });
 }

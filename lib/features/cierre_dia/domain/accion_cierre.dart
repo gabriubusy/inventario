@@ -2,6 +2,7 @@
 /// in the order the lines are shown).
 enum AccionCierre {
   contarCaja('Contar'),
+  verCaja('Ver'),
   abrirBoveda('Abrir'),
   verPedidos('Ver'),
   verCuentas('Ver'),

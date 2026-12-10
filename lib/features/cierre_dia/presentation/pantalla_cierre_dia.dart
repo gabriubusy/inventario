@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/core/fechas.dart';
 import 'package:inventario/features/caja/presentation/dialogo_cerrar_caja.dart';
@@ -21,6 +22,7 @@ class PantallaCierreDia extends StatefulWidget {
     super.key,
     required this.cierre,
     this.exportador,
+    this.onCaja,
     this.onBoveda,
     this.onPedidos,
     this.onCuentas,
@@ -36,6 +38,9 @@ class PantallaCierreDia extends StatefulWidget {
 
   /// Prints the summary (Ctrl+P); no button without it.
   final ExportadorReportes? exportador;
+
+  /// Opens the till (F11), where a closing difference can be looked into.
+  final VoidCallback? onCaja;
   final VoidCallback? onBoveda;
   final VoidCallback? onPedidos;
   final VoidCallback? onCuentas;
@@ -91,6 +96,7 @@ class _PantallaCierreDiaState extends State<PantallaCierreDia> {
   Map<AccionCierre, VoidCallback> get _acciones => {
     if (widget.cierre.caja.abierta != null)
       AccionCierre.contarCaja: _cerrarElDia,
+    AccionCierre.verCaja: ?widget.onCaja,
     AccionCierre.abrirBoveda: ?widget.onBoveda,
     AccionCierre.verPedidos: ?widget.onPedidos,
     AccionCierre.verCuentas: ?widget.onCuentas,
@@ -130,7 +136,10 @@ class _PantallaCierreDiaState extends State<PantallaCierreDia> {
         return AtajosDeTeclado(
           atajos: _atajos(),
           child: Scaffold(
+            drawer: cajonDeLaApp(context),
             appBar: AppBar(
+              leading: const MenuYVolver(),
+              leadingWidth: MenuYVolver.ancho,
               title: Row(
                 spacing: espaciado.md,
                 children: [

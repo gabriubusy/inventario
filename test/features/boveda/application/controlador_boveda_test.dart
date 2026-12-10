@@ -4,9 +4,13 @@ import 'package:inventario/features/boveda/application/controlador_boveda.dart';
 import 'package:inventario/features/boveda/data/repositorio_boveda_en_memoria.dart';
 import 'package:inventario/features/boveda/domain/resultado_registro_boveda.dart';
 import 'package:inventario/features/boveda/domain/tipo_registro_boveda.dart';
+import 'package:inventario/features/caja/application/controlador_caja.dart';
+import 'package:inventario/features/caja/data/repositorio_cajas_en_memoria.dart';
+import 'package:inventario/features/caja/domain/movimiento_caja.dart';
 import 'package:inventario/features/gastos/application/controlador_gastos.dart';
 import 'package:inventario/features/gastos/data/repositorio_gastos_en_memoria.dart';
 import 'package:inventario/features/gastos/domain/categoria_gasto.dart';
+import 'package:inventario/features/salidas/data/repositorio_ventas_en_memoria.dart';
 
 void main() {
   var ahora = DateTime(2026, 11, 20, 8);
@@ -128,5 +132,35 @@ void main() {
     expect(await boveda.deshacerCierre(), isTrue);
     expect(boveda.abierto, isNotNull);
     expect(await boveda.deshacerCierre(), isFalse);
+  });
+
+  test('closing the till shows up in the vault', () async {
+    final caja = ControladorCaja(
+      RepositorioCajasEnMemoria(),
+      RepositorioVentasEnMemoria(),
+      ahora: () => ahora,
+    );
+    addTearDown(caja.dispose);
+    await caja.cargar();
+    final conCaja = ControladorBoveda(
+      RepositorioBovedaEnMemoria(),
+      caja: caja,
+      ahora: () => ahora,
+    );
+    addTearDown(conCaja.dispose);
+    await conCaja.cargar();
+    await conCaja.abrir({MedioPago.efectivoDolares: 100000});
+    ahora = DateTime(2026, 11, 20, 9);
+    await caja.abrir(fondoDolares: 20000, fondoBolivares: 0);
+    ahora = DateTime(2026, 11, 20, 20);
+    await caja.cerrar({MedioPago.efectivoDolares: 45000});
+    final periodo = conCaja.abierto!;
+    expect(
+      conCaja.movimientosDe(periodo).map((m) => m.tipo),
+      contains(TipoMovimientoCaja.cierreCaja),
+    );
+    expect(conCaja.saldosDe(periodo), {
+      MedioPago.efectivoDolares: 100000 - 20000 + 45000,
+    });
   });
 }

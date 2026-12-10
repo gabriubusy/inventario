@@ -8,6 +8,7 @@ import 'package:inventario/features/cierre_dia/domain/filas_pendientes.dart';
 import 'package:inventario/features/cierre_dia/domain/grupo_cierre.dart';
 import 'package:inventario/features/cierre_dia/domain/pendiente_cierre.dart';
 import 'package:inventario/features/cierre_dia/domain/semaforo.dart';
+import 'package:inventario/features/cierre_dia/domain/textos_cierre.dart';
 
 /// "Cómo terminó el día": the list of lines with their lights and what is
 /// left in "Para cerrar". See `CriteriosCierre` for what each light means.
@@ -76,8 +77,11 @@ class ResumenCierreDia {
         Semaforo.ambar,
         'Falta contar la caja',
       ),
-      PeriodoContado(:final diferencias) when diferencias > 0 =>
-        const PendienteCierre(Semaforo.rojo, 'La caja cerró con diferencia'),
+      PeriodoContado(:final diferencias) when diferencias.isNotEmpty =>
+        PendienteCierre(
+          Semaforo.rojo,
+          'La caja cerró con diferencia · ${textoDiferencias(diferencias)}',
+        ),
       PeriodoContado() => const PendienteCierre(Semaforo.verde, 'Caja cuadra'),
     },
     if (datos.boveda case final boveda?)
@@ -90,10 +94,11 @@ class ResumenCierreDia {
           Semaforo.ambar,
           'Falta contar la bóveda',
         ),
-        PeriodoContado(:final diferencias) when diferencias > 0 =>
-          const PendienteCierre(
+        PeriodoContado(:final diferencias) when diferencias.isNotEmpty =>
+          PendienteCierre(
             Semaforo.rojo,
-            'La bóveda cerró con diferencia',
+            'La bóveda cerró con diferencia · '
+            '${textoDiferencias(diferencias)}',
           ),
         PeriodoContado() => const PendienteCierre(
           Semaforo.verde,

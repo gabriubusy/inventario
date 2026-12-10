@@ -84,6 +84,7 @@ class ListaMovimientosCaja extends StatelessWidget {
                             TipoMovimientoCaja.venta ||
                             TipoMovimientoCaja.abonoCliente ||
                             TipoMovimientoCaja.ingreso ||
+                            TipoMovimientoCaja.cierreCaja ||
                             TipoMovimientoCaja.agregar => colores.primary,
                             TipoMovimientoCaja.apertura => colores.tertiary,
                             _ => alertas.textoBajo,

@@ -42,6 +42,9 @@ class ControladorCaja extends ChangeNotifier {
   /// Every sale ever made; reports use it too.
   List<Venta> get ventas => _todasLasVentas;
 
+  /// Every till, open or closed; the vault takes its closings from here.
+  List<Caja> get todas => _cajas;
+
   /// The till open now; null when it was closed or never opened.
   Caja? get abierta {
     for (final caja in _cajas) {

@@ -9,6 +9,11 @@ enum TipoMovimientoCaja {
   gasto('Gasto'),
   ingreso('Ingreso'),
   proveedor('Proveedor'),
+
+  /// The till's closing count going into the vault, and the cash the vault
+  /// hands the till when it opens; both are seen from the vault.
+  cierreCaja('Cierre de caja'),
+  fondoCaja('Fondo de caja'),
   agregar('Agregar'),
   quitar('Quitar'),
   nomina('Nómina');
@@ -20,7 +25,14 @@ enum TipoMovimientoCaja {
   /// The till screen lists only these; the rest will live in the vault.
   bool get esDeVentas => switch (this) {
     apertura || venta || devolucion || abonoCliente => true,
-    gasto || ingreso || proveedor || agregar || quitar || nomina => false,
+    gasto ||
+    ingreso ||
+    proveedor ||
+    cierreCaja ||
+    fondoCaja ||
+    agregar ||
+    quitar ||
+    nomina => false,
   };
 }
 

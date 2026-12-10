@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inventario/app/tema.dart';
+import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/data/repositorio_cajas_en_memoria.dart';
 import 'package:inventario/features/cierre_dia/application/controlador_cierre_dia.dart';
@@ -128,5 +129,30 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, 'Contado'), findsOneWidget);
+  });
+
+  testWidgets('a till closed short says how much and offers to look', (
+    tester,
+  ) async {
+    await caja.abrir(fondoDolares: 2000, fondoBolivares: 0);
+    await caja.cerrar({MedioPago.efectivoDolares: 1900});
+    var abrioCaja = false;
+    await tester.binding.setSurfaceSize(const Size(1400, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: TemaApp.claro(),
+        home: PantallaCierreDia(cierre: cierre, onCaja: () => abrioCaja = true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(r'Faltan $ 1,00 en Efectivo $'), findsOneWidget);
+    expect(
+      find.text(r'La caja cerró con diferencia · Faltan $ 1,00 en Efectivo $'),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(TextButton, 'Ver').first);
+    await tester.pumpAndSettle();
+    expect(abrioCaja, isTrue);
   });
 }

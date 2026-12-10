@@ -1,4 +1,5 @@
 import 'package:inventario/core/dinero.dart';
+import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/features/cierre_dia/domain/accion_cierre.dart';
 import 'package:inventario/features/cierre_dia/domain/conteo_de_dinero.dart';
 import 'package:inventario/features/cierre_dia/domain/datos_cierre_dia.dart';
@@ -38,7 +39,11 @@ FilaCierre _caja(DatosCierreDia datos) {
       estado: 'Sin cerrar',
       accion: AccionCierre.contarCaja,
     ),
-    PeriodoContado(:final diferencias) => _contado(titulo, diferencias),
+    PeriodoContado(:final diferencias) => _contado(
+      titulo,
+      diferencias,
+      AccionCierre.verCaja,
+    ),
   };
 }
 
@@ -60,11 +65,21 @@ FilaCierre _boveda(ConteoDeDinero boveda) {
       estado: 'Sin cerrar',
       accion: AccionCierre.abrirBoveda,
     ),
-    PeriodoContado(:final diferencias) => _contado(titulo, diferencias),
+    PeriodoContado(:final diferencias) => _contado(
+      titulo,
+      diferencias,
+      AccionCierre.abrirBoveda,
+    ),
   };
 }
 
-FilaCierre _contado(String titulo, int diferencias) => diferencias == 0
+/// A difference says how much and where, and offers the screen where the
+/// movements behind it can be looked into.
+FilaCierre _contado(
+  String titulo,
+  Map<MedioPago, int> diferencias,
+  AccionCierre accion,
+) => diferencias.isEmpty
     ? FilaCierre(
         grupo: GrupoCierre.dinero,
         titulo: titulo,
@@ -75,11 +90,8 @@ FilaCierre _contado(String titulo, int diferencias) => diferencias == 0
     : FilaCierre(
         grupo: GrupoCierre.dinero,
         titulo: titulo,
-        detalle: cuantos(
-          diferencias,
-          'forma de pago no cuadra',
-          'formas de pago no cuadran',
-        ),
+        detalle: textoDiferencias(diferencias),
         semaforo: Semaforo.rojo,
         estado: 'Diferencia',
+        accion: accion,
       );

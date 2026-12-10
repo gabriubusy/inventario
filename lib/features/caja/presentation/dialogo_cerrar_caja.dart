@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/botones_crear.dart';
-import 'package:inventario/app/colores_estado.dart';
 import 'package:inventario/app/encabezado_dialogo.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/core/dinero.dart';
 import 'package:inventario/core/medio_pago.dart';
 import 'package:inventario/core/numeros.dart';
-import 'package:inventario/core/textos_dinero.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
+import 'package:inventario/features/caja/domain/movimiento_caja.dart';
+import 'package:inventario/features/caja/presentation/fila_cierre_medio.dart';
 
 Future<void> mostrarDialogoCerrarCaja(
   BuildContext context, {
@@ -37,6 +37,11 @@ class _DialogoCerrarCajaState extends State<DialogoCerrarCaja> {
   late final Map<MedioPago, int> _esperado = switch (widget.caja.abierta) {
     final caja? => widget.caja.saldosDe(caja),
     null => const {},
+  };
+  // What each expected amount is made of, to look for a shortfall here.
+  late final List<MovimientoCaja> _movimientos = switch (widget.caja.abierta) {
+    final caja? => widget.caja.movimientosDe(caja),
+    null => const [],
   };
   // Empty, not prefilled with what should be there: closing must mean
   // the money was really counted.
@@ -96,9 +101,7 @@ class _DialogoCerrarCajaState extends State<DialogoCerrarCaja> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final colores = tema.colorScheme;
-    final alertas = context.coloresEstado;
     final espaciado = context.espaciado;
-    const cifras = [FontFeature.tabularFigures()];
     return Dialog(
       alignment: Alignment.topCenter,
       insetPadding: EdgeInsets.all(espaciado.xl),
@@ -121,88 +124,21 @@ class _DialogoCerrarCajaState extends State<DialogoCerrarCaja> {
                 ),
                 Text(
                   'Cuenta lo que hay de cada forma de pago y escríbelo; al '
-                  'lado verás si cuadra con lo que debería haber.',
+                  'lado verás si cuadra con lo que debería haber. Si falta algo, '
+                  'abre "Ver de dónde sale" para repasar los movimientos.',
                   style: tema.textTheme.bodyMedium?.copyWith(
                     color: colores.onSurfaceVariant,
                   ),
                 ),
                 for (final MapEntry(key: medio, value: esperado)
                     in _esperado.entries)
-                  Row(
-                    spacing: espaciado.md,
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          medio.etiqueta,
-                          style: tema.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          'Debería: ${textoEnMoneda(esperado, medio.moneda)}',
-                          textAlign: TextAlign.right,
-                          style: tema.textTheme.bodyMedium?.copyWith(
-                            fontFeatures: cifras,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          controller: _contado[medio],
-                          textAlign: TextAlign.right,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp('[0-9.,-]'),
-                            ),
-                          ],
-                          decoration: InputDecoration(
-                            labelText: 'Contado',
-                            isDense: true,
-                            prefixText: medio.moneda == Moneda.dolares
-                                ? r'$ '
-                                : 'Bs ',
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Builder(
-                          builder: (context) {
-                            final contado = _leer(medio);
-                            if (contado == null) {
-                              return Text(
-                                'Sin contar',
-                                textAlign: TextAlign.right,
-                                style: tema.textTheme.bodyMedium?.copyWith(
-                                  color: colores.onSurfaceVariant,
-                                ),
-                              );
-                            }
-                            final diferencia = contado - esperado;
-                            return Text(
-                              diferencia == 0
-                                  ? 'Cuadra'
-                                  : diferencia < 0
-                                  ? 'Faltan ${textoEnMoneda(-diferencia, medio.moneda)}'
-                                  : 'Sobran ${textoEnMoneda(diferencia, medio.moneda)}',
-                              textAlign: TextAlign.right,
-                              style: tema.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                fontFeatures: cifras,
-                                color: diferencia == 0
-                                    ? colores.tertiary
-                                    : alertas.textoAgotado,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
+                  FilaCierreMedio(
+                    medio: medio,
+                    esperado: esperado,
+                    contado: _leer(medio),
+                    controller: _contado[medio]!,
+                    movimientos: _movimientos,
+                    hoy: widget.caja.hoy,
                   ),
                 if (_esperado.isEmpty)
                   Text(

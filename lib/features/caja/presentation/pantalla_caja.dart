@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/features/caja/application/controlador_caja.dart';
 import 'package:inventario/features/caja/domain/movimientos_caja.dart';
@@ -56,7 +57,10 @@ class _PantallaCajaState extends State<PantallaCaja> {
         builder: (context, _) {
           final abierta = widget.caja.abierta;
           return Scaffold(
+            drawer: cajonDeLaApp(context),
             appBar: AppBar(
+              leading: const MenuYVolver(),
+              leadingWidth: MenuYVolver.ancho,
               title: Text(
                 abierta == null
                     ? 'Caja cerrada'
@@ -100,6 +104,7 @@ class _PantallaCajaState extends State<PantallaCaja> {
                             ResumenCierreCaja(
                               cerrada: ultima,
                               esperado: widget.caja.saldosDe(ultima),
+                              movimientos: widget.caja.movimientosDe(ultima),
                               hoy: widget.caja.hoy,
                             ),
                           AbrirCaja(

@@ -135,6 +135,7 @@ Future<void> main() async {
     compras: controladorCompras,
     gastos: controladorGastos,
     devolucionesProveedor: controladorDevolucionesProveedor,
+    caja: controladorCaja,
     tasaDeHoy: () => controladorTasa.tasaDeHoy,
   );
   final controladorAccesoBoveda = ControladorAccesoBoveda(

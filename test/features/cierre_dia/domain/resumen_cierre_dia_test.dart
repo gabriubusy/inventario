@@ -27,15 +27,39 @@ void main() {
     });
 
     test('counted and matching is green', () {
-      const datos = DatosCierreDia(caja: PeriodoContado(diferencias: 0));
+      const datos = DatosCierreDia(caja: PeriodoContado());
       expect(luz(datos, 'Caja'), Semaforo.verde);
       expect(fila(datos, 'Caja').estado, 'Cuadra');
     });
 
-    test('counted with a difference is red', () {
-      const datos = DatosCierreDia(caja: PeriodoContado(diferencias: 2));
+    test('counted with a difference says how much and where', () {
+      const datos = DatosCierreDia(
+        caja: PeriodoContado(
+          diferencias: {
+            MedioPago.efectivoDolares: -100,
+            MedioPago.pagoMovil: 25000,
+          },
+        ),
+      );
       expect(luz(datos, 'Caja'), Semaforo.rojo);
-      expect(fila(datos, 'Caja').detalle, '2 formas de pago no cuadran');
+      expect(
+        fila(datos, 'Caja').detalle,
+        r'Faltan $ 1,00 en Efectivo $ · Sobran 250,00 Bs en Pago móvil',
+      );
+      // And the till is one keystroke away, to look into it.
+      expect(fila(datos, 'Caja').accion, AccionCierre.verCaja);
+    });
+
+    test('the side panel names the difference too', () {
+      final resumen = ResumenCierreDia.de(
+        const DatosCierreDia(
+          caja: PeriodoContado(diferencias: {MedioPago.efectivoDolares: -100}),
+        ),
+      );
+      expect(
+        resumen.paraCerrar.map((p) => p.texto),
+        contains(r'La caja cerró con diferencia · Faltan $ 1,00 en Efectivo $'),
+      );
     });
 
     test('never opened is green, unless there were sales', () {
@@ -54,9 +78,11 @@ void main() {
       const abierta = DatosCierreDia(boveda: PeriodoPorContar(debe: 431840));
       expect(luz(abierta, 'Bóveda'), Semaforo.ambar);
       expect(fila(abierta, 'Bóveda').accion, AccionCierre.abrirBoveda);
-      const cuadra = DatosCierreDia(boveda: PeriodoContado(diferencias: 0));
+      const cuadra = DatosCierreDia(boveda: PeriodoContado());
       expect(luz(cuadra, 'Bóveda'), Semaforo.verde);
-      const falta = DatosCierreDia(boveda: PeriodoContado(diferencias: 1));
+      const falta = DatosCierreDia(
+        boveda: PeriodoContado(diferencias: {MedioPago.zelle: -500}),
+      );
       expect(luz(falta, 'Bóveda'), Semaforo.rojo);
       expect(
         luz(const DatosCierreDia(boveda: SinPeriodoHoy()), 'Bóveda'),
@@ -219,7 +245,7 @@ void main() {
         final resumen = ResumenCierreDia.de(
           const DatosCierreDia(
             caja: PeriodoPorContar(debe: 100),
-            boveda: PeriodoContado(diferencias: 0),
+            boveda: PeriodoContado(),
             pedidosPendientes: 2,
             respaldoDisponible: true,
             diasSinRespaldo: 2,
@@ -269,19 +295,21 @@ void main() {
   });
 
   group('diferenciasDeConteo', () {
-    test('counts the ways of paying that do not match', () {
+    test('says what each way of paying was off by', () {
       expect(
         diferenciasDeConteo(
           {MedioPago.efectivoDolares: 100, MedioPago.pagoMovil: 500},
           {MedioPago.efectivoDolares: 100, MedioPago.pagoMovil: 400},
         ),
-        1,
+        {MedioPago.pagoMovil: -100},
       );
     });
 
     test('a way that was not counted counts as zero', () {
-      expect(diferenciasDeConteo({MedioPago.zelle: 300}, const {}), 1);
-      expect(diferenciasDeConteo(const {}, const {}), 0);
+      expect(diferenciasDeConteo({MedioPago.zelle: 300}, const {}), {
+        MedioPago.zelle: -300,
+      });
+      expect(diferenciasDeConteo(const {}, const {}), isEmpty);
     });
   });
 }

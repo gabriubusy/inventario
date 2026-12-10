@@ -18,21 +18,28 @@ class PeriodoPorContar extends ConteoDeDinero {
   final int debe;
 }
 
-/// Counted today; [diferencias] is how many ways of paying did not match.
+/// Counted today. [diferencias] holds what each way of paying was off by,
+/// in hundredths of its currency and signed (negative is missing); a way
+/// that matched is not in it, so an empty map means it all squares.
 class PeriodoContado extends ConteoDeDinero {
-  const PeriodoContado({required this.diferencias});
+  const PeriodoContado({this.diferencias = const {}});
 
-  final int diferencias;
+  final Map<MedioPago, int> diferencias;
+
+  bool get cuadra => diferencias.isEmpty;
 }
 
-/// How many ways of paying were counted differently from what there
-/// should have been; one that was not counted at all counts as zero.
-int diferenciasDeConteo(
+/// What each way of paying was counted off by, signed; the ones that
+/// matched are left out, and one never counted is taken as zero.
+Map<MedioPago, int> diferenciasDeConteo(
   Map<MedioPago, int> esperado,
   Map<MedioPago, int> contado,
 ) {
-  final medios = {...esperado.keys, ...contado.keys};
-  return medios
-      .where((medio) => (esperado[medio] ?? 0) != (contado[medio] ?? 0))
-      .length;
+  final diferencias = <MedioPago, int>{};
+  for (final medio in MedioPago.values) {
+    if (!esperado.containsKey(medio) && !contado.containsKey(medio)) continue;
+    final diferencia = (contado[medio] ?? 0) - (esperado[medio] ?? 0);
+    if (diferencia != 0) diferencias[medio] = diferencia;
+  }
+  return diferencias;
 }

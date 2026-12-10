@@ -10,11 +10,14 @@ import 'package:inventario/features/devoluciones_proveedor/domain/devolucion_pro
 import 'package:inventario/features/gastos/domain/gasto.dart';
 
 /// Everything that moved money other than sales while [periodo] was open,
-/// newest first: expenses, other income, supplier payments and what the
-/// owner put in or took out by hand. The sales belong to the till.
+/// newest first: expenses, other income, supplier payments, what each till
+/// handed over when closing (and took as its opening cash) and what the
+/// owner put in or took out by hand. The sales themselves belong to the
+/// till.
 List<MovimientoCaja> movimientosDeBoveda({
   required PeriodoBoveda periodo,
   List<RegistroBoveda> registros = const [],
+  List<Caja> cajas = const [],
   List<Compra> compras = const [],
   List<Pago> pagos = const [],
   List<Gasto> gastos = const [],
@@ -37,6 +40,38 @@ List<MovimientoCaja> movimientosDeBoveda({
         montos: periodo.fondo,
       ),
     );
+  }
+  for (final caja in cajas) {
+    // The drawer's opening cash comes out of the vault, and at closing
+    // everything counted goes back in; the pair nets to the day's takings.
+    if (caja.fondo.isNotEmpty && periodo.incluye(caja.abierta)) {
+      movimientos.add(
+        MovimientoCaja(
+          fecha: caja.abierta,
+          tipo: TipoMovimientoCaja.fondoCaja,
+          detalle: 'Fondo para la caja',
+          montos: {
+            for (final MapEntry(key: medio, value: monto) in caja.fondo.entries)
+              medio: -monto,
+          },
+        ),
+      );
+    }
+    final contado = {
+      for (final MapEntry(key: medio, value: monto) in caja.contado.entries)
+        if (monto != 0) medio: monto,
+    };
+    if (caja.cerrada case final cerrada?
+        when contado.isNotEmpty && periodo.incluye(cerrada)) {
+      movimientos.add(
+        MovimientoCaja(
+          fecha: cerrada,
+          tipo: TipoMovimientoCaja.cierreCaja,
+          detalle: 'Lo contado al cerrar la caja',
+          montos: contado,
+        ),
+      );
+    }
   }
   for (final registro in registros) {
     if (!periodo.incluye(registro.fecha)) continue;

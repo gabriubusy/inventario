@@ -6,6 +6,8 @@ import 'package:inventario/features/boveda/domain/registro_boveda.dart';
 import 'package:inventario/features/boveda/domain/repositorio_boveda.dart';
 import 'package:inventario/features/boveda/domain/resultado_registro_boveda.dart';
 import 'package:inventario/features/boveda/domain/tipo_registro_boveda.dart';
+import 'package:inventario/features/caja/application/controlador_caja.dart';
+import 'package:inventario/features/caja/domain/caja.dart';
 import 'package:inventario/features/caja/domain/movimiento_caja.dart';
 import 'package:inventario/features/caja/domain/movimientos_caja.dart';
 import 'package:inventario/features/compras/application/controlador_compras.dart';
@@ -24,12 +26,16 @@ class ControladorBoveda extends ChangeNotifier {
     this._compras,
     this._gastos,
     this._devolucionesProveedor,
+    this._caja,
     this._tasaDeHoy,
     this._ahora = DateTime.now,
   });
 
   final RepositorioBoveda _repositorio;
   final ControladorCompras? _compras;
+
+  /// What each till handed over when closing enters the vault.
+  final ControladorCaja? _caja;
   final ControladorGastos? _gastos;
   final ControladorDevolucionesProveedor? _devolucionesProveedor;
   final int? Function()? _tasaDeHoy;
@@ -79,6 +85,7 @@ class ControladorBoveda extends ChangeNotifier {
     final movimientos = movimientosDeBoveda(
       periodo: periodo,
       registros: entradas.registros,
+      cajas: entradas.cajas,
       compras: entradas.compras,
       pagos: entradas.pagos,
       gastos: entradas.gastos,
@@ -97,6 +104,7 @@ class ControladorBoveda extends ChangeNotifier {
   _Entradas _entradasDe(PeriodoBoveda periodo) => (
     periodo: periodo,
     registros: _registros,
+    cajas: _caja?.todas ?? const [],
     compras: _compras?.compras ?? const [],
     pagos: _compras?.pagos ?? const [],
     gastos: _gastos?.todos ?? const [],
@@ -212,6 +220,7 @@ class ControladorBoveda extends ChangeNotifier {
 typedef _Entradas = ({
   PeriodoBoveda periodo,
   List<RegistroBoveda> registros,
+  List<Caja> cajas,
   List<Compra> compras,
   List<Pago> pagos,
   List<Gasto> gastos,
