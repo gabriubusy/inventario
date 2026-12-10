@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventario/app/atajos_de_teclado.dart';
 import 'package:inventario/app/espaciado.dart';
+import 'package:inventario/app/menu_app.dart';
 import 'package:inventario/app/tecla_atajo.dart';
 import 'package:inventario/features/autenticacion/application/controlador_bloqueo.dart';
 import 'package:inventario/features/autenticacion/presentation/seccion_bloqueo.dart';
@@ -11,8 +12,6 @@ import 'package:inventario/features/configuracion/application/controlador_negoci
 import 'package:inventario/features/configuracion/domain/datos_negocio.dart';
 import 'package:inventario/features/configuracion/presentation/bloque_configuracion.dart';
 import 'package:inventario/features/configuracion/presentation/campos_negocio.dart';
-import 'package:inventario/features/recibos/application/controlador_recibos.dart';
-import 'package:inventario/features/recibos/presentation/seccion_recibo.dart';
 import 'package:inventario/features/recuperacion/application/controlador_recuperacion.dart';
 import 'package:inventario/features/recuperacion/presentation/seccion_correo_recuperacion.dart';
 import 'package:inventario/features/respaldo/application/controlador_respaldo.dart';
@@ -28,7 +27,6 @@ class PantallaConfiguracion extends StatefulWidget {
     required this.respaldo,
     required this.onCambiarPin,
     this.bloqueo,
-    this.recibos,
     this.recuperacion,
     this.elegirCarpeta = elegirCarpetaDelEquipo,
     this.elegirArchivo = elegirRespaldoDelEquipo,
@@ -42,9 +40,6 @@ class PantallaConfiguracion extends StatefulWidget {
 
   /// Locking on its own after a while idle; optional in tests.
   final ControladorBloqueo? bloqueo;
-
-  /// Paper of the sale receipt; optional in tests.
-  final ControladorRecibos? recibos;
 
   /// Recovering a forgotten PIN or vault password by email; optional in
   /// tests.
@@ -144,7 +139,10 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
       child: AtajosDeTeclado(
         atajos: _atajos,
         child: Scaffold(
+          drawer: cajonDeLaApp(context),
           appBar: AppBar(
+            leading: const MenuYVolver(),
+            leadingWidth: MenuYVolver.ancho,
             title: const Text('Configuración'),
             actions: [
               Padding(
@@ -194,11 +192,6 @@ class _PantallaConfiguracionState extends State<PantallaConfiguracion> {
                         elegirArchivo: widget.elegirArchivo,
                       ),
                     ),
-                    if (widget.recibos case final recibos?)
-                      BloqueConfiguracion(
-                        titulo: 'Recibo de venta',
-                        child: SeccionRecibo(recibos: recibos),
-                      ),
                     if (widget.recuperacion case final recuperacion?)
                       BloqueConfiguracion(
                         titulo: 'Recuperación por correo',

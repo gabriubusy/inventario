@@ -527,7 +527,6 @@ class _PantallaInicioState extends State<PantallaInicio> {
             respaldo: respaldo,
             onCambiarPin: widget.onCambiarPin,
             bloqueo: widget.bloqueo,
-            recibos: widget.recibos,
             recuperacion: widget.recuperacion,
           ),
         ),
