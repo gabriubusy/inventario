@@ -64,6 +64,9 @@ class _DialogoMovimientoBovedaState extends State<DialogoMovimientoBoveda> {
 
   bool get _esNomina => _tipo == TipoRegistroBoveda.nomina;
 
+  List<MedioPago> get _medios =>
+      _esNomina ? MedioPago.paraNomina : MedioPago.values;
+
   @override
   void initState() {
     super.initState();
@@ -142,9 +145,10 @@ class _DialogoMovimientoBovedaState extends State<DialogoMovimientoBoveda> {
       const SingleActivator(LogicalKeyboardKey.keyQ, alt: true): () =>
           _elegirTipo(true),
     },
-    for (final (i, tecla) in teclasMedioPago.indexed)
-      SingleActivator(tecla, alt: true): () =>
-          setState(() => _medio = MedioPago.values[i]),
+    // Each way keeps its Alt+number even when one is not offered.
+    for (final medio in _medios)
+      SingleActivator(teclasMedioPago[medio.index], alt: true): () =>
+          setState(() => _medio = medio),
   };
 
   @override
@@ -208,8 +212,9 @@ class _DialogoMovimientoBovedaState extends State<DialogoMovimientoBoveda> {
                   ),
                 ConEtiqueta(
                   etiqueta: 'Forma de pago',
-                  ayuda: ayudaMediosPago(),
+                  ayuda: ayudaMediosPago(_medios),
                   child: OpcionesMedioPago(
+                    medios: _medios,
                     elegido: _medio,
                     onElegir: (m) => setState(() => _medio = m),
                   ),

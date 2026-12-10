@@ -25,4 +25,7 @@ enum MedioPago {
   /// A supplier is never paid through the shop's card terminal.
   static List<MedioPago> get paraProveedores =>
       values.where((m) => m != puntoDeVenta).toList();
+
+  /// Wages are never paid through the shop's card terminal either.
+  static List<MedioPago> get paraNomina => paraProveedores;
 }
