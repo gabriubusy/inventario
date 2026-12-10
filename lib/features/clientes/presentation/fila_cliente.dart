@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:inventario/app/colores_fila.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/seguir_elegido.dart';
 import 'package:inventario/core/dinero.dart';
@@ -24,8 +25,8 @@ class FilaCliente extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final colores = tema.colorScheme;
     final espaciado = context.espaciado;
+    final fila = ColoresFila.de(context, elegida: elegido);
     return SeguirElegido(
       elegido: elegido,
       child: Semantics(
@@ -34,16 +35,7 @@ class FilaCliente extends StatelessWidget {
         child: InkWell(
           onTap: onElegir,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: elegido ? colores.primary.withValues(alpha: 0.08) : null,
-              border: Border(
-                top: BorderSide(color: colores.outlineVariant),
-                left: BorderSide(
-                  color: elegido ? colores.primary : Colors.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
+            decoration: fila.decoracion(),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: _alto),
               child: Padding(
@@ -60,6 +52,7 @@ class FilaCliente extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tema.textTheme.bodyMedium?.copyWith(
+                          color: fila.texto,
                           fontWeight: elegido
                               ? FontWeight.w600
                               : FontWeight.w500,
@@ -73,6 +66,7 @@ class FilaCliente extends StatelessWidget {
                         Text(
                           formatearDolares(deuda.debe),
                           style: tema.textTheme.bodyMedium?.copyWith(
+                            color: fila.texto,
                             fontWeight: FontWeight.w600,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),

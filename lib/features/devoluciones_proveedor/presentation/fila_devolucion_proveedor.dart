@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:inventario/app/colores_estado.dart';
+import 'package:inventario/app/colores_fila.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/core/dinero.dart';
 import 'package:inventario/core/fechas.dart';
@@ -73,27 +74,21 @@ class FilaDevolucionProveedor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final colores = tema.colorScheme;
     final espaciado = context.espaciado;
     const cifras = [FontFeature.tabularFigures()];
-    final base = tema.textTheme.bodyMedium?.copyWith(fontFeatures: cifras);
-    final suave = base?.copyWith(color: colores.onSurfaceVariant);
+    final fila = ColoresFila.de(context, elegida: elegida);
+    final base = tema.textTheme.bodyMedium?.copyWith(
+      color: fila.texto,
+      fontFeatures: cifras,
+    );
+    final suave = base?.copyWith(color: fila.suave);
     return Semantics(
       selected: elegida,
       button: true,
       child: InkWell(
         onTap: onElegir,
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: elegida ? colores.primary.withValues(alpha: 0.06) : null,
-            border: Border(
-              top: BorderSide(color: colores.outlineVariant),
-              left: BorderSide(
-                color: elegida ? colores.primary : Colors.transparent,
-                width: 3,
-              ),
-            ),
-          ),
+          decoration: fila.decoracion(),
           child: Padding(
             padding: EdgeInsets.all(espaciado.md),
             child: ColumnasDevolucion(
@@ -119,9 +114,12 @@ class FilaDevolucionProveedor extends StatelessWidget {
                 Text(
                   _compensa,
                   style: base?.copyWith(
-                    color: devolucion.pendiente
-                        ? context.coloresEstado.textoBajo
-                        : colores.onSurfaceVariant,
+                    // Pending stands out in amber, unless the row is chosen.
+                    color: !devolucion.pendiente
+                        ? fila.suave
+                        : fila.elegida
+                        ? fila.texto
+                        : context.coloresEstado.textoBajo,
                     fontWeight: devolucion.pendiente ? FontWeight.w600 : null,
                   ),
                 ),

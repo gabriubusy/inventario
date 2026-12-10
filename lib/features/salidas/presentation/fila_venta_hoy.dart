@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:inventario/app/colores_estado.dart';
+import 'package:inventario/app/colores_fila.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/core/dinero.dart';
 import 'package:inventario/features/movimientos/domain/movimiento.dart';
@@ -37,18 +38,18 @@ class FilaVentaHoy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final colores = tema.colorScheme;
     final alertas = context.coloresEstado;
     final espaciado = context.espaciado;
     const cifras = [FontFeature.tabularFigures()];
+    final fila = ColoresFila.de(context, elegida: elegida);
     final suave = tema.textTheme.bodySmall?.copyWith(
-      color: colores.onSurfaceVariant,
+      color: fila.suave,
       fontFeatures: cifras,
     );
     final fuerte = tema.textTheme.bodyLarge?.copyWith(
       fontWeight: FontWeight.w600,
       decoration: venta.anulada ? TextDecoration.lineThrough : null,
-      color: venta.anulada ? colores.onSurfaceVariant : null,
+      color: venta.anulada ? fila.suave : fila.texto,
       fontFeatures: cifras,
     );
     final importe = venta.importe;
@@ -64,10 +65,7 @@ class FilaVentaHoy extends StatelessWidget {
       child: InkWell(
         onTap: onElegir,
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: elegida ? colores.primary.withValues(alpha: 0.08) : null,
-            border: Border(top: BorderSide(color: colores.outlineVariant)),
-          ),
+          decoration: fila.decoracion(conRaya: false),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: _alto),
             child: Padding(
@@ -97,21 +95,25 @@ class FilaVentaHoy extends StatelessWidget {
                     Text(
                       'Anulada',
                       style: tema.textTheme.labelLarge?.copyWith(
-                        color: alertas.textoAgotado,
+                        color: elegida ? fila.texto : alertas.textoAgotado,
                         fontWeight: FontWeight.w600,
                       ),
                     )
+                  // The buttons sit on the accent colour, so they go white.
                   else if (elegida) ...[
                     if (onDevolver != null)
                       TextButton(
                         onPressed: onDevolver,
+                        style: TextButton.styleFrom(
+                          foregroundColor: fila.texto,
+                        ),
                         child: const Text('Devolver · Alt+D'),
                       ),
                     if (onAnular != null)
                       TextButton(
                         onPressed: onAnular,
                         style: TextButton.styleFrom(
-                          foregroundColor: alertas.textoAgotado,
+                          foregroundColor: fila.texto,
                         ),
                         child: const Text('Anular · Supr'),
                       ),

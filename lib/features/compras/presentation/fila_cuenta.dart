@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:inventario/app/colores_estado.dart';
+import 'package:inventario/app/colores_fila.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/seguir_elegido.dart';
 import 'package:inventario/core/dinero.dart';
@@ -60,7 +61,11 @@ class FilaCuenta extends StatelessWidget {
     final compra = cuenta.compra;
     final estado = cuenta.estado(hoy);
     const cifras = [FontFeature.tabularFigures()];
-    final base = tema.textTheme.bodyMedium?.copyWith(fontFeatures: cifras);
+    final fila = ColoresFila.de(context, elegida: elegida);
+    final base = tema.textTheme.bodyMedium?.copyWith(
+      color: fila.texto,
+      fontFeatures: cifras,
+    );
     final (fondo, tinta) = switch (estado) {
       EstadoCuenta.vencida => (alertas.fondoAgotado, alertas.textoAgotado),
       EstadoCuenta.porVencer => (alertas.fondoBajo, alertas.textoBajo),
@@ -74,16 +79,7 @@ class FilaCuenta extends StatelessWidget {
         child: InkWell(
           onTap: onElegir,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: elegida ? colores.primary.withValues(alpha: 0.06) : null,
-              border: Border(
-                top: BorderSide(color: colores.outlineVariant),
-                left: BorderSide(
-                  color: elegida ? colores.primary : Colors.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
+            decoration: fila.decoracion(),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: espaciado.md,
@@ -103,7 +99,7 @@ class FilaCuenta extends StatelessWidget {
                   ),
                   Text(
                     formatearFechaCorta(compra.fecha, hoy),
-                    style: base?.copyWith(color: colores.onSurfaceVariant),
+                    style: base?.copyWith(color: fila.suave),
                   ),
                   Text(
                     formatearDolares(compra.total),
@@ -118,14 +114,14 @@ class FilaCuenta extends StatelessWidget {
                             ? '—'
                             : formatearDolares(cuenta.abonado),
                         textAlign: TextAlign.right,
-                        style: base?.copyWith(color: colores.onSurfaceVariant),
+                        style: base?.copyWith(color: fila.suave),
                       ),
                       if (cuenta.devuelto > 0)
                         Text(
                           'Devuelto −${formatearDolares(cuenta.devuelto)}',
                           textAlign: TextAlign.right,
                           style: tema.textTheme.bodySmall?.copyWith(
-                            color: colores.onSurfaceVariant,
+                            color: fila.suave,
                             fontFeatures: cifras,
                           ),
                         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:inventario/app/colores_fila.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/seguir_elegido.dart';
 import 'package:inventario/core/fechas.dart';
@@ -26,11 +27,11 @@ class FilaIncidencia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final colores = tema.colorScheme;
     final espaciado = context.espaciado;
+    final fila = ColoresFila.de(context, elegida: elegida);
     // Answered incidents step back so the open ones stand out.
     final base = tema.textTheme.bodyMedium?.copyWith(
-      color: incidencia.abierta ? null : colores.onSurfaceVariant,
+      color: incidencia.abierta ? fila.texto : fila.suave,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final fuerte = base?.copyWith(
@@ -44,16 +45,7 @@ class FilaIncidencia extends StatelessWidget {
         child: InkWell(
           onTap: onElegir,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: elegida ? colores.primary.withValues(alpha: 0.06) : null,
-              border: Border(
-                top: BorderSide(color: colores.outlineVariant),
-                left: BorderSide(
-                  color: elegida ? colores.primary : Colors.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
+            decoration: fila.decoracion(),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: espaciado.md,
@@ -96,7 +88,11 @@ class FilaIncidencia extends StatelessWidget {
                   textAlign: TextAlign.right,
                   style: base,
                 ),
-                estado: EtiquetaIncidencia(incidencia: incidencia, hoy: hoy),
+                estado: EtiquetaIncidencia(
+                  incidencia: incidencia,
+                  hoy: hoy,
+                  colorTexto: fila.suave,
+                ),
               ),
             ),
           ),

@@ -10,10 +10,14 @@ class EtiquetaIncidencia extends StatelessWidget {
     super.key,
     required this.incidencia,
     required this.hoy,
+    this.colorTexto,
   });
 
   final Incidencia incidencia;
   final DateTime hoy;
+
+  /// Colour of the answered text, so it reads on a chosen row.
+  final Color? colorTexto;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +27,7 @@ class EtiquetaIncidencia extends StatelessWidget {
       return Text(
         texto,
         style: tema.textTheme.bodySmall?.copyWith(
-          color: tema.colorScheme.onSurfaceVariant,
+          color: colorTexto ?? tema.colorScheme.onSurfaceVariant,
         ),
       );
     }

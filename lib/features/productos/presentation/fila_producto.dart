@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:inventario/app/colores_fila.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/seguir_elegido.dart';
 import 'package:inventario/features/productos/application/gestor_fotos.dart';
@@ -47,12 +48,11 @@ class FilaProducto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final colores = tema.colorScheme;
     final espaciado = context.espaciado;
-    final secundario = tema.textTheme.bodySmall?.copyWith(
-      color: colores.onSurfaceVariant,
-    );
+    final fila = ColoresFila.de(context, elegida: elegido);
+    final secundario = tema.textTheme.bodySmall?.copyWith(color: fila.suave);
     final fuerte = tema.textTheme.bodyMedium?.copyWith(
+      color: fila.texto,
       fontWeight: FontWeight.w600,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
@@ -65,10 +65,7 @@ class FilaProducto extends StatelessWidget {
         child: InkWell(
           onTap: onElegir,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: elegido ? colores.primary.withValues(alpha: 0.08) : null,
-              border: Border(top: BorderSide(color: colores.outlineVariant)),
-            ),
+            decoration: fila.decoracion(conRaya: false),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: _alto),
               child: Padding(
@@ -116,7 +113,10 @@ class FilaProducto extends StatelessWidget {
                     ),
                     SizedBox(
                       width: ColumnasProducto.margen,
-                      child: _CeldaMargen(margen: margenMasBajo(producto)),
+                      child: _CeldaMargen(
+                        margen: margenMasBajo(producto),
+                        fila: fila,
+                      ),
                     ),
                     SizedBox(
                       width: ColumnasProducto.minimo,
@@ -186,17 +186,16 @@ class _Celda extends StatelessWidget {
 
 /// The lowest margin of the product, flagged when it is low; "—" without one.
 class _CeldaMargen extends StatelessWidget {
-  const _CeldaMargen({required this.margen});
+  const _CeldaMargen({required this.margen, required this.fila});
 
   final int? margen;
+  final ColoresFila fila;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final margen = this.margen;
-    final secundario = tema.textTheme.bodySmall?.copyWith(
-      color: tema.colorScheme.onSurfaceVariant,
-    );
+    final secundario = tema.textTheme.bodySmall?.copyWith(color: fila.suave);
     if (margen == null) {
       return Text('—', textAlign: TextAlign.right, style: secundario);
     }
@@ -206,6 +205,7 @@ class _CeldaMargen extends StatelessWidget {
         Text(
           textoPorcentaje(margen),
           style: tema.textTheme.bodyMedium?.copyWith(
+            color: fila.texto,
             fontWeight: FontWeight.w600,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

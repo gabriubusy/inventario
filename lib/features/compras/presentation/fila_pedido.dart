@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:inventario/app/colores_estado.dart';
+import 'package:inventario/app/colores_fila.dart';
 import 'package:inventario/app/espaciado.dart';
 import 'package:inventario/app/seguir_elegido.dart';
 import 'package:inventario/core/dinero.dart';
@@ -55,11 +56,14 @@ class FilaPedido extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final colores = tema.colorScheme;
     final espaciado = context.espaciado;
     const cifras = [FontFeature.tabularFigures()];
-    final base = tema.textTheme.bodyMedium?.copyWith(fontFeatures: cifras);
-    final suave = base?.copyWith(color: colores.onSurfaceVariant);
+    final fila = ColoresFila.de(context, elegida: elegida);
+    final base = tema.textTheme.bodyMedium?.copyWith(
+      color: fila.texto,
+      fontFeatures: cifras,
+    );
+    final suave = base?.copyWith(color: fila.suave);
     final lineas = compra.lineas.length;
     return SeguirElegido(
       elegido: elegida,
@@ -70,16 +74,7 @@ class FilaPedido extends StatelessWidget {
           onTap: onElegir,
           onDoubleTap: onRecibir,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: elegida ? colores.primary.withValues(alpha: 0.06) : null,
-              border: Border(
-                top: BorderSide(color: colores.outlineVariant),
-                left: BorderSide(
-                  color: elegida ? colores.primary : Colors.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
+            decoration: fila.decoracion(),
             child: Padding(
               padding: EdgeInsets.all(espaciado.md),
               child: ColumnasPedido(
@@ -145,8 +140,12 @@ class ChipEstadoPedido extends StatelessWidget {
     final (fondo, tinta) = switch (compra.estado) {
       EstadoPedido.pendiente ||
       EstadoPedido.conDiferencias => (alertas.fondoBajo, alertas.textoBajo),
+      // Opaque, so the pill is still read on the chosen row.
       EstadoPedido.parcial => (
-        colores.primary.withValues(alpha: 0.10),
+        Color.alphaBlend(
+          colores.primary.withValues(alpha: 0.10),
+          colores.surface,
+        ),
         colores.primary,
       ),
       EstadoPedido.recibido => (alertas.fondoBien, alertas.textoBien),
